@@ -54,18 +54,13 @@
       background: var(--primary-light);
       color: var(--primary);
     }
-    .toolbar {
+    .toolbar, .sub-toolbar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 5px;
       margin-bottom: 10px;
     }
-    .sub-toolbar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-      margin-bottom: 12px;
-    }
+    .sub-toolbar { margin-bottom: 12px; }
     button {
       border: 1px solid var(--border);
       background: var(--card);
@@ -111,8 +106,8 @@
       margin-bottom: 10px;
       gap: 6px;
     }
-    .cal-nav h2 { margin: 0; font-size: 16px; text-align: center; }
-    .cal-nav button { padding: 8px 10px; font-size: 12px; }
+    .cal-nav h2 { margin: 0; font-size: 15px; text-align: center; }
+    .cal-nav button { padding: 8px 9px; font-size: 12px; }
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -189,6 +184,114 @@
       align-items: center;
       gap: 8px;
     }
+    .clickable-name {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+    .student-chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .student-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .student-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* 주간 표(Table) 타임라인 스타일 */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table.weekly-table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+    table.weekly-table th,
+    table.weekly-table td {
+      border: 1px solid var(--border);
+      padding: 4px;
+      vertical-align: top;
+      height: 44px;
+    }
+    table.weekly-table th {
+      background: #f8fafc;
+      font-weight: 800;
+      text-align: center;
+      height: auto;
+      padding: 6px 4px;
+    }
+    table.weekly-table th.time-col,
+    table.weekly-table td.time-cell {
+      width: 56px;
+      text-align: center;
+      vertical-align: middle;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    /* 시간대별 색상 구분 */
+    .band-morning { background: #f0f9ff; color: #0369a1; }
+    .band-afternoon { background: #fefce8; color: #a16207; }
+    .band-evening { background: #f0fdf4; color: #15803d; }
+    .band-night { background: #f5f3ff; color: #6d28d9; }
+
+    .cell-morning { background: #f8fcff; }
+    .cell-afternoon { background: #fffef5; }
+    .cell-evening { background: #f7fdf9; }
+    .cell-night { background: #faf8ff; }
+
+    .tbl-item {
+      display: block;
+      margin-bottom: 3px;
+      padding: 3px 4px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.25;
+      background: #e5e7eb;
+      color: #111827;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tbl-item:last-child { margin-bottom: 0; }
+    .tbl-item.done { background: #dcfce7; color: #166534; }
+    .tbl-item.absent { background: #fee2e2; color: #991b1b; }
+    .tbl-item.rain { background: #fef3c7; color: #92400e; }
+
+    .color-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .legend-pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
     .lesson-item {
       display: flex;
       justify-content: space-between;
@@ -266,61 +369,6 @@
       justify-content: flex-end;
       flex-wrap: wrap;
     }
-
-    /* 시간대별 상세 & 개인 일정표 스타일 */
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .time-slot {
-      display: grid;
-      grid-template-columns: 64px 1fr;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      align-items: start;
-    }
-    .time-slot:last-child { border-bottom: none; }
-    .time-label {
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--primary);
-      padding-top: 2px;
-    }
-    .time-entries {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .slot-card {
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 8px 10px;
-      background: #fafafa;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .slot-card.done { border-left-color: #16a34a; background: #f0fdf4; }
-    .slot-card.absent { border-left-color: #dc2626; background: #fef2f2; }
-    .slot-card.rain { border-left-color: #d97706; background: #fffbeb; }
-    .slot-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 6px;
-      background: #e5e7eb;
-      color: #374151;
-      white-space: nowrap;
-    }
-    .slot-card.done .slot-badge { background: #dcfce7; color: #166534; }
-    .slot-card.absent .slot-badge { background: #fee2e2; color: #991b1b; }
-    .slot-card.rain .slot-badge { background: #fef3c7; color: #92400e; }
-
     dialog {
       width: 92%;
       max-width: 420px;
@@ -365,13 +413,13 @@
 
   <!-- 메인 뷰 전환 메뉴 -->
   <div class="sub-toolbar">
-    <button id="menuCalendarBtn" class="sub-active" onclick="switchView('calendar')">시간대달력</button>
-    <button id="menuPersonalBtn" onclick="switchView('personal')">개인일정표</button>
+    <button id="menuCalendarBtn" class="sub-active" onclick="switchView('calendar')">전체달력</button>
+    <button id="menuPersonalBtn" onclick="switchView('personal')">개인달력</button>
     <button id="menuTimetableBtn" onclick="switchView('timetable')">타임라인</button>
     <button onclick="jumpToToday()">오늘로 이동</button>
   </div>
 
-  <!-- 1. 매일 시간대별 레슨자가 표시되는 전체 달력 메뉴 -->
+  <!-- 1. 매일 시간대별 레슨자가 표시되는 전체 달력 -->
   <div id="calendarSection">
     <div class="card">
       <div class="cal-nav">
@@ -395,37 +443,43 @@
     </div>
   </div>
 
-  <!-- 2. 레슨자별 개별 일정표 메뉴 -->
+  <!-- 2. 개인 이름 클릭 시 열리는 달력 형식 개인 일정표 -->
   <div id="personalSection" class="card" style="display:none;">
     <div class="section-title">
-      <span>레슨자별 개별 일정표</span>
+      <span>개인 달력 일정표</span>
+      <span id="personalSelectedBadge" style="font-size:12px;color:var(--primary);font-weight:800;"></span>
     </div>
-    <div class="form-group">
-      <label>레슨자 선택</label>
-      <select id="personalStudentSelect" onchange="renderPersonalSchedule()"></select>
-    </div>
+    <div id="personalStudentChips" class="student-chip-bar"></div>
     <div id="personalSummary" class="student-meta" style="margin-bottom:10px;padding:8px 10px;background:#f9fafb;border-radius:10px;"></div>
-    <div id="personalScheduleList"></div>
+    <div class="cal-nav">
+      <button onclick="changeMonth(-1)">◀ 이전달</button>
+      <h2 id="personalMonthTitle"></h2>
+      <button onclick="changeMonth(1)">다음달 ▶</button>
+    </div>
+    <div class="cal-grid" id="personalCalendarGrid"></div>
+    <div id="personalDayDetail" style="margin-top:12px;"></div>
   </div>
 
-  <!-- 3. 일별/주간 시간대별 타임라인 메뉴 -->
+  <!-- 3. 일주일 단위 표(Table) 형식 타임라인 (시간대별 색상 + 빈칸 포함) -->
   <div id="timetableSection" class="card" style="display:none;">
     <div class="cal-nav">
-      <button onclick="shiftTimetableDay(-1)">◀ 이전날</button>
-      <h2 id="timetableDateTitle"></h2>
-      <button onclick="shiftTimetableDay(1)">다음날 ▶</button>
+      <button onclick="shiftWeek(-1)">◀ 이전주</button>
+      <h2 id="weekRangeTitle"></h2>
+      <button onclick="shiftWeek(1)">다음주 ▶</button>
     </div>
-    <div class="mode-switch">
-      <button id="modeDayBtn" class="sub-active" onclick="setTimetableMode('day')">선택일 시간대별</button>
-      <button id="modeWeekBtn" onclick="setTimetableMode('week')">이번 주(월~일) 시간대별</button>
+    <div class="color-legend">
+      <span class="legend-pill band-morning">오전 (06~11시)</span>
+      <span class="legend-pill band-afternoon">오후 (12~17시)</span>
+      <span class="legend-pill band-evening">저녁 (18~20시)</span>
+      <span class="legend-pill band-night">야간 (21시~)</span>
     </div>
-    <div id="timetableContent"></div>
+    <div id="weeklyTableWrap" class="table-wrap"></div>
   </div>
 
   <!-- 4. 레슨자 잔여 회차 및 기간·재등록 관리 -->
   <div class="card">
     <div class="section-title">
-      <span>레슨자 회차 · 기간 · 재등록</span>
+      <span>레슨자 회차 · 기간 · 재등록 (이름 클릭 시 개인달력)</span>
       <span style="font-size:12px;color:var(--sub);" id="studentCount">0명</span>
     </div>
     <div id="studentList"></div>
@@ -572,281 +626,24 @@
     const BACKUP_KEY = 'tennis_lesson_data_backup';
 
     function formatDateObj(d) {
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    }
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }  function addDaysStr(dateStr, days) { const [y, m, d] = dateStr.split('-').map(Number); return formatDateObj(new Date(y, m - 1, d + days)); }  function getTodayStr() { return formatDateObj(new Date()); }  let state = { students: [], schedules: {}, memos: {} };  let currentYear = new Date().getFullYear(); let currentMonth = new Date().getMonth(); let selectedDate = getTodayStr(); let activeView = 'calendar'; // 'calendar' \vert{} 'personal' \vert{} 'timetable' let selectedPersonalId = '';  function loadState() { try { const raw = localStorage.getItem(STORAGE_KEY) \vert{}\vert{} localStorage.getItem(BACKUP_KEY); if (raw) { const parsed = JSON.parse(raw); state.students = Array.isArray(parsed.students) ? parsed.students : []; state.schedules = parsed.schedules && typeof parsed.schedules === 'object' ? parsed.schedules : {}; state.memos = parsed.memos && typeof parsed.memos === 'object' ? parsed.memos : {}; } } catch (e) { alert('저장된 데이터를 불러오는 중 오류가 발생했습니다.'); } }  function saveState() { try { const serialized = JSON.stringify(state); localStorage.setItem(STORAGE_KEY, serialized); localStorage.setItem(BACKUP_KEY, serialized); const badge = document.getElementById('saveStatus'); const now = new Date(); badge.textContent = `저장됨 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`; } catch (e) { alert('저장에 실패했습니다! Safari 개인정보 보호 탭이나 쿠키 차단을 해제해주세요.'); } }  window.addEventListener('pagehide', saveState); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(); });  function switchView(viewName) { activeView = viewName; document.getElementById('calendarSection').style.display = viewName === 'calendar' ? 'block' : 'none'; document.getElementById('personalSection').style.display = viewName === 'personal' ? 'block' : 'none'; document.getElementById('timetableSection').style.display = viewName === 'timetable' ? 'block' : 'none';  document.getElementById('menuCalendarBtn').classList.toggle('sub-active', viewName === 'calendar'); document.getElementById('menuPersonalBtn').classList.toggle('sub-active', viewName === 'personal'); document.getElementById('menuTimetableBtn').classList.toggle('sub-active', viewName === 'timetable');  if (viewName === 'personal') renderPersonalCalendarView(); if (viewName === 'timetable') renderWeeklyTable(); }  function openPersonalForStudent(studentId) { selectedPersonalId = studentId; switchView('personal'); document.getElementById('personalSection').scrollIntoView({ behavior: 'smooth' }); }  function jumpToToday() { const today = getTodayStr(); const [y, m] = today.split('-').map(Number); selectedDate = today; currentYear = y; currentMonth = m - 1; switchView('calendar'); renderAll(); }  function statusText(st) { if (st === 'done') return '출석(-1)'; if (st === 'absent') return '결석(-1)'; if (st === 'rain') return '우천/이월'; return '예정'; }  // 시간대별 색상 클래스 반환 (06~11 오전, 12~17 오후, 18~20 저녁, 21~ 야간) function getBandClass(timeStr, isCell = false) { const hour = parseInt((timeStr \vert{}\vert{} '00').split(':')[0], 10); if (hour >= 6 && hour <= 11) return isCell ? 'cell-morning' : 'band-morning'; if (hour >= 12 && hour <= 17) return isCell ? 'cell-afternoon' : 'band-afternoon'; if (hour >= 18 && hour <= 20) return isCell ? 'cell-evening' : 'band-evening'; return isCell ? 'cell-night' : 'band-night'; }  // 개인 달력 뷰 렌더링 function renderPersonalCalendarView() { const chipsBox = document.getElementById('personalStudentChips'); const summaryBox = document.getElementById('personalSummary'); const grid = document.getElementById('personalCalendarGrid'); const detailBox = document.getElementById('personalDayDetail');  document.getElementById('personalMonthTitle').textContent = `${currentYear}년 ${currentMonth + 1}월`;  if (state.students.length === 0) { chipsBox.innerHTML = ''; summaryBox.textContent = '등록된 레슨자가 없습니다. 상단 [+ 레슨자]로 회원을 등록해주세요.'; grid.innerHTML = ''; detailBox.innerHTML = ''; document.getElementById('personalSelectedBadge').textContent = ''; return; }  if (!selectedPersonalId \vert{}\vert{} !state.students.some(s => s.id === selectedPersonalId)) { selectedPersonalId = state.students[0].id; }  const st = state.students.find(s => s.id === selectedPersonalId); document.getElementById('personalSelectedBadge').textContent = `${st.name} 님 일정`;
 
-    function addDaysStr(dateStr, days) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      return formatDateObj(new Date(y, m - 1, d + days));
-    }
-
-    function getTodayStr() {
-      return formatDateObj(new Date());
-    }
-
-    let state = {
-      students: [],
-      schedules: {},
-      memos: {}
-    };
-
-    let currentYear = new Date().getFullYear();
-    let currentMonth = new Date().getMonth();
-    let selectedDate = getTodayStr();
-    let activeView = 'calendar'; // 'calendar' | 'personal' | 'timetable'
-    let timetableMode = 'day'; // 'day' | 'week'
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.students = Array.isArray(parsed.students) ? parsed.students : [];
-          state.schedules = parsed.schedules && typeof parsed.schedules === 'object' ? parsed.schedules : {};
-          state.memos = parsed.memos && typeof parsed.memos === 'object' ? parsed.memos : {};
-        }
-      } catch (e) {
-        alert('저장된 데이터를 불러오는 중 오류가 발생했습니다.');
-      }
-    }
-
-    function saveState() {
-      try {
-        const serialized = JSON.stringify(state);
-        localStorage.setItem(STORAGE_KEY, serialized);
-        localStorage.setItem(BACKUP_KEY, serialized);
-        const badge = document.getElementById('saveStatus');
-        const now = new Date();
-        badge.textContent = `저장됨 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      } catch (e) {
-        alert('저장에 실패했습니다! Safari 개인정보 보호 탭이나 쿠키 차단을 해제해주세요.');
-      }
-    }
-
-    window.addEventListener('pagehide', saveState);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') saveState();
-    });
-
-    function switchView(viewName) {
-      activeView = viewName;
-      document.getElementById('calendarSection').style.display = viewName === 'calendar' ? 'block' : 'none';
-      document.getElementById('personalSection').style.display = viewName === 'personal' ? 'block' : 'none';
-      document.getElementById('timetableSection').style.display = viewName === 'timetable' ? 'block' : 'none';
-
-      document.getElementById('menuCalendarBtn').classList.toggle('sub-active', viewName === 'calendar');
-      document.getElementById('menuPersonalBtn').classList.toggle('sub-active', viewName === 'personal');
-      document.getElementById('menuTimetableBtn').classList.toggle('sub-active', viewName === 'timetable');
-
-      if (viewName === 'personal') renderPersonalSelectAndList();
-      if (viewName === 'timetable') renderTimetable();
-    }
-
-    function jumpToToday() {
-      const today = getTodayStr();
-      const [y, m] = today.split('-').map(Number);
-      selectedDate = today;
-      currentYear = y;
-      currentMonth = m - 1;
-      switchView('calendar');
-      renderAll();
-    }
-
-    function jumpToDateDetail(dateStr) {
-      selectedDate = dateStr;
-      const [y, m] = dateStr.split('-').map(Number);
-      currentYear = y;
-      currentMonth = m - 1;
-      switchView('calendar');
-      renderAll();
-    }
-
-    function statusText(st) {
-      if (st === 'done') return '출석(-1)';
-      if (st === 'absent') return '결석(-1)';
-      if (st === 'rain') return '우천/이월';
-      return '예정';
-    }
-
-    // 레슨자별 개별 일정표 렌더링
-    function renderPersonalSelectAndList() {
-      const sel = document.getElementById('personalStudentSelect');
-      const prevVal = sel.value;
-      sel.innerHTML = '';
-
-      if (state.students.length === 0) {
-        sel.innerHTML = '<option value="">등록된 레슨자가 없습니다</option>';
-        document.getElementById('personalSummary').textContent = '먼저 [+ 레슨자]로 회원을 등록해주세요.';
-        document.getElementById('personalScheduleList').innerHTML = '';
-        return;
-      }
-
-      state.students.forEach(st => {
-        const opt = document.createElement('option');
-        opt.value = st.id;
-        opt.textContent = `${st.name} (잔여 ${st.remain}회)`;
-        sel.appendChild(opt);
+      chipsBox.innerHTML = '';
+      state.students.forEach(s => {
+        const chip = document.createElement('button');
+        chip.className = 'student-chip' + (s.id === selectedPersonalId ? ' active' : '');
+        chip.textContent = `${s.name} (${s.remain}회)`;
+        chip.onclick = () => {
+          selectedPersonalId = s.id;
+          renderPersonalCalendarView();
+        };
+        chipsBox.appendChild(chip);
       });
-
-      if (prevVal && state.students.some(s => s.id === prevVal)) {
-        sel.value = prevVal;
-      }
-      renderPersonalSchedule();
-    }
-
-    function renderPersonalSchedule() {
-      const studentId = document.getElementById('personalStudentSelect').value;
-      const summaryBox = document.getElementById('personalSummary');
-      const listBox = document.getElementById('personalScheduleList');
-
-      const st = state.students.find(s => s.id === studentId);
-      if (!st) {
-        summaryBox.textContent = '';
-        listBox.innerHTML = '';
-        return;
-      }
 
       summaryBox.innerHTML = `
-        <strong>${st.name}</strong> · 잔여 <strong>${st.remain}회</strong><br/>
-        수강기간: ${st.startDate || '-'} ~ ${st.endDate || '-'}<br/>
-        ${st.lastRenewal ? `최근처리: ${st.lastRenewal}` : ''}
+        <strong>${st.name}</strong> · 잔여 <strong>${st.remain}회</strong> · 수강기간: ${st.startDate || '-'} ~ ${st.endDate \vert{}\vert{} '-'}${st.lastRenewal ? `<br/>최근처리: ${st.lastRenewal}` : ''}
       `;
 
-      const entries = [];
-      Object.keys(state.schedules).sort().forEach(dateStr => {
-        const dayItems = state.schedules[dateStr] || [];
-        dayItems.forEach(item => {
-          if (item.studentId === studentId) {
-            entries.push({ dateStr, ...item });
-          }
-        });
-      });
-
-      entries.sort((a, b) => (a.dateStr + ' ' + a.time).localeCompare(b.dateStr + ' ' + b.time));
-
-      if (entries.length === 0) {
-        listBox.innerHTML = '<div style="color:var(--sub);font-size:13px;padding:10px 0;">이 레슨자에게 배정된 일정이 없습니다.</div>';
-        return;
-      }
-
-      listBox.innerHTML = '';
-      entries.forEach(item => {
-        const row = document.createElement('div');
-        row.className = 'lesson-item';
-        row.innerHTML = `
-          <div class="lesson-info" onclick="jumpToDateDetail('${item.dateStr}')">
-            <strong>${item.dateStr} · ${item.time}</strong>
-            <span>상태: ${statusText(item.status)} (눌러서 날짜 이동)</span>
-          </div>
-          <div class="status-btns">
-            <button class="${item.status==='done'?'active-done':''}" onclick="setStatusOnDate('${item.dateStr}','${item.id}','done')">출석</button>
-            <button class="${item.status==='absent'?'active-absent':''}" onclick="setStatusOnDate('${item.dateStr}','${item.id}','absent')">결석</button>
-            <button class="${item.status==='rain'?'active-rain':''}" onclick="setStatusOnDate('${item.dateStr}','${item.id}','rain')">우천/이월</button>
-          </div>
-        `;
-        listBox.appendChild(row);
-      });
-    }
-
-    // 일별/주간 시간대별 타임라인
-    function setTimetableMode(mode) {
-      timetableMode = mode;
-      document.getElementById('modeDayBtn').classList.toggle('sub-active', mode === 'day');
-      document.getElementById('modeWeekBtn').classList.toggle('sub-active', mode === 'week');
-      renderTimetable();
-    }
-
-    function shiftTimetableDay(deltaDays) {
-      const [y, m, d] = selectedDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d + deltaDays);
-      selectedDate = formatDateObj(dt);
-      currentYear = dt.getFullYear();
-      currentMonth = dt.getMonth();
-      renderTimetable();
-    }
-
-    function renderTimetable() {
-      const box = document.getElementById('timetableContent');
-      const dowsKor = ['일', '월', '화', '수', '목', '금', '토'];
-      const [y, m, d] = selectedDate.split('-').map(Number);
-      const baseDt = new Date(y, m - 1, d);
-
-      if (timetableMode === 'day') {
-        document.getElementById('timetableDateTitle').textContent = `${selectedDate} (${dowsKor[baseDt.getDay()]}) 시간표`;
-        const list = (state.schedules[selectedDate] || []).slice().sort((a,b) => a.time.localeCompare(b.time));
-
-        if (list.length === 0) {
-          box.innerHTML = `<div style="color:var(--sub);font-size:13px;padding:12px 0;">이 날짜에는 배정된 시간대 레슨이 없습니다.<br><button class="primary" style="margin-top:8px;" onclick="jumpToDateDetail('${selectedDate}');openScheduleModal();">이 날짜에 일정 추가하기</button></div>`;
-          return;
-        }
-
-        const grouped = {};
-        list.forEach(item => {
-          const t = item.time || '시간미정';
-          if (!grouped[t]) grouped[t] = [];
-          grouped[t].push(item);
-        });
-
-        box.innerHTML = '';
-        Object.keys(grouped).sort().forEach(timeKey => {
-          const slot = document.createElement('div');
-          slot.className = 'time-slot';
-          const entriesHtml = grouped[timeKey].map(item => {
-            const st = state.students.find(s => s.id === item.studentId);
-            return `
-              <div class="slot-card ${item.status}" onclick="jumpToDateDetail('${selectedDate}')">
-                <div>
-                  <strong style="font-size:14px;">${st ? st.name : '(삭제된 레슨자)'}</strong>
-                  <div style="font-size:12px;color:var(--sub);">잔여 ${st ? st.remain + '회' : '-'} · 눌러서 출결체크</div>
-                </div>
-                <span class="slot-badge">${statusText(item.status)}</span>
-              </div>
-            `;
-          }).join('');
-
-          slot.innerHTML = `<div class="time-label">${timeKey}</div><div class="time-entries">${entriesHtml}</div>`;
-          box.appendChild(slot);
-        });
-      } else {
-        const dayOfWeek = baseDt.getDay();
-        const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-        const mondayDt = new Date(y, m - 1, d + mondayOffset);
-        const sundayDt = new Date(mondayDt.getFullYear(), mondayDt.getMonth(), mondayDt.getDate() + 6);
-        document.getElementById('timetableDateTitle').textContent = `주간 시간표 (${formatDateObj(mondayDt).slice(5)} ~ ${formatDateObj(sundayDt).slice(5)})`;
-
-        box.innerHTML = '';
-        for (let i = 0; i < 7; i++) {
-          const cur = new Date(mondayDt.getFullYear(), mondayDt.getMonth(), mondayDt.getDate() + i);
-          const ds = formatDateObj(cur);
-          const items = (state.schedules[ds] || []).slice().sort((a,b) => a.time.localeCompare(b.time));
-
-          const dayBlock = document.createElement('div');
-          dayBlock.style.padding = '10px 0';
-          dayBlock.style.borderBottom = '1px solid var(--border)';
-
-          const cards = items.length
-            ? items.map(it => {
-                const st = state.students.find(s => s.id === it.studentId);
-                return `<span class="slot-line ${it.status !== 'pending' ? it.status : ''}" style="font-size:12px;padding:4px 7px;margin-right:4px;margin-bottom:4px;display:inline-block;" onclick="jumpToDateDetail('${ds}')">${it.time} ${st ? st.name : '삭제됨'} (${statusText(it.status)})</span>`;
-              }).join('')
-            : `<span style="font-size:12px;color:var(--sub);">일정 없음</span>`;
-
-          dayBlock.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong style="font-size:14px;">${ds.slice(5)} (${dowsKor[cur.getDay()]})</strong>
-              <button style="padding:4px 8px;font-size:11px;" onclick="jumpToDateDetail('${ds}')">상세/출결</button>
-            </div>
-            <div>${cards}</div>
-          `;
-          box.appendChild(dayBlock);
-        }
-      }
-    }
-
-    // 달력에 매일 시간대별 레슨자 일정 표시
-    function renderCalendar() {
-      document.getElementById('monthTitle').textContent = `${currentYear}년 ${currentMonth + 1}월`;
-      const grid = document.getElementById('calendarGrid');
       grid.innerHTML = '';
       const dows = ['일','월','화','수','목','금','토'];
       dows.forEach((d, idx) => {
@@ -872,410 +669,104 @@
         cell.className = 'day';
         if (dateStr === todayStr) cell.classList.add('today');
         if (dateStr === selectedDate) cell.classList.add('selected');
-        cell.onclick = () => { selectedDate = dateStr; renderAll(); };
+        cell.onclick = () => {
+          selectedDate = dateStr;
+          renderPersonalCalendarView();
+        };
 
         const num = document.createElement('div');
         num.className = 'day-num';
         num.textContent = day;
         cell.appendChild(num);
 
-        if (state.memos[dateStr] && state.memos[dateStr].trim()) {
-          const dot = document.createElement('span');
-          dot.className = 'memo-dot';
-          cell.appendChild(dot);
-        }
+        const dayItems = ((state.schedules[dateStr] || []).filter(it => it.studentId === selectedPersonalId))
+          .sort((a,b) => a.time.localeCompare(b.time));
 
-        const list = (state.schedules[dateStr] || []).slice().sort((a,b) => a.time.localeCompare(b.time));
-        list.slice(0, 3).forEach(item => {
-          const st = state.students.find(s => s.id === item.studentId);
+        dayItems.forEach(it => {
           const line = document.createElement('div');
-          line.className = 'slot-line ' + (item.status !== 'pending' ? item.status : '');
-          const shortTime = (item.time || '').slice(0, 5);
-          line.textContent = `${shortTime} ${st ? st.name : '삭제'}`;
+          line.className = 'slot-line ' + (it.status !== 'pending' ? it.status : '');
+          line.textContent = `${(it.time \vert{}\vert{} '').slice(0,5)}${statusText(it.status)}`;
           cell.appendChild(line);
         });
-        if (list.length > 3) {
-          const more = document.createElement('div');
-          more.className = 'more-line';
-          more.textContent = `+${list.length - 3}명 더`;
-          cell.appendChild(more);
-        }
+
         grid.appendChild(cell);
       }
-    }
 
-    function changeMonth(delta) {
-      currentMonth += delta;
-      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-      renderCalendar();
-    }
+      // 선택된 날짜의 해당 레슨자 일정 상세
+      const selItems = ((state.schedules[selectedDate] || []).filter(it => it.studentId === selectedPersonalId))
+        .sort((a,b) => a.time.localeCompare(b.time));
 
-    function renderSelectedDay() {
-      document.getElementById('selectedDateTitle').textContent = `${selectedDate} 레슨 현황`;
-      document.getElementById('dayMemo').value = state.memos[selectedDate] || '';
-      const container = document.getElementById('dayLessonList');
-      const list = (state.schedules[selectedDate] || []).slice().sort((a,b) => a.time.localeCompare(b.time));
-
-      if (list.length === 0) {
-        container.innerHTML = '<div style="color:var(--sub);font-size:13px;padding:8px 0;">등록된 레슨 일정이 없습니다.</div>';
-        return;
-      }
-
-      container.innerHTML = '';
-      list.forEach(item => {
-        const st = state.students.find(s => s.id === item.studentId);
-        const row = document.createElement('div');
-        row.className = 'lesson-item';
-        row.innerHTML = `
-          <div class="lesson-info">
-            <strong>${item.time} · ${st ? st.name : '(삭제된 레슨자)'}</strong>
-            <span>잔여 ${st ? st.remain + '회' : '-'}</span>
-          </div>
-          <div class="status-btns">
-            <button class="${item.status==='done'?'active-done':''}" onclick="setStatusOnDate('${selectedDate}','${item.id}','done')">출석</button>
-            <button class="${item.status==='absent'?'active-absent':''}" onclick="setStatusOnDate('${selectedDate}','${item.id}','absent')">결석</button>
-            <button class="${item.status==='rain'?'active-rain':''}" onclick="setStatusOnDate('${selectedDate}','${item.id}','rain')">우천/이월</button>
-            <button class="danger" onclick="removeSchedule('${item.id}')">삭제</button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    function setStatusOnDate(dateStr, schedId, nextStatus) {
-      const list = state.schedules[dateStr] || [];
-      const item = list.find(i => i.id === schedId);
-      if (!item) return;
-      const st = state.students.find(s => s.id === item.studentId);
-
-      const wasDeducted = (item.status === 'done' || item.status === 'absent');
-      const finalStatus = (item.status === nextStatus) ? 'pending' : nextStatus;
-      const willDeduct = (finalStatus === 'done' || finalStatus === 'absent');
-
-      if (st) {
-        if (!wasDeducted && willDeduct) st.remain = Math.max(0, st.remain - 1);
-        if (wasDeducted && !willDeduct) st.remain += 1;
-      }
-      item.status = finalStatus;
-      saveState();
-      renderAll();
-    }
-
-    function removeSchedule(schedId) {
-      if (!confirm('이 날짜의 레슨 일정을 삭제할까요?')) return;
-      const list = state.schedules[selectedDate] || [];
-      const idx = list.findIndex(i => i.id === schedId);
-      if (idx > -1) {
-        const item = list[idx];
-        const st = state.students.find(s => s.id === item.studentId);
-        if (st && (item.status === 'done' || item.status === 'absent')) st.remain += 1;
-        list.splice(idx, 1);
-        if (list.length === 0) delete state.schedules[selectedDate];
-        saveState();
-        renderAll();
-      }
-    }
-
-    function saveDayMemo() {
-      const val = document.getElementById('dayMemo').value;
-      if (val.trim()) state.memos[selectedDate] = val;
-      else delete state.memos[selectedDate];
-      saveState();
-      renderCalendar();
-    }
-
-    function renderStudents() {
-      document.getElementById('studentCount').textContent = `${state.students.length}명`;
-      const box = document.getElementById('studentList');
-      if (state.students.length === 0) {
-        box.innerHTML = '<div style="color:var(--sub);font-size:13px;padding:8px 0;">상단 [+ 레슨자] 버튼을 눌러 회원을 먼저 등록해주세요.</div>';
-        return;
-      }
-      const today = getTodayStr();
-      box.innerHTML = '';
-
-      state.students.forEach(st => {
-        const isExpired = st.endDate && st.endDate < today;
-        const hasPeriod = st.startDate || st.endDate;
-        const periodText = hasPeriod ? `${st.startDate || '-'} ~ ${st.endDate || '-'}` : '수강 기간 미설정';
-
-        const badges = [];
-        if (st.paid) badges.push('<span class="badge paid">결제완료</span>');
-        if (isExpired) badges.push('<span class="badge expired">기간만료 · 재등록필요</span>');
-        else if (hasPeriod) badges.push('<span class="badge active-period">수강중</span>');
-
-        const row = document.createElement('div');
-        row.className = 'student-row';
-        row.innerHTML = `
-          <div class="student-top">
-            <div>
-              <strong style="font-size:15px;">${st.name}</strong>
-              <div class="badge-row">${badges.join('')}</div>
-              <div class="student-meta">
-                기간: ${periodText}<br/>
-                ${st.lastRenewal ? `최근 처리: ${st.lastRenewal}<br/>` : ''}
-                ${st.note ? `메모: ${st.note}` : ''}
-              </div>
+      detailBox.innerHTML = `<div style="font-size:13px;font-weight:800;margin-bottom:6px;">${selectedDate} · ${st.name} 님 레슨 (${selItems.length}건)</div>`;
+      if (selItems.length === 0) {
+        detailBox.innerHTML += `<div style="font-size:12px;color:var(--sub);">해당 날짜에 예정된 레슨이 없습니다.</div>`;
+      } else {
+        selItems.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'lesson-item';
+          row.innerHTML = `
+            <div class="lesson-info">
+              <strong>${item.time} ·${st.name}</strong>
+              <span>잔여 ${st.remain}회 (${statusText(item.status)})</span>
             </div>
-            <span class="remain-tag ${st.remain <= 1 || isExpired ? 'low' : ''}">잔여 ${st.remain}회</span>
-          </div>
-          <div class="student-actions">
-            <button style="padding:6px 10px;font-size:12px;" onclick="openPersonalForStudent('${st.id}')">개인일정표</button>
-            <button class="renew-btn" style="padding:6px 10px;font-size:12px;" onclick="openRenewModal('${st.id}')">재등록·결제완료</button>
-            <button style="padding:6px 10px;font-size:12px;" onclick="openStudentModal('${st.id}')">수정</button>
-            <button class="danger" style="padding:6px 10px;font-size:12px;" onclick="deleteStudent('${st.id}')">삭제</button>
-          </div>
-        `;
-        box.appendChild(row);
-      });
-    }
-
-    function openPersonalForStudent(studentId) {
-      switchView('personal');
-      document.getElementById('personalStudentSelect').value = studentId;
-      renderPersonalSchedule();
-      document.getElementById('personalSection').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function openStudentModal(id = '') {
-      const today = getTodayStr();
-      document.getElementById('editStudentId').value = id;
-      if (id) {
-        const st = state.students.find(s => s.id === id);
-        document.getElementById('studentModalTitle').textContent = '레슨자 정보 / 기간 수정';
-        document.getElementById('stName').value = st.name;
-        document.getElementById('stTotal').value = st.remain;
-        document.getElementById('stStartDate').value = st.startDate || today;
-        document.getElementById('stEndDate').value = st.endDate || addDaysStr(today, 27);
-        document.getElementById('stNote').value = st.note || '';
-      } else {
-        document.getElementById('studentModalTitle').textContent = '새 레슨자 등록';
-        document.getElementById('stName').value = '';
-        document.getElementById('stTotal').value = 8;
-        document.getElementById('stStartDate').value = today;
-        document.getElementById('stEndDate').value = addDaysStr(today, 27);
-        document.getElementById('stNote').value = '';
-      }
-      document.getElementById('studentModal').showModal();
-    }
-
-    function saveStudent() {
-      const id = document.getElementById('editStudentId').value;
-      const name = document.getElementById('stName').value.trim();
-      const remain = parseInt(document.getElementById('stTotal').value, 10) || 0;
-      const startDate = document.getElementById('stStartDate').value;
-      const endDate = document.getElementById('stEndDate').value;
-      const note = document.getElementById('stNote').value.trim();
-      if (!name) return alert('이름을 입력해주세요.');
-
-      if (id) {
-        const st = state.students.find(s => s.id === id);
-        if (st) {
-          st.name = name;
-          st.remain = remain;
-          st.startDate = startDate;
-          st.endDate = endDate;
-          st.note = note;
-        }
-      } else {
-        state.students.push({
-          id: 'st_' + Date.now(),
-          name,
-          remain,
-          startDate,
-          endDate,
-          paid: true,
-          lastRenewal: `${getTodayStr()} 신규등록·결제완료`,
-          note
+            <div class="status-btns">
+              <button class="${item.status==='done'?'active-done':''}" onclick="setStatusOnDate('${selectedDate}','${item.id}','done')">출석</button>
+              <button class="${item.status==='absent'?'active-absent':''}" onclick="setStatusOnDate('${selectedDate}','${item.id}','absent')">결석</button>
+              <button class="${item.status==='rain'?'active-rain':''}" onclick="setStatusOnDate('${selectedDate}','${item.id}','rain')">우천/이월</button>
+            </div>
+          `;
+          detailBox.appendChild(row);
         });
       }
-      saveState();
-      document.getElementById('studentModal').close();
-      renderAll();
     }
 
-    function openRenewModal(studentId) {
-      const st = state.students.find(s => s.id === studentId);
-      if (!st) return;
-      const nextStart = st.endDate ? addDaysStr(st.endDate, 1) : getTodayStr();
-      const nextEnd = addDaysStr(nextStart, 27);
-
-      document.getElementById('renewStudentId').value = st.id;
-      document.getElementById('renewStudentName').textContent = st.name;
-      document.getElementById('renewAddSessions').value = 8;
-      document.getElementById('renewStartDate').value = nextStart;
-      document.getElementById('renewEndDate').value = nextEnd;
-      document.getElementById('renewAmount').value = '';
-      document.getElementById('renewPaidCheck').checked = true;
-      document.getElementById('renewModal').showModal();
+    // 일주일 단위 표(Table) 타임라인 렌더링 (빈칸 포함 + 시간대별 색상)
+    function shiftWeek(deltaWeeks) {
+      selectedDate = addDaysStr(selectedDate, deltaWeeks * 7);
+      const [y, m] = selectedDate.split('-').map(Number);
+      currentYear = y;
+      currentMonth = m - 1;
+      renderWeeklyTable();
     }
 
-    function confirmRenewal() {
-      const id = document.getElementById('renewStudentId').value;
-      const st = state.students.find(s => s.id === id);
-      if (!st) return;
+    function renderWeeklyTable() {
+      const wrap = document.getElementById('weeklyTableWrap');
+      const [y, m, d] = selectedDate.split('-').map(Number);
+      const baseDt = new Date(y, m - 1, d);
+      const dayOfWeek = baseDt.getDay();
+      const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const mondayDt = new Date(y, m - 1, d + mondayOffset);
 
-      const addCount = parseInt(document.getElementById('renewAddSessions').value, 10) || 0;
-      const newStart = document.getElementById('renewStartDate').value;
-      const newEnd = document.getElementById('renewEndDate').value;
-      const amountVal = parseInt(document.getElementById('renewAmount').value, 10);
-      const isPaid = document.getElementById('renewPaidCheck').checked;
-
-      st.remain = Math.max(0, st.remain) + addCount;
-      if (newStart) st.startDate = newStart;
-      if (newEnd) st.endDate = newEnd;
-      st.paid = isPaid;
-
-      const amountText = !isNaN(amountVal) && amountVal > 0 ? ` · ${amountVal.toLocaleString()}원` : '';
-      const paidText = isPaid ? '재등록·결제완료' : '재등록(결제대기)';
-      st.lastRenewal = `${getTodayStr()} ${paidText} (+${addCount}회${amountText})`;
-
-      saveState();
-      document.getElementById('renewModal').close();
-      renderAll();
-      alert(`${st.name}님 ${paidText} 처리되었습니다. (잔여 ${st.remain}회)`);
-    }
-
-    function deleteStudent(id) {
-      if (!confirm('이 레슨자를 목록에서 삭제할까요?')) return;
-      state.students = state.students.filter(s => s.id !== id);
-      saveState();
-      renderAll();
-    }
-
-    function fillStudentSelect(selectId) {
-      const sel = document.getElementById(selectId);
-      sel.innerHTML = '';
-      state.students.forEach(st => {
-        const opt = document.createElement('option');
-        opt.value = st.id;
-        opt.textContent = `${st.name} (잔여 ${st.remain}회)`;
-        sel.appendChild(opt);
-      });
-    }
-
-    function openScheduleModal() {
-      if (state.students.length === 0) return alert('먼저 [+ 레슨자] 버튼으로 회원을 등록해주세요.');
-      document.getElementById('schedDateLabel').textContent = selectedDate;
-      fillStudentSelect('schedStudent');
-      document.getElementById('scheduleModal').showModal();
-    }
-
-    function addSingleSchedule() {
-      const studentId = document.getElementById('schedStudent').value;
-      const time = document.getElementById('schedTime').value || '19:00';
-      if (!state.schedules[selectedDate]) state.schedules[selectedDate] = [];
-      state.schedules[selectedDate].push({ id: 'sc_' + Date.now(), studentId, time, status: 'pending' });
-      saveState();
-      document.getElementById('scheduleModal').close();
-      renderAll();
-    }
-
-    document.querySelectorAll('#batchDows label').forEach(lbl => {
-      lbl.addEventListener('click', () => {
-        const cb = lbl.querySelector('input');
-        setTimeout(() => lbl.classList.toggle('checked', cb.checked), 0);
-      });
-    });
-
-    function openBatchModal() {
-      if (state.students.length === 0) return alert('먼저 [+ 레슨자] 버튼으로 회원을 등록해주세요.');
-      fillStudentSelect('batchStudent');
-      document.getElementById('batchStart').value = selectedDate;
-      document.getElementById('batchModal').showModal();
-    }
-
-    function addBatchSchedule() {
-      const studentId = document.getElementById('batchStudent').value;
-      const startStr = document.getElementById('batchStart').value;
-      const weeks = parseInt(document.getElementById('batchWeeks').value, 10);
-      const time = document.getElementById('batchTime').value || '19:00';
-      const checkedDows = Array.from(document.querySelectorAll('#batchDows input:checked')).map(i => parseInt(i.value, 10));
-
-      if (!startStr || checkedDows.length === 0) return alert('시작일과 요일을 하나 이상 선택해주세요.');
-
-      const [y, m, d] = startStr.split('-').map(Number);
-      const startDate = new Date(y, m - 1, d);
-      let addedCount = 0;
-
-      for (let i = 0; i < weeks * 7; i++) {
-        const cur = new Date(startDate);
-        cur.setDate(startDate.getDate() + i);
-        if (checkedDows.includes(cur.getDay())) {
-          const ds = formatDateObj(cur);
-          if (!state.schedules[ds]) state.schedules[ds] = [];
-          state.schedules[ds].push({ id: 'sc_' + Date.now() + '_' + i, studentId, time, status: 'pending' });
-          addedCount++;
-        }
+      const weekDates = [];
+      const dowsKor = ['월', '화', '수', '목', '금', '토', '일'];
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(mondayDt.getFullYear(), mondayDt.getMonth(), mondayDt.getDate() + i);
+        weekDates.push({ ds: formatDateObj(dt), dow: dowsKor[i] });
       }
-      saveState();
-      document.getElementById('batchModal').close();
-      renderAll();
-      alert(`총 ${addedCount}건의 반복 레슨 일정이 등록되었습니다.`);
-    }
 
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `테니스출결백업_${getTodayStr()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (data.students && data.schedules) {
-            state = data;
-            saveState();
-            renderAll();
-            alert('백업 데이터가 정상적으로 복원되었습니다.');
-          }
-        } catch (err) {
-          alert('올바른 백업 파일이 아닙니다.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function renderAll() {
-      renderCalendar();
-      renderSelectedDay();
-      renderStudents();
-      if (activeView === 'personal') renderPersonalSelectAndList();
-      if (activeView === 'timetable') renderTimetable();
-    }
-
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      const swCode = `
-        const CACHE = 'tennis-app-v5';
-        self.addEventListener('install', e => {
-          e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])));
-          self.skipWaiting();
+      document.getElementById('weekRangeTitle').textContent =
+        `${weekDates[0].ds.slice(5)} ~ ${weekDates[6].ds.slice(5)} 주간표`;  // 기본 시간대(06:00~22:00) + 등록된 추가 시각 모두 포함해 빈칸까지 표로 구성 const timeSet = new Set(); for (let h = 6; h <= 22; h++) { timeSet.add(`${String(h).padStart(2, '0')}:00`);
+      }
+      weekDates.forEach(wd => {
+        (state.schedules[wd.ds] || []).forEach(it => {
+          if (it.time) timeSet.add(it.time.slice(0, 5));
         });
-        self.addEventListener('fetch', e => {
-          e.respondWith(
-            fetch(e.request).then(res => {
-              const clone = res.clone();
-              caches.open(CACHE).then(c => c.put(e.request, clone));
-              return res;
-            }).catch(() => caches.match(e.request))
-          );
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-    }
+      });
+      const sortedTimes = Array.from(timeSet).sort();
 
-    loadState();
-    renderAll();
-  </script>
-</body>
-</html>
+      let html = `<table class="weekly-table"><thead><tr><th class="time-col">시간</th>`;
+      weekDates.forEach(wd => {
+        const isToday = wd.ds === getTodayStr();
+        html += `<th style="${isToday ? 'background:#e8f5ee;color:#1b6b43;' : ''}">${wd.dow}<br/><span style="font-size:10px;font-weight:600;">${wd.ds.slice(5)}</span></th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      sortedTimes.forEach(tKey => {
+        const labelCls = getBandClass(tKey, false);
+        const cellCls = getBandClass(tKey, true);
+        html += `<tr><td class="time-cell ${labelCls}">${tKey}</td>`;
+
+        weekDates.forEach(wd => {
+          const matches = ((state.schedules[wd.ds] || []).filter(it => (it.time || '').slice(0, 5) === tKey));
+          const itemsHtml = matches.map(it => {
+            const st = state.students.find(s => s.id === it.studentId);
+            return `<span class="tbl-item ${it.status}" onclick="selectedDate='${wd.ds}';switch
