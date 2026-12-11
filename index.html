@@ -2,1755 +2,1147 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>코트캘린더 · 테니스 레슨 출결 관리</title>
-  <!-- Tailwind CSS 로드 -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 한국어 가독성 높은 Noto Sans KR 및 Inter 폰트 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="테니스 출석부" />
+  <title>테니스 레슨 출결 관리</title>
+  <link id="dynamic-icon" rel="apple-touch-icon" href="" />
   <style>
+    :root {
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --primary: #1b6b43;
+      --primary-light: #e8f5ee;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --text: #111827;
+      --sub: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f4f7f5;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 28px);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
     }
-
-    /* 가로 스크롤바 정돈 */
-    .thin-scroll::-webkit-scrollbar {
-      height: 6px;
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 4px 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .save-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:active { opacity: 0.75; }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.renew-btn {
+      background: var(--blue-light);
+      color: var(--blue);
+      border-color: #bfdbfe;
+    }
+    button.sub-active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .cal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 6px;
+    }
+    .cal-nav h2 { margin: 0; font-size: 16px; text-align: center; }
+    .cal-nav button { padding: 8px 10px; font-size: 12px; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .dow {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sub);
+      padding-bottom: 6px;
+    }
+    .dow.sun { color: var(--danger); }
+    .dow.sat { color: var(--blue); }
+    .day {
+      min-height: 54px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      position: relative;
+    }
+    .day.empty { border: none; background: transparent; }
+    .day.today { border-color: var(--primary); background: var(--primary-light); }
+    .day.selected { outline: 2px solid var(--primary); background: #f0fdf4; }
+    .day-num { font-size: 13px; font-weight: 700; }
+    .day-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2px;
+      width: 100%;
+    }
+    .pill {
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #e5e7eb;
+      color: #111827;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pill.done { background: #dcfce7; color: #166534; }
+    .pill.absent { background: #fee2e2; color: #991b1b; }
+    .pill.rain { background: #fef3c7; color: #92400e; }
+    .memo-dot {
       width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      top: 4px;
+      right: 4px;
     }
-    .thin-scroll::-webkit-scrollbar-track {
-      background: #e2e8f0;
-      border-radius: 9999px;
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    .thin-scroll::-webkit-scrollbar-thumb {
-      background: #94a3b8;
-      border-radius: 9999px;
+    .lesson-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .lesson-item:last-child { border-bottom: none; }
+    .lesson-info strong { font-size: 15px; display: block; }
+    .lesson-info span { font-size: 12px; color: var(--sub); }
+    .status-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .status-btns button { padding: 6px 8px; font-size: 12px; }
+    .status-btns button.active-done { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .status-btns button.active-absent { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .status-btns button.active-rain { background: #d97706; color: #fff; border-color: #d97706; }
+    textarea, input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .student-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .student-row:last-child { border-bottom: none; }
+    .student-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .student-meta {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .badge.paid { background: #dbeafe; color: #1d4ed8; }
+    .badge.expired { background: #fee2e2; color: #b91c1c; }
+    .badge.active-period { background: #dcfce7; color: #166534; }
+    .remain-tag {
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .remain-tag.low { color: var(--danger); background: #fee2e2; }
+    .student-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
     }
 
-    /* 인쇄 모드 전용 스타일 */
-    @media print {
-      body {
-        background-color: #ffffff !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-card {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-      }
+    /* 시간대별 일정표 스타일 */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
     }
+    .time-slot {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+    .time-slot:last-child { border-bottom: none; }
+    .time-label {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--primary);
+      padding-top: 2px;
+    }
+    .time-entries {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .slot-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #fafafa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .slot-card.done { border-left-color: #16a34a; background: #f0fdf4; }
+    .slot-card.absent { border-left-color: #dc2626; background: #fef2f2; }
+    .slot-card.rain { border-left-color: #d97706; background: #fffbeb; }
+    .slot-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #e5e7eb;
+      color: #374151;
+      white-space: nowrap;
+    }
+    .slot-card.done .slot-badge { background: #dcfce7; color: #166534; }
+    .slot-card.absent .slot-badge { background: #fee2e2; color: #991b1b; }
+    .slot-card.rain .slot-badge { background: #fef3c7; color: #92400e; }
+
+    dialog {
+      width: 92%;
+      max-width: 420px;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.45); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--sub); }
+    .date-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dow-check { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .dow-check label {
+      text-align: center;
+      border: 1px solid var(--border);
+      padding: 8px 0;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text);
+      margin: 0;
+    }
+    .dow-check input { display: none; }
+    .dow-check label.checked { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- 상단 네비게이션 헤더 -->
-  <header class="bg-emerald-900 text-white border-b border-emerald-800 sticky top-0 z-30 shadow-sm no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- 로고 및 앱 이름 -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-lime-400 text-emerald-950 flex items-center justify-center font-extrabold text-xl shadow-inner select-none">
-          🎾
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-xl font-extrabold tracking-tight">코트캘린더 · 테니스 레슨 출결</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-lime-400/20 text-lime-300 border border-lime-400/30">
-              한국어판
-            </span>
-          </div>
-          <p class="text-xs text-emerald-200">레슨자별 지정 요일 달력 · 출석/보강/결석/휴강 자동 차감</p>
-        </div>
-      </div>
+<body>
 
-      <!-- 상단 주요 액션 버튼 -->
-      <div class="flex items-center flex-wrap gap-2">
-        <button
-          type="button"
-          id="btnAddStudent"
-          class="px-3.5 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 active:scale-[0.98] text-emerald-950 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm cursor-pointer"
-        >
-          <span>＋</span>
-          <span>레슨자 추가</span>
-        </button>
-
-        <button
-          type="button"
-          id="btnSummaryModal"
-          class="px-3 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-emerald-50 font-semibold text-xs sm:text-sm transition border border-emerald-700 cursor-pointer"
-        >
-          전체 요약·인쇄
-        </button>
-
-        <button
-          type="button"
-          id="btnExportJson"
-          class="px-3 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-emerald-50 font-semibold text-xs sm:text-sm transition border border-emerald-700 cursor-pointer"
-          title="출결 데이터를 JSON 파일로 백업합니다"
-        >
-          백업 내보내기
-        </button>
-
-        <label
-          for="importJsonInput"
-          class="px-3 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-emerald-50 font-semibold text-xs sm:text-sm transition border border-emerald-700 cursor-pointer"
-          title="저장된 JSON 백업 파일을 불러옵니다"
-        >
-          백업 불러오기
-        </label>
-        <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
-      </div>
-    </div>
+  <header>
+    <h1>🎾 테니스 출결부</h1>
+    <span id="saveStatus" class="save-badge">자동 저장됨</span>
   </header>
 
-  <!-- 저장 안내 토스트 알림 -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 no-print">
-    <div class="px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-lg border border-slate-700 flex items-center gap-2">
-      <span id="toastIcon">✅</span>
-      <span id="toastMessage">저장되었습니다.</span>
-    </div>
+  <div class="toolbar">
+    <button class="primary" onclick="openStudentModal()">+ 레슨자</button>
+    <button onclick="openBatchModal()">반복 일정</button>
+    <button id="timetableBtn" onclick="toggleTimetableView()">시간표 보기</button>
+    <button onclick="exportBackup()">백업 저장</button>
+    <button onclick="document.getElementById('importFile').click()">백업 복원</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
   </div>
 
-  <!-- 메인 콘텐츠 컨테이너 -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
-    <!-- 1. 레슨자 선택 영역 -->
-    <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 no-print">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2">
-          <h2 class="text-sm font-extrabold text-slate-800">레슨자 목록</h2>
-          <span id="studentCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-            0명
-          </span>
-        </div>
-        <span class="text-xs text-slate-500">레슨자를 선택하면 해당 회원의 전용 달력으로 전환됩니다</span>
-      </div>
-
-      <!-- 가로 스크롤 레슨자 카드 탭 -->
-      <div id="studentSelectorList" class="flex items-stretch gap-2.5 overflow-x-auto pb-1.5 thin-scroll">
-        <!-- JS 동적 렌더링 -->
-      </div>
-    </section>
-
-    <!-- 레슨자가 0명일 때 빈 화면 안내 -->
-    <section id="emptyStudentsState" class="hidden bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center space-y-3">
-      <div class="text-4xl">🎾</div>
-      <h3 class="text-lg font-extrabold text-slate-800">등록된 레슨자가 없습니다</h3>
-      <p class="text-sm text-slate-500 max-w-md mx-auto">
-        상단의 '레슨자 추가' 버튼을 눌러 첫 레슨자를 등록하거나, 기존 백업 JSON 파일을 불러오세요.
-      </p>
-      <button
-        type="button"
-        id="btnEmptyAddStudent"
-        class="mt-2 px-5 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition cursor-pointer"
-      >
-        첫 레슨자 등록하기
-      </button>
-    </section>
-
-    <!-- 선택된 레슨자 전용 워크스페이스 -->
-    <div id="activeStudentWorkspace" class="space-y-5">
-      <!-- 2. 선택된 레슨자 프로필 및 자동 회차 집계 카드 -->
-      <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-6 print-card">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
-          <!-- 레슨자 상세 프로필 -->
-          <div class="flex items-start sm:items-center gap-3.5">
-            <div id="activeAvatar" class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-900 font-extrabold text-xl flex items-center justify-center shrink-0 border border-emerald-200">
-              김
-            </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 id="activeStudentName" class="text-xl sm:text-2xl font-extrabold text-slate-900">김민수</h2>
-                <span id="activeRenewalBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold">
-                  수강 중
-                </span>
-              </div>
-              <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600">
-                <span class="inline-flex items-center gap-1 font-bold text-emerald-900 bg-lime-100 px-2.5 py-0.5 rounded-lg border border-lime-300/70">
-                  <span>📅 지정 요일:</span>
-                  <span id="activeScheduleDays">화·목</span>
-                </span>
-                <span id="activeTimeSlot" class="font-medium">⏰ 19:00</span>
-                <span id="activeStudentMemo" class="text-slate-500">📝 포핸드 기본기 집중</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 레슨자 정보 수정 / 삭제 버튼 -->
-          <div class="flex items-center gap-2 self-end lg:self-center no-print">
-            <button
-              type="button"
-              id="btnEditStudent"
-              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer"
-            >
-              레슨자 정보 수정
-            </button>
-            <button
-              type="button"
-              id="btnDeleteStudent"
-              class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs sm:text-sm transition border border-rose-200 cursor-pointer"
-            >
-              삭제
-            </button>
-          </div>
-        </div>
-
-        <!-- 실시간 자동 회차 집계 대시보드 (7개 지표) -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3 pt-5">
-          <!-- 등록 회차 -->
-          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
-            <div class="text-xs font-semibold text-slate-500">등록 회차</div>
-            <div id="statRegistered" class="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900">8회</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">총 수강권</div>
-          </div>
-
-          <!-- 출석 수 -->
-          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/90 p-3">
-            <div class="text-xs font-bold text-emerald-800">출석</div>
-            <div id="statPresent" class="mt-1 text-xl sm:text-2xl font-extrabold text-emerald-700">0회</div>
-            <div class="text-[11px] text-emerald-600 mt-0.5">차감 포함</div>
-          </div>
-
-          <!-- 보강 수 -->
-          <div class="rounded-2xl bg-sky-50/80 border border-sky-200/90 p-3">
-            <div class="text-xs font-bold text-sky-800">보강</div>
-            <div id="statMakeup" class="mt-1 text-xl sm:text-2xl font-extrabold text-sky-700">0회</div>
-            <div class="text-[11px] text-sky-600 mt-0.5">차감 포함</div>
-          </div>
-
-          <!-- 결석 수 -->
-          <div class="rounded-2xl bg-rose-50/80 border border-rose-200/90 p-3">
-            <div class="text-xs font-bold text-rose-800">결석</div>
-            <div id="statAbsent" class="mt-1 text-xl sm:text-2xl font-extrabold text-rose-700">0회</div>
-            <div class="text-[11px] text-rose-600 mt-0.5">차감 포함</div>
-          </div>
-
-          <!-- 휴강 수 (미차감) -->
-          <div class="rounded-2xl bg-amber-50/80 border border-amber-200/90 p-3">
-            <div class="text-xs font-bold text-amber-800">휴강 (미차감)</div>
-            <div id="statHoliday" class="mt-1 text-xl sm:text-2xl font-extrabold text-amber-800">0회</div>
-            <div class="text-[11px] text-amber-700 mt-0.5">차감 제외</div>
-          </div>
-
-          <!-- 총 사용 회차 -->
-          <div class="rounded-2xl bg-slate-900 text-white p-3">
-            <div class="text-xs font-semibold text-slate-300">총 사용 회차</div>
-            <div id="statUsed" class="mt-1 text-xl sm:text-2xl font-extrabold text-lime-300">0회</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">출석+보강+결석</div>
-          </div>
-
-          <!-- 잔여 회차 -->
-          <div id="statRemainingCard" class="col-span-2 sm:col-span-2 lg:col-span-1 rounded-2xl bg-lime-100 border border-lime-300 p-3">
-            <div class="text-xs font-extrabold text-emerald-950">잔여 회차</div>
-            <div id="statRemaining" class="mt-1 text-xl sm:text-2xl font-extrabold text-emerald-950">8회</div>
-            <div id="statRemainingSub" class="text-[11px] font-semibold text-emerald-800 mt-0.5">등록 - 사용</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. 월간 달력창 + 날짜별 빠른 상태 체크 및 메모 패널 -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- 좌측: 레슨자 전용 월간 달력 (8컬럼) -->
-        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-6 print-card">
-          <!-- 달력 상단 월 이동 및 범례 -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                id="btnPrevMonth"
-                class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center font-extrabold text-slate-700 transition no-print cursor-pointer"
-                aria-label="이전 달"
-              >
-                ‹
-              </button>
-              <h3 id="calendarMonthTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 min-w-[132px] text-center">
-                2026년 12월
-              </h3>
-              <button
-                type="button"
-                id="btnNextMonth"
-                class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center font-extrabold text-slate-700 transition no-print cursor-pointer"
-                aria-label="다음 달"
-              >
-                ›
-              </button>
-              <button
-                type="button"
-                id="btnTodayMonth"
-                class="ml-1 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition border border-emerald-200 no-print cursor-pointer"
-              >
-                오늘
-              </button>
-            </div>
-
-            <!-- 상태 색상 범례 -->
-            <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-lime-100 text-emerald-900 font-bold border border-lime-300">
-                정규 요일
-              </span>
-              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">
-                출석
-              </span>
-              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-100 text-sky-800 font-bold">
-                보강
-              </span>
-              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">
-                결석
-              </span>
-              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">
-                휴강
-              </span>
-            </div>
-          </div>
-
-          <!-- 요일 헤더 (월~일 또는 일~토 표준 달력 배열: 일~토) -->
-          <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-extrabold text-slate-500 mb-2">
-            <div class="py-1.5 text-rose-500">일</div>
-            <div class="py-1.5">월</div>
-            <div class="py-1.5">화</div>
-            <div class="py-1.5">수</div>
-            <div class="py-1.5">목</div>
-            <div class="py-1.5">금</div>
-            <div class="py-1.5 text-blue-600">토</div>
-          </div>
-
-          <!-- 달력 날짜 셀 그리드 -->
-          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
-            <!-- JS 동적 렌더링 -->
-          </div>
-
-          <div class="mt-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 no-print">
-            <span>
-              💡 <strong>사용 팁:</strong> 달력의 날짜 칸을 터치(클릭)하면 <strong class="text-emerald-800">출석 → 보강 → 결석 → 휴강 → 미체크</strong> 순으로 즉시 변경됩니다.
-            </span>
-            <span class="text-slate-400">우측 패널에서 원클릭 지정 및 메모 입력 가능</span>
-          </div>
-        </div>
-
-        <!-- 우측: 선택한 날짜 빠른 상태 체크 & 메모 입력 패널 (4컬럼) -->
-        <aside class="lg:col-span-4 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-4 print-card">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <div class="text-xs font-bold text-emerald-700">선택한 날짜 출결 관리</div>
-              <h3 id="selectedDateHeading" class="text-lg font-extrabold text-slate-900 mt-0.5">
-                2026년 12월 11일 (금)
-              </h3>
-            </div>
-            <span id="selectedDateScheduledTag" class="hidden px-2.5 py-1 rounded-full text-xs font-extrabold bg-lime-100 text-emerald-900 border border-lime-300">
-              정규 레슨일
-            </span>
-          </div>
-
-          <!-- 빠른 상태 선택 버튼 그리드 -->
-          <div class="no-print">
-            <label class="block text-xs font-extrabold text-slate-700 mb-2">빠른 출결 상태 선택</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                data-status="출석"
-                class="status-choice-btn p-3 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer"
-              >
-                <div>
-                  <div class="text-sm font-extrabold">출석</div>
-                  <div class="text-[11px] opacity-80">정상 진행 (차감)</div>
-                </div>
-                <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-extrabold text-xs">출석</span>
-              </button>
-
-              <button
-                type="button"
-                data-status="보강"
-                class="status-choice-btn p-3 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer"
-              >
-                <div>
-                  <div class="text-sm font-extrabold">보강</div>
-                  <div class="text-[11px] opacity-80">보강 진행 (차감)</div>
-                </div>
-                <span class="px-2 py-0.5 rounded-lg bg-sky-600 text-white font-extrabold text-xs">보강</span>
-              </button>
-
-              <button
-                type="button"
-                data-status="결석"
-                class="status-choice-btn p-3 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer"
-              >
-                <div>
-                  <div class="text-sm font-extrabold">결석</div>
-                  <div class="text-[11px] opacity-80">당일 취소 등 (차감)</div>
-                </div>
-                <span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white font-extrabold text-xs">결석</span>
-              </button>
-
-              <button
-                type="button"
-                data-status="휴강"
-                class="status-choice-btn p-3 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer"
-              >
-                <div>
-                  <div class="text-sm font-extrabold">휴강</div>
-                  <div class="text-[11px] opacity-80">우천·사정 (미차감)</div>
-                </div>
-                <span class="px-2 py-0.5 rounded-lg bg-amber-500 text-white font-extrabold text-xs">휴강</span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              data-status=""
-              class="status-choice-btn mt-2 w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold text-xs transition cursor-pointer"
-            >
-              미체크 (출결 표시 지우기)
-            </button>
-          </div>
-
-          <!-- 날짜별 간단 메모 입력 -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="selectedDateNoteInput" class="text-xs font-extrabold text-slate-700">
-                날짜별 메모 (레슨 내용 / 휴강·결석 사유)
-              </label>
-              <span id="noteSavedIndicator" class="text-[11px] text-emerald-600 font-bold opacity-0 transition">저장됨</span>
-            </div>
-            <textarea
-              id="selectedDateNoteInput"
-              rows="3"
-              placeholder="예) 백핸드 발리 스텝 연습, 우천으로 인한 휴강(미차감), 다음 주 수요일 보강"
-              class="w-full rounded-2xl border border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 p-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition resize-none"
-            ></textarea>
-            <div class="mt-2 flex justify-end no-print">
-              <button
-                type="button"
-                id="btnSaveNote"
-                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition cursor-pointer"
-              >
-                메모 저장
-              </button>
-            </div>
-          </div>
-
-          <!-- 해당 월의 출결/메모 이력 -->
-          <div class="pt-3 border-t border-slate-100">
-            <h4 class="text-xs font-extrabold text-slate-700 mb-2">
-              <span id="monthLogTitle">12월</span> 출결·메모 내역
-            </h4>
-            <div id="monthRecordsList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs thin-scroll">
-              <!-- JS 동적 렌더링 -->
-            </div>
-          </div>
-        </aside>
-      </section>
+  <!-- 시간대별 레슨자 일정표 뷰 -->
+  <div id="timetableSection" class="card" style="display:none;">
+    <div class="cal-nav">
+      <button onclick="shiftTimetableDay(-1)">◀ 이전날</button>
+      <h2 id="timetableDateTitle"></h2>
+      <button onclick="shiftTimetableDay(1)">다음날 ▶</button>
     </div>
-  </main>
-
-  <!-- 레슨자 추가 / 수정 모달 -->
-  <div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-6 py-4 bg-emerald-900 text-white flex items-center justify-between">
-        <h3 id="studentModalTitle" class="text-base sm:text-lg font-extrabold">새 레슨자 추가</h3>
-        <button type="button" id="btnCloseStudentModal" class="w-8 h-8 rounded-xl bg-emerald-800 hover:bg-emerald-700 flex items-center justify-center text-sm font-bold cursor-pointer">
-          ✕
-        </button>
-      </div>
-
-      <form id="studentForm" class="p-6 space-y-4 max-h-[84vh] overflow-y-auto thin-scroll">
-        <input type="hidden" id="editStudentId" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="inputStudentName" class="block text-xs font-extrabold text-slate-700 mb-1">레슨자 이름 *</label>
-            <input
-              type="text"
-              id="inputStudentName"
-              required
-              placeholder="예: 김민수"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none"
-            />
-          </div>
-
-          <div>
-            <label for="inputLessonTime" class="block text-xs font-extrabold text-slate-700 mb-1">레슨 시간대</label>
-            <input
-              type="text"
-              id="inputLessonTime"
-              placeholder="예: 19:00 또는 10:00~10:50"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none"
-            />
-          </div>
-        </div>
-
-        <!-- 지정 레슨 요일 다중 선택 (월~일) -->
-        <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">지정 레슨 요일 (다중 선택 · 달력 '정규' 강조)</label>
-          <div id="daysCheckboxGroup" class="grid grid-cols-7 gap-1.5">
-            <!-- JS로 월~일 버튼 렌더링 -->
-          </div>
-          <div class="mt-2 flex flex-wrap gap-1.5">
-            <button type="button" data-preset="1,3" class="preset-days-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">월·수</button>
-            <button type="button" data-preset="2,4" class="preset-days-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">화·목</button>
-            <button type="button" data-preset="1,3,5" class="preset-days-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">월·수·금</button>
-            <button type="button" data-preset="6" class="preset-days-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">토요일</button>
-            <button type="button" data-preset="6,0" class="preset-days-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">토·일</button>
-          </div>
-        </div>
-
-        <!-- 등록 회차 (8회 / 12회 / 직접입력) -->
-        <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">등록 회차 *</label>
-          <div class="grid grid-cols-3 gap-2 mb-2">
-            <button type="button" data-sessions="8" class="session-preset-btn py-2 rounded-xl border text-xs font-extrabold cursor-pointer">
-              8회권
-            </button>
-            <button type="button" data-sessions="12" class="session-preset-btn py-2 rounded-xl border text-xs font-extrabold cursor-pointer">
-              12회권
-            </button>
-            <button type="button" data-sessions="custom" class="session-preset-btn py-2 rounded-xl border text-xs font-extrabold cursor-pointer">
-              직접 입력
-            </button>
-          </div>
-          <div class="flex items-center gap-2">
-            <input
-              type="number"
-              id="inputRegisteredSessions"
-              min="1"
-              max="200"
-              required
-              value="8"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-extrabold text-emerald-950 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none"
-            />
-            <span class="text-sm font-bold text-slate-600 shrink-0">회</span>
-          </div>
-        </div>
-
-        <!-- 레슨자 기본 메모 -->
-        <div>
-          <label for="inputStudentMemo" class="block text-xs font-extrabold text-slate-700 mb-1">레슨자 메모 (구력·목표·코트 등)</label>
-          <input
-            type="text"
-            id="inputStudentMemo"
-            placeholder="예: 입문 3개월차, 1번 코트, 포핸드 폼 교정 중"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none"
-          />
-        </div>
-
-        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-          <button
-            type="button"
-            id="btnCancelStudentModal"
-            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer"
-          >
-            취소
-          </button>
-          <button
-            type="submit"
-            class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm transition shadow-sm cursor-pointer"
-          >
-            저장하기
-          </button>
-        </div>
-      </form>
+    <div class="mode-switch">
+      <button id="modeDayBtn" class="sub-active" onclick="setTimetableMode('day')">선택일 시간대별</button>
+      <button id="modeWeekBtn" onclick="setTimetableMode('week')">이번 주(월~일) 시간대별</button>
     </div>
+    <div id="timetableContent"></div>
   </div>
 
-  <!-- 전체 레슨자 요약 및 인쇄용 모달 -->
-  <div id="summaryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[88vh] flex flex-col">
-      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-base sm:text-lg font-extrabold">전체 레슨자 출결·잔여 회차 요약표</h3>
-          <p class="text-xs text-slate-300">등록된 모든 레슨자의 출석, 보강, 결석, 휴강 및 잔여 회차 현황입니다.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            id="btnPrintSummary"
-            class="px-3.5 py-1.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-emerald-950 font-extrabold text-xs transition cursor-pointer"
-          >
-            🖨️ 인쇄하기
-          </button>
-          <button type="button" id="btnCloseSummaryModal" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-sm font-bold cursor-pointer">
-            ✕
-          </button>
-        </div>
+  <!-- 달력 및 출결 관리 뷰 -->
+  <div id="calendarSection">
+    <div class="card">
+      <div class="cal-nav">
+        <button onclick="changeMonth(-1)">◀ 이전달</button>
+        <h2 id="monthTitle"></h2>
+        <button onclick="changeMonth(1)">다음달 ▶</button>
       </div>
+      <div class="cal-grid" id="calendarGrid"></div>
+    </div>
 
-      <div class="p-6 overflow-y-auto thin-scroll">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b-2 border-slate-200 text-slate-700 bg-slate-50">
-                <th class="py-2.5 px-3 font-extrabold">이름</th>
-                <th class="py-2.5 px-3 font-extrabold">지정 요일</th>
-                <th class="py-2.5 px-3 font-extrabold">시간대</th>
-                <th class="py-2.5 px-3 font-extrabold text-center">등록</th>
-                <th class="py-2.5 px-3 font-extrabold text-center text-emerald-700">출석</th>
-                <th class="py-2.5 px-3 font-extrabold text-center text-sky-700">보강</th>
-                <th class="py-2.5 px-3 font-extrabold text-center text-rose-700">결석</th>
-                <th class="py-2.5 px-3 font-extrabold text-center text-amber-700">휴강</th>
-                <th class="py-2.5 px-3 font-extrabold text-center">사용</th>
-                <th class="py-2.5 px-3 font-extrabold text-center">잔여</th>
-              </tr>
-            </thead>
-            <tbody id="summaryTableBody" class="divide-y divide-slate-100">
-              <!-- JS 동적 렌더링 -->
-            </tbody>
-          </table>
-        </div>
+    <div class="card">
+      <div class="section-title">
+        <span id="selectedDateTitle">오늘 레슨 현황</span>
+        <button class="primary" style="padding:6px 10px;font-size:12px;" onclick="openScheduleModal()">+ 이날 일정 추가</button>
+      </div>
+      <div id="dayLessonList"></div>
+      <div style="margin-top:12px;">
+        <label style="font-size:13px;font-weight:700;color:var(--sub);display:block;margin-bottom:4px;">코트 · 레슨 메모 (입력 즉시 저장)</label>
+        <textarea id="dayMemo" placeholder="예: 코트 2번 배정, 포핸드 스윙 교정, 우천 순연 등" oninput="saveDayMemo()"></textarea>
       </div>
     </div>
   </div>
 
-  <!-- 레슨자 삭제 확인 커스텀 모달 -->
-  <div id="confirmDeleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 p-6 space-y-4">
-      <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center font-extrabold text-lg">
-        !
-      </div>
-      <div>
-        <h3 class="text-base font-extrabold text-slate-900">레슨자를 삭제할까요?</h3>
-        <p id="confirmDeleteDesc" class="text-xs sm:text-sm text-slate-600 mt-1">
-          선택한 레슨자와 달력 출결 기록이 삭제됩니다.
-        </p>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button
-          type="button"
-          id="btnCancelDelete"
-          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm cursor-pointer"
-        >
-          취소
-        </button>
-        <button
-          type="button"
-          id="btnConfirmDelete"
-          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm cursor-pointer"
-        >
-          삭제하기
-        </button>
+  <!-- 레슨자 잔여 회차 및 기간·재등록 관리 -->
+  <div class="card">
+    <div class="section-title">
+      <span>레슨자 회차 · 기간 · 재등록</span>
+      <span style="font-size:12px;color:var(--sub);" id="studentCount">0명</span>
+    </div>
+    <div id="studentList"></div>
+  </div>
+
+  <!-- 1. 레슨자 등록/수정 모달 -->
+  <dialog id="studentModal">
+    <h3 style="margin-top:0;" id="studentModalTitle">새 레슨자 등록</h3>
+    <input type="hidden" id="editStudentId" />
+    <div class="form-group">
+      <label>이름</label>
+      <input type="text" id="stName" placeholder="예: 홍길동" />
+    </div>
+    <div class="form-group">
+      <label>잔여 회차</label>
+      <input type="number" id="stTotal" value="8" min="0" />
+    </div>
+    <div class="form-group">
+      <label>수강 시작일 ~ 종료일</label>
+      <div class="date-pair">
+        <input type="date" id="stStartDate" />
+        <input type="date" id="stEndDate" />
       </div>
     </div>
-  </div>
+    <div class="form-group">
+      <label>메모 (구력/특이사항)</label>
+      <input type="text" id="stNote" placeholder="예: 화/목 19시, 원포인트" />
+    </div>
+    <div class="modal-actions">
+      <button onclick="document.getElementById('studentModal').close()">취소</button>
+      <button class="primary" onclick="saveStudent()">저장하기</button>
+    </div>
+  </dialog>
+
+  <!-- 2. 재등록 및 결제 완료 모달 -->
+  <dialog id="renewModal">
+    <h3 style="margin-top:0;">재등록 및 결제 완료 (<span id="renewStudentName"></span>)</h3>
+    <input type="hidden" id="renewStudentId" />
+    <div class="form-group">
+      <label>추가할 레슨 회차</label>
+      <input type="number" id="renewAddSessions" value="8" min="1" />
+    </div>
+    <div class="form-group">
+      <label>새 수강 시작일 ~ 새 종료일</label>
+      <div class="date-pair">
+        <input type="date" id="renewStartDate" />
+        <input type="date" id="renewEndDate" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>결제 금액 (원, 선택)</label>
+      <input type="number" id="renewAmount" placeholder="예: 320000" step="1000" />
+    </div>
+    <div class="form-group">
+      <label style="display:flex;align-items:center;gap:8px;color:var(--text);cursor:pointer;">
+        <input type="checkbox" id="renewPaidCheck" checked style="width:18px;height:18px;" />
+        수강료 결제 완료로 표시
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button onclick="document.getElementById('renewModal').close()">취소</button>
+      <button class="primary" onclick="confirmRenewal()">재등록·결제완료 처리</button>
+    </div>
+  </dialog>
+
+  <!-- 3. 특정 날짜 단건 일정 추가 모달 -->
+  <dialog id="scheduleModal">
+    <h3 style="margin-top:0;">일정 추가 (<span id="schedDateLabel"></span>)</h3>
+    <div class="form-group">
+      <label>레슨자 선택</label>
+      <select id="schedStudent"></select>
+    </div>
+    <div class="form-group">
+      <label>시간</label>
+      <input type="time" id="schedTime" value="19:00" />
+    </div>
+    <div class="modal-actions">
+      <button onclick="document.getElementById('scheduleModal').close()">취소</button>
+      <button class="primary" onclick="addSingleSchedule()">추가</button>
+    </div>
+  </dialog>
+
+  <!-- 4. 고정/반복 레슨 일괄 등록 모달 -->
+  <dialog id="batchModal">
+    <h3 style="margin-top:0;">반복 레슨 일괄 등록</h3>
+    <div class="form-group">
+      <label>레슨자 선택</label>
+      <select id="batchStudent"></select>
+    </div>
+    <div class="form-group">
+      <label>요일 선택 (복수 선택 가능)</label>
+      <div class="dow-check" id="batchDows">
+        <label><input type="checkbox" value="1" />월</label>
+        <label><input type="checkbox" value="2" />화</label>
+        <label><input type="checkbox" value="3" />수</label>
+        <label><input type="checkbox" value="4" />목</label>
+        <label><input type="checkbox" value="5" />금</label>
+        <label><input type="checkbox" value="6" />토</label>
+        <label><input type="checkbox" value="0" />일</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>시작일 및 등록 주수</label>
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
+        <input type="date" id="batchStart" />
+        <select id="batchWeeks">
+          <option value="4" selected>4주 (1개월)</option>
+          <option value="8">8주 (2개월)</option>
+          <option value="12">12주 (3개월)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>레슨 시간</label>
+      <input type="time" id="batchTime" value="19:00" />
+    </div>
+    <div class="modal-actions">
+      <button onclick="document.getElementById('batchModal').close()">취소</button>
+      <button class="primary" onclick="addBatchSchedule()">일괄 등록</button>
+    </div>
+  </dialog>
 
   <script>
-    /**
-     * =====================================================================
-     * 코트캘린더 · 테니스 레슨 출결 관리 앱 (한국어 UI)
-     * =====================================================================
-     */
-    const STORAGE_KEY = 'court_calendar_tennis_ko_v1';
-    const DAY_NAMES_KO = ['일', '월', '화', '수', '목', '금', '토'];
-    const STATUS_CYCLE = ['출석', '보강', '결석', '휴강', ''];
+    (function generateAppIcon() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180; c.height = 180;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#1b6b43';
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.beginPath();
+        ctx.arc(90, 90, 56, 0, Math.PI * 2);
+        ctx.fillStyle = '#ccff00';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(48, 90, 44, -0.9, 0.9); ctx.stroke();
+        ctx.beginPath(); ctx.arc(132, 90, 44, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+        document.getElementById('dynamic-icon').href = c.toDataURL('image/png');
+      } catch (e) {}
+    })();
 
-    // 출결 상태별 표시 스타일 및 차감 규칙
-    const STATUS_META = {
-      '출석': {
-        label: '출석',
-        deduct: true,
-        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-        activeBtnClass: 'border-emerald-600 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-500/30'
-      },
-      '보강': {
-        label: '보강',
-        deduct: true,
-        badgeClass: 'bg-sky-100 text-sky-800 border-sky-300',
-        activeBtnClass: 'border-sky-600 bg-sky-50 text-sky-950 ring-2 ring-sky-500/30'
-      },
-      '결석': {
-        label: '결석',
-        deduct: true,
-        badgeClass: 'bg-rose-100 text-rose-800 border-rose-300',
-        activeBtnClass: 'border-rose-600 bg-rose-50 text-rose-950 ring-2 ring-rose-500/30'
-      },
-      '휴강': {
-        label: '휴강',
-        deduct: false,
-        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
-        activeBtnClass: 'border-amber-500 bg-amber-50 text-amber-950 ring-2 ring-amber-500/30'
-      }
+    const STORAGE_KEY = 'tennis_lesson_data_v1';
+    const BACKUP_KEY = 'tennis_lesson_data_backup';
+
+    function formatDateObj(d) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function addDaysStr(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return formatDateObj(new Date(y, m - 1, d + days));
+    }
+
+    function getTodayStr() {
+      return formatDateObj(new Date());
+    }
+
+    let state = {
+      students: [],   // { id, name, remain, startDate, endDate, paid, lastRenewal, note }
+      schedules: {},
+      memos: {}
     };
 
-    /**
-     * Date 객체를 로컬 기준 YYYY-MM-DD 문자열로 변환
-     */
-    function formatDateKey(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth();
+    let selectedDate = getTodayStr();
+    let isTimetableOpen = false;
+    let timetableMode = 'day';
 
-    /**
-     * YYYY-MM-DD 문자열을 로컬 Date 객체로 파싱
-     */
-    function parseDateKey(dateKey) {
-      const [y, m, d] = dateKey.split('-').map(Number);
-      return new Date(y, (m || 1) - 1, d || 1);
-    }
-
-    /**
-     * 오늘 기준 오프셋 날짜 키 반환
-     */
-    function getRelativeDateKey(offsetDays) {
-      const now = new Date();
-      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays);
-      return formatDateKey(target);
-    }
-
-    /**
-     * 초기 샘플 데이터 생성 (한국인 레슨자 4명)
-     */
-    function createInitialState() {
-      const todayKey = formatDateKey(new Date());
-      const dMinus8 = getRelativeDateKey(-8);
-      const dMinus6 = getRelativeDateKey(-6);
-      const dMinus4 = getRelativeDateKey(-4);
-      const dMinus2 = getRelativeDateKey(-2);
-      const dMinus1 = getRelativeDateKey(-1);
-      const dPlus2 = getRelativeDateKey(2);
-
-      return {
-        students: [
-          {
-            id: 'stu-minsu',
-            name: '김민수',
-            days: [2, 4], // 화, 목
-            registeredSessions: 8,
-            lessonTime: '19:00',
-            memo: '1번 코트 · 포핸드 기본기 및 스윙 궤도 교정',
-            records: {
-              [dMinus8]: { status: '출석', note: '포핸드 그립 및 스윙 궤도 연습' },
-              [dMinus6]: { status: '출석', note: '백핸드 양손 스윙 기초' },
-              [dMinus2]: { status: '휴강', note: '우천으로 코트 휴강 (미차감)' },
-              [dMinus1]: { status: '보강', note: '우천 휴강분 보강 완료' }
-            }
-          },
-          {
-            id: 'stu-jieun',
-            name: '이지은',
-            days: [1, 3, 5], // 월, 수, 금
-            registeredSessions: 12,
-            lessonTime: '10:00',
-            memo: '2번 코트 · 크로스 랠리 및 발리 집중반',
-            records: {
-              [dMinus8]: { status: '출석', note: '크로스 랠리 20구 연속 훈련' },
-              [dMinus6]: { status: '출석', note: '발리 스플릿 스텝 타이밍 교정' },
-              [dMinus4]: { status: '결석', note: '당일 개인 일정으로 결석 (차감)' },
-              [dMinus2]: { status: '출석', note: '서브 토스 안정화 연습' }
-            }
-          },
-          {
-            id: 'stu-junho',
-            name: '박준호',
-            days: [6], // 토
-            registeredSessions: 8,
-            lessonTime: '14:00',
-            memo: '3번 코트 · 주말 취미반 / 게임 운영',
-            records: {
-              [dMinus8]: { status: '출석', note: '퍼스트 서브 및 리턴 포지션' },
-              [dMinus1]: { status: '출석', note: '복식 포메이션 및 네트 플레이' }
-            }
-          },
-          {
-            id: 'stu-soyeon',
-            name: '최서연',
-            days: [1, 3], // 월, 수
-            registeredSessions: 8,
-            lessonTime: '20:00',
-            memo: '1번 코트 · 재등록 임박 회원 안내 대상',
-            records: {
-              [dMinus8]: { status: '출석', note: '기본 스트로크 점검' },
-              [dMinus6]: { status: '출석', note: '다운더라인 샷 연습' },
-              [dMinus4]: { status: '출석', note: '어프로치 후 발리 연결' },
-              [dMinus2]: { status: '출석', note: '스매싱 타점 연습' },
-              [dMinus1]: { status: '출석', note: '실전 포인트 게임 진행' },
-              [dPlus2]: { status: '휴강', note: '코트 보수 공사 예정 휴강' }
-            }
-          }
-        ],
-        selectedStudentId: 'stu-minsu',
-        currentYear: new Date().getFullYear(),
-        currentMonth: new Date().getMonth(),
-        selectedDateKey: todayKey
-      };
-    }
-
-    let appState = loadState();
-    let toastTimer = null;
-    let pendingDeleteStudentId = null;
-
-    /**
-     * localStorage에서 데이터 불러오기
-     */
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createInitialState();
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.students)) return createInitialState();
-
-        const fallback = createInitialState();
-        return {
-          students: parsed.students,
-          selectedStudentId: parsed.selectedStudentId || (parsed.students[0]?.id ?? null),
-          currentYear: typeof parsed.currentYear === 'number' ? parsed.currentYear : fallback.currentYear,
-          currentMonth: typeof parsed.currentMonth === 'number' ? parsed.currentMonth : fallback.currentMonth,
-          selectedDateKey: parsed.selectedDateKey || fallback.selectedDateKey
-        };
-      } catch (err) {
-        console.error('데이터 불러오기 오류:', err);
-        return createInitialState();
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.students = Array.isArray(parsed.students) ? parsed.students : [];
+          state.schedules = parsed.schedules && typeof parsed.schedules === 'object' ? parsed.schedules : {};
+          state.memos = parsed.memos && typeof parsed.memos === 'object' ? parsed.memos : {};
+        }
+      } catch (e) {
+        alert('저장된 데이터를 불러오는 중 오류가 발생했습니다.');
       }
     }
 
-    /**
-     * localStorage에 자동 저장
-     */
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (err) {
-        console.error('저장 오류:', err);
-        showToast('브라우저 저장 공간이 부족합니다.', '⚠️');
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(BACKUP_KEY, serialized);
+        const badge = document.getElementById('saveStatus');
+        const now = new Date();
+        badge.textContent = `저장됨 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      } catch (e) {
+        alert('저장에 실패했습니다! Safari 개인정보 보호 탭이나 쿠키 차단을 해제해주세요.');
       }
     }
 
-    /**
-     * 토스트 메시지 표시
-     */
-    function showToast(message, icon = '✅') {
-      const banner = document.getElementById('toastBanner');
-      const msgEl = document.getElementById('toastMessage');
-      const iconEl = document.getElementById('toastIcon');
-      if (!banner || !msgEl || !iconEl) return;
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveState();
+    });
 
-      iconEl.textContent = icon;
-      msgEl.textContent = message;
-      banner.classList.remove('opacity-0', 'translate-y-2');
-      banner.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.remove('opacity-100', 'translate-y-0');
-        banner.classList.add('opacity-0', 'translate-y-2');
-      }, 2200);
+    function toggleTimetableView() {
+      isTimetableOpen = !isTimetableOpen;
+      document.getElementById('timetableSection').style.display = isTimetableOpen ? 'block' : 'none';
+      document.getElementById('calendarSection').style.display = isTimetableOpen ? 'none' : 'block';
+      document.getElementById('timetableBtn').classList.toggle('sub-active', isTimetableOpen);
+      document.getElementById('timetableBtn').textContent = isTimetableOpen ? '달력 보기' : '시간표 보기';
+      if (isTimetableOpen) renderTimetable();
     }
 
-    /**
-     * 현재 선택된 레슨자 반환
-     */
-    function getSelectedStudent() {
-      if (!appState.students.length) return null;
-      const found = appState.students.find((s) => s.id === appState.selectedStudentId);
-      if (found) return found;
-      appState.selectedStudentId = appState.students[0].id;
-      return appState.students[0];
+    function setTimetableMode(mode) {
+      timetableMode = mode;
+      document.getElementById('modeDayBtn').classList.toggle('sub-active', mode === 'day');
+      document.getElementById('modeWeekBtn').classList.toggle('sub-active', mode === 'week');
+      renderTimetable();
     }
 
-    /**
-     * 레슨자 출결 통계 계산
-     */
-    function calculateStats(student) {
-      let present = 0;
-      let makeup = 0;
-      let absent = 0;
-      let holiday = 0;
-
-      const records = student.records || {};
-      Object.values(records).forEach((rec) => {
-        if (!rec || !rec.status) return;
-        if (rec.status === '출석') present += 1;
-        else if (rec.status === '보강') makeup += 1;
-        else if (rec.status === '결석') absent += 1;
-        else if (rec.status === '휴강') holiday += 1;
-      });
-
-      const registered = Number(student.registeredSessions) || 0;
-      const used = present + makeup + absent; // 휴강은 차감 제외
-      const remaining = registered - used;
-
-      return {
-        registered,
-        present,
-        makeup,
-        absent,
-        holiday,
-        used,
-        remaining
-      };
+    function shiftTimetableDay(deltaDays) {
+      const [y, m, d] = selectedDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      selectedDate = formatDateObj(dt);
+      currentYear = dt.getFullYear();
+      currentMonth = dt.getMonth();
+      renderTimetable();
     }
 
-    /**
-     * 지정 요일 배열(예: [2, 4])을 "화·목" 텍스트로 변환
-     */
-    function formatDaysLabel(days) {
-      if (!Array.isArray(days) || days.length === 0) return '요일 미지정';
-      const order = [1, 2, 3, 4, 5, 6, 0];
-      const sorted = [...new Set(days)].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-      return sorted.map((d) => DAY_NAMES_KO[d]).join('·');
-    }
-
-    /**
-     * 전체 UI 렌더링
-     */
-    function renderAll() {
-      renderStudentSelector();
-
-      const student = getSelectedStudent();
-      const emptyState = document.getElementById('emptyStudentsState');
-      const workspace = document.getElementById('activeStudentWorkspace');
-
-      if (!student) {
-        emptyState.classList.remove('hidden');
-        workspace.classList.add('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      workspace.classList.remove('hidden');
-
-      renderStudentHeaderAndStats(student);
-      renderCalendar(student);
-      renderSelectedDatePanel(student);
-      renderMonthRecordsList(student);
-    }
-
-    /**
-     * 1. 상단 레슨자 목록 탭 렌더링
-     */
-    function renderStudentSelector() {
-      const container = document.getElementById('studentSelectorList');
-      const countBadge = document.getElementById('studentCountBadge');
-      countBadge.textContent = `${appState.students.length}명`;
-
-      if (!appState.students.length) {
-        container.innerHTML = `<div class="text-xs text-slate-400 py-2">등록된 레슨자가 없습니다.</div>`;
-        return;
-      }
-
-      const activeId = getSelectedStudent()?.id;
-      container.innerHTML = appState.students.map((stu) => {
-        const stats = calculateStats(stu);
-        const isActive = stu.id === activeId;
-        const daysText = formatDaysLabel(stu.days);
-
-        let badgeLabel = `잔여 ${stats.remaining}/${stats.registered}회`;
-        let remStyle = 'text-emerald-800 bg-emerald-50 border-emerald-200';
-        if (stats.remaining <= 0) {
-          badgeLabel = `종료 (0/${stats.registered}회)`;
-          remStyle = 'text-rose-700 bg-rose-50 border-rose-200';
-        } else if (stats.remaining <= 2) {
-          badgeLabel = `임박 (${stats.remaining}/${stats.registered}회)`;
-          remStyle = 'text-amber-900 bg-amber-100 border-amber-300';
-        }
-
-        return `
-          <button
-            type="button"
-            data-student-id="${stu.id}"
-            class="student-tab shrink-0 min-w-[185px] sm:min-w-[205px] text-left rounded-2xl p-3 border transition cursor-pointer ${
-              isActive
-                ? 'bg-emerald-900 text-white border-emerald-900 shadow-md'
-                : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200/90'
-            }"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-sm truncate">${escapeHtml(stu.name)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${
-                isActive ? 'bg-lime-400 text-emerald-950 border-lime-400' : remStyle
-              }">
-                ${badgeLabel}
-              </span>
-            </div>
-            <div class="mt-1.5 flex items-center justify-between text-xs ${
-              isActive ? 'text-emerald-200' : 'text-slate-500'
-            }">
-              <span class="font-bold">${daysText}</span>
-              <span>${escapeHtml(stu.lessonTime || '시간 미지정')}</span>
-            </div>
-          </button>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.student-tab').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          appState.selectedStudentId = btn.dataset.studentId;
-          saveState();
-          renderAll();
-        });
-      });
-    }
-
-    /**
-     * 2. 선택된 레슨자 프로필 및 회차 집계 카드 렌더링
-     */
-    function renderStudentHeaderAndStats(student) {
-      const stats = calculateStats(student);
-
-      document.getElementById('activeAvatar').textContent = student.name.trim().charAt(0) || '🎾';
-      document.getElementById('activeStudentName').textContent = student.name;
-      document.getElementById('activeScheduleDays').textContent = formatDaysLabel(student.days);
-      document.getElementById('activeTimeSlot').textContent = `⏰ ${student.lessonTime || '시간 미지정'}`;
-      document.getElementById('activeStudentMemo').textContent = student.memo ? `📝 ${student.memo}` : '';
-
-      const renewalBadge = document.getElementById('activeRenewalBadge');
-      if (stats.remaining <= 0) {
-        renewalBadge.textContent = '회차 종료 · 재등록 필요';
-        renewalBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 border border-rose-200';
-      } else if (stats.remaining <= 2) {
-        renewalBadge.textContent = `재등록 임박 (${stats.remaining}회 남음)`;
-        renewalBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300';
-      } else {
-        renewalBadge.textContent = '수강 중';
-        renewalBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-lime-100 text-emerald-900 border border-lime-300';
-      }
-
-      document.getElementById('statRegistered').textContent = `${stats.registered}회`;
-      document.getElementById('statPresent').textContent = `${stats.present}회`;
-      document.getElementById('statMakeup').textContent = `${stats.makeup}회`;
-      document.getElementById('statAbsent').textContent = `${stats.absent}회`;
-      document.getElementById('statHoliday').textContent = `${stats.holiday}회`;
-      document.getElementById('statUsed').textContent = `${stats.used}회`;
-      document.getElementById('statRemaining').textContent = `${stats.remaining}회`;
-
-      const remCard = document.getElementById('statRemainingCard');
-      const remSub = document.getElementById('statRemainingSub');
-      if (stats.remaining < 0) {
-        remCard.className = 'col-span-2 sm:col-span-2 lg:col-span-1 rounded-2xl bg-rose-100 border border-rose-300 p-3';
-        remSub.textContent = '초과 차감됨';
-      } else if (stats.remaining === 0) {
-        remCard.className = 'col-span-2 sm:col-span-2 lg:col-span-1 rounded-2xl bg-rose-50 border border-rose-200 p-3';
-        remSub.textContent = '수강권 소진';
-      } else if (stats.remaining <= 2) {
-        remCard.className = 'col-span-2 sm:col-span-2 lg:col-span-1 rounded-2xl bg-amber-100 border border-amber-300 p-3';
-        remSub.textContent = '재등록 안내 필요';
-      } else {
-        remCard.className = 'col-span-2 sm:col-span-2 lg:col-span-1 rounded-2xl bg-lime-100 border border-lime-300 p-3';
-        remSub.textContent = '등록 - 사용';
-      }
-    }
-
-    /**
-     * 3. 레슨자별 월간 달력 렌더링
-     */
-    function renderCalendar(student) {
-      const year = appState.currentYear;
-      const month = appState.currentMonth;
-
-      document.getElementById('calendarMonthTitle').textContent = `${year}년 ${month + 1}월`;
-      document.getElementById('monthLogTitle').textContent = `${month + 1}월`;
-
-      const firstDayOfMonth = new Date(year, month, 1);
-      const startWeekday = firstDayOfMonth.getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-      const todayKey = formatDateKey(new Date());
-      const scheduledDaysSet = new Set(Array.isArray(student.days) ? student.days : []);
-      const records = student.records || {};
-
-      const grid = document.getElementById('calendarGrid');
-      const cellsHtml = [];
-
-      // 시작 요일 전 빈 칸
-      for (let i = 0; i < startWeekday; i++) {
-        cellsHtml.push(`<div class="min-h-[76px] sm:min-h-[96px] rounded-2xl bg-slate-50/60 border border-transparent"></div>`);
-      }
-
-      // 날짜 셀 생성
-      for (let day = 1; day <= daysInMonth; day++) {
-        const cellDate = new Date(year, month, day);
-        const weekday = cellDate.getDay();
-        const dateKey = formatDateKey(cellDate);
-        const isScheduled = scheduledDaysSet.has(weekday);
-        const isToday = dateKey === todayKey;
-        const isSelected = dateKey === appState.selectedDateKey;
-
-        const rec = records[dateKey] || { status: '', note: '' };
-        const statusMeta = rec.status ? STATUS_META[rec.status] : null;
-
-        let cellClasses = 'bg-white border-slate-200/90 hover:border-slate-300';
-        if (isScheduled) {
-          cellClasses = 'bg-lime-50/70 border-lime-400 hover:border-lime-500';
-        }
-        if (isSelected) {
-          cellClasses += ' ring-2 ring-emerald-700 border-emerald-700 shadow-sm';
-        }
-
-        let dayNumColor = 'text-slate-800';
-        if (weekday === 0) dayNumColor = 'text-rose-600';
-        else if (weekday === 6) dayNumColor = 'text-blue-600';
-
-        const hasNote = Boolean(rec.note && rec.note.trim());
-
-        cellsHtml.push(`
-          <button
-            type="button"
-            data-date-key="${dateKey}"
-            class="calendar-day-btn relative min-h-[76px] sm:min-h-[96px] rounded-2xl border p-1.5 sm:p-2 text-left flex flex-col justify-between transition active:scale-[0.98] cursor-pointer ${cellClasses}"
-          >
-            <!-- 상단: 날짜 + 메모 점 + '정규' 배지 -->
-            <div class="w-full flex items-center justify-between gap-1">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs sm:text-sm font-extrabold ${dayNumColor} ${
-                isToday ? 'bg-emerald-900 !text-white' : ''
-              }">
-                ${day}
-              </span>
-
-              <div class="flex items-center gap-1">
-                ${hasNote ? `<span class="w-2 h-2 rounded-full bg-indigo-500" title="메모 있음"></span>` : ''}
-                ${
-                  isScheduled
-                    ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-lime-200 text-emerald-950">정규</span>`
-                    : ''
-                }
-              </div>
-            </div>
-
-            <!-- 하단: 출결 상태 배지 -->
-            <div class="w-full mt-1 flex items-center justify-center min-h-[26px]">
-              ${
-                statusMeta
-                  ? `<span class="w-full text-center py-0.5 sm:py-1 rounded-xl text-[11px] sm:text-xs font-extrabold border ${statusMeta.badgeClass}">
-                       ${statusMeta.label}
-                     </span>`
-                  : isScheduled
-                    ? `<span class="w-full text-center py-0.5 rounded-lg text-[10px] font-bold text-emerald-800/75 bg-lime-100/80">
-                         미체크
-                       </span>`
-                    : `<span class="text-[10px] text-slate-300 select-none">-</span>`
-              }
-            </div>
-          </button>
-        `);
-      }
-
-      grid.innerHTML = cellsHtml.join('');
-
-      grid.querySelectorAll('.calendar-day-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const clickedKey = btn.dataset.dateKey;
-          appState.selectedDateKey = clickedKey;
-          cycleAttendanceStatus(student, clickedKey);
-        });
-      });
-    }
-
-    /**
-     * 날짜 클릭 시 상태 순환: 미체크 -> 출석 -> 보강 -> 결석 -> 휴강 -> 미체크
-     */
-    function cycleAttendanceStatus(student, dateKey) {
-      if (!student.records) student.records = {};
-      const currentStatus = student.records[dateKey]?.status || '';
-      const idx = STATUS_CYCLE.indexOf(currentStatus);
-      const nextStatus = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
-      setAttendanceStatus(student, dateKey, nextStatus);
-    }
-
-    /**
-     * 특정 날짜의 출결 상태 설정 및 화면 갱신
-     */
-    function setAttendanceStatus(student, dateKey, newStatus) {
-      if (!student.records) student.records = {};
-      const existingNote = student.records[dateKey]?.note || '';
-
-      if (!newStatus && !existingNote.trim()) {
-        delete student.records[dateKey];
-      } else {
-        student.records[dateKey] = {
-          status: newStatus,
-          note: existingNote
-        };
-      }
-
-      saveState();
-      renderStudentSelector();
-      renderStudentHeaderAndStats(student);
-      renderCalendar(student);
-      renderSelectedDatePanel(student);
-      renderMonthRecordsList(student);
-
-      const dObj = parseDateKey(dateKey);
-      const labelDate = `${dObj.getMonth() + 1}월 ${dObj.getDate()}일(${DAY_NAMES_KO[dObj.getDay()]})`;
-      if (newStatus) {
-        showToast(`${labelDate} '${newStatus}' 처리되었습니다.`);
-      } else {
-        showToast(`${labelDate} 출결 표시가 해제되었습니다.`, '🧹');
-      }
-    }
-
-    /**
-     * 4. 우측 선택 날짜 상세 패널 렌더링
-     */
-    function renderSelectedDatePanel(student) {
-      const dateKey = appState.selectedDateKey;
-      const dObj = parseDateKey(dateKey);
-      document.getElementById('selectedDateHeading').textContent =
-        `${dObj.getFullYear()}년 ${dObj.getMonth() + 1}월 ${dObj.getDate()}일 (${DAY_NAMES_KO[dObj.getDay()]})`;
-
-      const isScheduled = Array.isArray(student.days) && student.days.includes(dObj.getDay());
-      const tagEl = document.getElementById('selectedDateScheduledTag');
-      if (isScheduled) {
-        tagEl.classList.remove('hidden');
-      } else {
-        tagEl.classList.add('hidden');
-      }
-
-      const rec = (student.records && student.records[dateKey]) || { status: '', note: '' };
-      const currentStatus = rec.status || '';
-
-      document.querySelectorAll('.status-choice-btn').forEach((btn) => {
-        const btnStatus = btn.dataset.status;
-        if (btnStatus === '') return;
-
-        const meta = STATUS_META[btnStatus];
-        btn.className = 'status-choice-btn p-3 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer ';
-        if (currentStatus === btnStatus) {
-          btn.className += meta.activeBtnClass;
-        } else {
-          btn.className += 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
-        }
-      });
-
-      document.getElementById('selectedDateNoteInput').value = rec.note || '';
-    }
-
-    /**
-     * 선택 날짜 메모 저장
-     */
-    function saveSelectedDateNote() {
-      const student = getSelectedStudent();
-      if (!student) return;
-
-      const dateKey = appState.selectedDateKey;
-      const trimmedNote = document.getElementById('selectedDateNoteInput').value.trim();
-
-      if (!student.records) student.records = {};
-      const currentStatus = student.records[dateKey]?.status || '';
-
-      if (!currentStatus && !trimmedNote) {
-        delete student.records[dateKey];
-      } else {
-        student.records[dateKey] = {
-          status: currentStatus,
-          note: trimmedNote
-        };
-      }
-
-      saveState();
-      renderCalendar(student);
-      renderMonthRecordsList(student);
-
-      const indicator = document.getElementById('noteSavedIndicator');
-      indicator.classList.remove('opacity-0');
-      indicator.classList.add('opacity-100');
-      setTimeout(() => {
-        indicator.classList.remove('opacity-100');
-        indicator.classList.add('opacity-0');
-      }, 1600);
-
-      showToast('날짜 메모가 저장되었습니다.');
-    }
-
-    /**
-     * 해당 월 출결·메모 내역 리스트 렌더링
-     */
-    function renderMonthRecordsList(student) {
-      const listEl = document.getElementById('monthRecordsList');
-      const year = appState.currentYear;
-      const monthPrefix = `${year}-${String(appState.currentMonth + 1).padStart(2, '0')}-`;
-      const records = student.records || {};
-
-      const entries = Object.entries(records)
-        .filter(([, val]) => (val && val.status) || (val && val.note && val.note.trim()))
-        .filter(([key]) => key.startsWith(monthPrefix))
-        .sort((a, b) => a[0].localeCompare(b[0]));
-
-      if (!entries.length) {
-        listEl.innerHTML = `<div class="text-slate-400 py-3 text-center">이 달에 기록된 출결이나 메모가 없습니다.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = entries.map(([dateKey, val]) => {
-        const dObj = parseDateKey(dateKey);
-        const dateLabel = `${dObj.getMonth() + 1}월 ${dObj.getDate()}일(${DAY_NAMES_KO[dObj.getDay()]})`;
-        const meta = val.status ? STATUS_META[val.status] : null;
-        const isSelected = dateKey === appState.selectedDateKey;
-
-        return `
-          <button
-            type="button"
-            data-jump-date="${dateKey}"
-            class="month-record-item w-full text-left p-2.5 rounded-xl border transition flex items-start justify-between gap-2 cursor-pointer ${
-              isSelected ? 'bg-emerald-50/90 border-emerald-300' : 'bg-slate-50 hover:bg-slate-100 border-slate-200/80'
-            }"
-          >
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5">
-                <span class="font-extrabold text-slate-800">${dateLabel}</span>
-                ${
-                  meta
-                    ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border ${meta.badgeClass}">${meta.label}</span>`
-                    : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700">메모</span>`
-                }
-              </div>
-              ${
-                val.note && val.note.trim()
-                  ? `<p class="text-slate-600 mt-1 truncate">${escapeHtml(val.note.trim())}</p>`
-                  : ''
-              }
-            </div>
-            <span class="text-slate-400 text-xs">›</span>
-          </button>
-        `;
-      }).join('');
-
-      listEl.querySelectorAll('.month-record-item').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const targetKey = btn.dataset.jumpDate;
-          const dObj = parseDateKey(targetKey);
-          appState.currentYear = dObj.getFullYear();
-          appState.currentMonth = dObj.getMonth();
-          appState.selectedDateKey = targetKey;
-          saveState();
-          renderCalendar(student);
-          renderSelectedDatePanel(student);
-          renderMonthRecordsList(student);
-        });
-      });
-    }
-
-    /**
-     * 레슨자 추가/수정 모달 열기
-     */
-    function openStudentModal(editStudent = null) {
-      const modal = document.getElementById('studentModal');
-      const titleEl = document.getElementById('studentModalTitle');
-      const idInput = document.getElementById('editStudentId');
-      const nameInput = document.getElementById('inputStudentName');
-      const timeInput = document.getElementById('inputLessonTime');
-      const sessionsInput = document.getElementById('inputRegisteredSessions');
-      const memoInput = document.getElementById('inputStudentMemo');
-
-      // 월~일 순서 요일 버튼 생성
-      const displayOrder = [1, 2, 3, 4, 5, 6, 0];
-      const selectedDays = editStudent && Array.isArray(editStudent.days) ? editStudent.days : [2, 4];
-      const daysGroup = document.getElementById('daysCheckboxGroup');
-
-      daysGroup.innerHTML = displayOrder.map((dayNum) => {
-        const checked = selectedDays.includes(dayNum);
-        return `
-          <button
-            type="button"
-            data-day="${dayNum}"
-            aria-pressed="${checked}"
-            class="day-toggle-btn py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-              checked
-                ? 'bg-emerald-800 text-white border-emerald-800'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-            }"
-          >
-            ${DAY_NAMES_KO[dayNum]}
-          </button>
-        `;
-      }).join('');
-
-      daysGroup.querySelectorAll('.day-toggle-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const nextPressed = btn.getAttribute('aria-pressed') !== 'true';
-          btn.setAttribute('aria-pressed', String(nextPressed));
-          btn.className = `day-toggle-btn py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-            nextPressed
-              ? 'bg-emerald-800 text-white border-emerald-800'
-              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-          }`;
-        });
-      });
-
-      if (editStudent) {
-        titleEl.textContent = '레슨자 정보 수정';
-        idInput.value = editStudent.id;
-        nameInput.value = editStudent.name;
-        timeInput.value = editStudent.lessonTime || '';
-        sessionsInput.value = String(editStudent.registeredSessions || 8);
-        memoInput.value = editStudent.memo || '';
-      } else {
-        titleEl.textContent = '새 레슨자 추가';
-        idInput.value = '';
-        nameInput.value = '';
-        timeInput.value = '19:00';
-        sessionsInput.value = '8';
-        memoInput.value = '';
-      }
-
-      syncSessionPresetButtons(Number(sessionsInput.value));
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      nameInput.focus();
-    }
-
-    /**
-     * 등록 회차 프리셋 버튼 스타일 동기화
-     */
-    function syncSessionPresetButtons(val) {
-      document.querySelectorAll('.session-preset-btn').forEach((btn) => {
-        const target = btn.dataset.sessions;
-        const isActive =
-          (target === '8' && val === 8) ||
-          (target === '12' && val === 12) ||
-          (target === 'custom' && val !== 8 && val !== 12);
-
-        btn.className = `session-preset-btn py-2 rounded-xl border text-xs font-extrabold transition cursor-pointer ${
-          isActive
-            ? 'bg-emerald-800 text-white border-emerald-800'
-            : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-        }`;
-      });
-    }
-
-    function closeStudentModal() {
-      const modal = document.getElementById('studentModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function applyDayPreset(presetStr) {
-      const presetDays = presetStr.split(',').map(Number);
-      document.querySelectorAll('#daysCheckboxGroup .day-toggle-btn').forEach((btn) => {
-        const dayNum = Number(btn.dataset.day);
-        const active = presetDays.includes(dayNum);
-        btn.setAttribute('aria-pressed', String(active));
-        btn.className = `day-toggle-btn py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-          active
-            ? 'bg-emerald-800 text-white border-emerald-800'
-            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-        }`;
-      });
-    }
-
-    /**
-     * 레슨자 폼 제출 처리
-     */
-    function handleStudentFormSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('editStudentId').value.trim();
-      const name = document.getElementById('inputStudentName').value.trim();
-      const lessonTime = document.getElementById('inputLessonTime').value.trim();
-      const registeredSessions = Math.max(1, Number(document.getElementById('inputRegisteredSessions').value) || 8);
-      const memo = document.getElementById('inputStudentMemo').value.trim();
-
-      if (!name) {
-        showToast('레슨자 이름을 입력해 주세요.', '⚠️');
-        return;
-      }
-
-      const selectedDays = [];
-      document.querySelectorAll('#daysCheckboxGroup .day-toggle-btn').forEach((btn) => {
-        if (btn.getAttribute('aria-pressed') === 'true') {
-          selectedDays.push(Number(btn.dataset.day));
-        }
-      });
-
-      if (id) {
-        const target = appState.students.find((s) => s.id === id);
-        if (target) {
-          target.name = name;
-          target.lessonTime = lessonTime;
-          target.days = selectedDays;
-          target.registeredSessions = registeredSessions;
-          target.memo = memo;
-          appState.selectedStudentId = target.id;
-          showToast(`${name} 레슨자 정보가 수정되었습니다.`);
-        }
-      } else {
-        const newStudent = {
-          id: `stu-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          name,
-          days: selectedDays,
-          registeredSessions,
-          lessonTime,
-          memo,
-          records: {}
-        };
-        appState.students.push(newStudent);
-        appState.selectedStudentId = newStudent.id;
-        showToast(`${name} 레슨자가 추가되었습니다.`);
-      }
-
-      saveState();
-      closeStudentModal();
+    function jumpToDateDetail(dateStr) {
+      selectedDate = dateStr;
+      const [y, m] = dateStr.split('-').map(Number);
+      currentYear = y;
+      currentMonth = m - 1;
+      isTimetableOpen = false;
+      document.getElementById('timetableSection').style.display = 'none';
+      document.getElementById('calendarSection').style.display = 'block';
+      document.getElementById('timetableBtn').classList.remove('sub-active');
+      document.getElementById('timetableBtn').textContent = '시간표 보기';
       renderAll();
     }
 
-    function openDeleteConfirmModal(student) {
-      pendingDeleteStudentId = student.id;
-      document.getElementById('confirmDeleteDesc').textContent =
-        `'${student.name}' 레슨자와 달력 출결 기록이 삭제됩니다. 계속할까요?`;
-      const modal = document.getElementById('confirmDeleteModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+    function statusText(st) {
+      if (st === 'done') return '출석(-1)';
+      if (st === 'absent') return '결석(-1)';
+      if (st === 'rain') return '우천/이월';
+      return '예정';
     }
 
-    function closeDeleteConfirmModal() {
-      pendingDeleteStudentId = null;
-      const modal = document.getElementById('confirmDeleteModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    function renderTimetable() {
+      const box = document.getElementById('timetableContent');
+      const dowsKor = ['일', '월', '화', '수', '목', '금', '토'];
+      const [y, m, d] = selectedDate.split('-').map(Number);
+      const baseDt = new Date(y, m - 1, d);
 
-    function executeDeleteStudent() {
-      if (!pendingDeleteStudentId) return;
-      const idx = appState.students.findIndex((s) => s.id === pendingDeleteStudentId);
-      if (idx !== -1) {
-        const removedName = appState.students[idx].name;
-        appState.students.splice(idx, 1);
-        if (appState.selectedStudentId === pendingDeleteStudentId) {
-          appState.selectedStudentId = appState.students[0]?.id || null;
+      if (timetableMode === 'day') {
+        document.getElementById('timetableDateTitle').textContent = `${selectedDate} (${dowsKor[baseDt.getDay()]}) 시간표`;
+        const list = (state.schedules[selectedDate] || []).slice().sort((a,b) => a.time.localeCompare(b.time));
+
+        if (list.length === 0) {
+          box.innerHTML = `<div style="color:var(--sub);font-size:13px;padding:12px 0;">이 날짜에는 배정된 시간대 레슨이 없습니다.<br><button class="primary" style="margin-top:8px;" onclick="jumpToDateDetail('${selectedDate}');openScheduleModal();">이 날짜에 일정 추가하기</button></div>`;
+          return;
         }
+
+        const grouped = {};
+        list.forEach(item => {
+          const t = item.time || '시간미정';
+          if (!grouped[t]) grouped[t] = [];
+          grouped[t].push(item);
+        });
+
+        box.innerHTML = '';
+        Object.keys(grouped).sort().forEach(timeKey => {
+          const slot = document.createElement('div');
+          slot.className = 'time-slot';
+          const entriesHtml = grouped[timeKey].map(item => {
+            const st = state.students.find(s => s.id === item.studentId);
+            return `
+              <div class="slot-card ${item.status}" onclick="jumpToDateDetail('${selectedDate}')">
+                <div>
+                  <strong style="font-size:14px;">${st ? st.name : '(삭제된 레슨자)'}</strong>
+                  <div style="font-size:12px;color:var(--sub);">잔여 ${st ? st.remain + '회' : '-'} · 눌러서 출결체크</div>
+                </div>
+                <span class="slot-badge">${statusText(item.status)}</span>
+              </div>
+            `;
+          }).join('');
+
+          slot.innerHTML = `<div class="time-label">${timeKey}</div><div class="time-entries">${entriesHtml}</div>`;
+          box.appendChild(slot);
+        });
+      } else {
+        const dayOfWeek = baseDt.getDay();
+        const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+        const mondayDt = new Date(y, m - 1, d + mondayOffset);
+        const sundayDt = new Date(mondayDt.getFullYear(), mondayDt.getMonth(), mondayDt.getDate() + 6);
+        document.getElementById('timetableDateTitle').textContent = `주간 시간표 (${formatDateObj(mondayDt).slice(5)} ~ ${formatDateObj(sundayDt).slice(5)})`;
+
+        box.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+          const cur = new Date(mondayDt.getFullYear(), mondayDt.getMonth(), mondayDt.getDate() + i);
+          const ds = formatDateObj(cur);
+          const items = (state.schedules[ds] || []).slice().sort((a,b) => a.time.localeCompare(b.time));
+
+          const dayBlock = document.createElement('div');
+          dayBlock.style.padding = '10px 0';
+          dayBlock.style.borderBottom = '1px solid var(--border)';
+
+          const cards = items.length
+            ? items.map(it => {
+                const st = state.students.find(s => s.id === it.studentId);
+                return `<span class="pill ${it.status !== 'pending' ? it.status : ''}" style="font-size:12px;padding:4px 7px;margin-right:4px;margin-bottom:4px;display:inline-block;" onclick="jumpToDateDetail('${ds}')">${it.time} ${st ? st.name : '삭제됨'} (${statusText(it.status)})</span>`;
+              }).join('')
+            : `<span style="font-size:12px;color:var(--sub);">일정 없음</span>`;
+
+          dayBlock.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:14px;">${ds.slice(5)} (${dowsKor[cur.getDay()]})</strong>
+              <button style="padding:4px 8px;font-size:11px;" onclick="jumpToDateDetail('${ds}')">상세/출결</button>
+            </div>
+            <div>${cards}</div>
+          `;
+          box.appendChild(dayBlock);
+        }
+      }
+    }
+
+    function renderCalendar() {
+      document.getElementById('monthTitle').textContent = `${currentYear}년 ${currentMonth + 1}월`;
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      const dows = ['일','월','화','수','목','금','토'];
+      dows.forEach((d, idx) => {
+        const el = document.createElement('div');
+        el.className = 'dow' + (idx === 0 ? ' sun' : idx === 6 ? ' sat' : '');
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const todayStr = getTodayStr();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'day empty';
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= lastDate; day++) {
+        const dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const cell = document.createElement('div');
+        cell.className = 'day';
+        if (dateStr === todayStr) cell.classList.add('today');
+        if (dateStr === selectedDate) cell.classList.add('selected');
+        cell.onclick = () => { selectedDate = dateStr; renderAll(); };
+
+        const num = document.createElement('div');
+        num.className = 'day-num';
+        num.textContent = day;
+        cell.appendChild(num);
+
+        if (state.memos[dateStr] && state.memos[dateStr].trim()) {
+          const dot = document.createElement('span');
+          dot.className = 'memo-dot';
+          cell.appendChild(dot);
+        }
+
+        const badges = document.createElement('div');
+        badges.className = 'day-badges';
+        const list = (state.schedules[dateStr] || []).slice().sort((a,b) => a.time.localeCompare(b.time));
+        list.slice(0, 3).forEach(item => {
+          const st = state.students.find(s => s.id === item.studentId);
+          const p = document.createElement('span');
+          p.className = 'pill ' + (item.status !== 'pending' ? item.status : '');
+          p.textContent = st ? `${item.time.slice(0,5)} ${st.name}` : '삭제됨';
+          badges.appendChild(p);
+        });
+        if (list.length > 3) {
+          const more = document.createElement('span');
+          more.className = 'pill';
+          more.textContent = `+${list.length - 3}`;
+          badges.appendChild(more);
+        }
+        cell.appendChild(badges);
+        grid.appendChild(cell);
+      }
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderCalendar();
+    }
+
+    function renderSelectedDay() {
+      document.getElementById('selectedDateTitle').textContent = `${selectedDate} 레슨 현황`;
+      document.getElementById('dayMemo').value = state.memos[selectedDate] || '';
+      const container = document.getElementById('dayLessonList');
+      const list = (state.schedules[selectedDate] || []).slice().sort((a,b) => a.time.localeCompare(b.time));
+
+      if (list.length === 0) {
+        container.innerHTML = '<div style="color:var(--sub);font-size:13px;padding:8px 0;">등록된 레슨 일정이 없습니다.</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      list.forEach(item => {
+        const st = state.students.find(s => s.id === item.studentId);
+        const row = document.createElement('div');
+        row.className = 'lesson-item';
+        row.innerHTML = `
+          <div class="lesson-info">
+            <strong>${item.time} · ${st ? st.name : '(삭제된 레슨자)'}</strong>
+            <span>잔여 ${st ? st.remain + '회' : '-'}</span>
+          </div>
+          <div class="status-btns">
+            <button class="${item.status==='done'?'active-done':''}" onclick="setStatus('${item.id}','done')">출석</button>
+            <button class="${item.status==='absent'?'active-absent':''}" onclick="setStatus('${item.id}','absent')">결석</button>
+            <button class="${item.status==='rain'?'active-rain':''}" onclick="setStatus('${item.id}','rain')">우천/이월</button>
+            <button class="danger" onclick="removeSchedule('${item.id}')">삭제</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function setStatus(schedId, nextStatus) {
+      const list = state.schedules[selectedDate] || [];
+      const item = list.find(i => i.id === schedId);
+      if (!item) return;
+      const st = state.students.find(s => s.id === item.studentId);
+
+      const wasDeducted = (item.status === 'done' || item.status === 'absent');
+      const finalStatus = (item.status === nextStatus) ? 'pending' : nextStatus;
+      const willDeduct = (finalStatus === 'done' || finalStatus === 'absent');
+
+      if (st) {
+        if (!wasDeducted && willDeduct) st.remain = Math.max(0, st.remain - 1);
+        if (wasDeducted && !willDeduct) st.remain += 1;
+      }
+      item.status = finalStatus;
+      saveState();
+      renderAll();
+    }
+
+    function removeSchedule(schedId) {
+      if (!confirm('이 날짜의 레슨 일정을 삭제할까요?')) return;
+      const list = state.schedules[selectedDate] || [];
+      const idx = list.findIndex(i => i.id === schedId);
+      if (idx > -1) {
+        const item = list[idx];
+        const st = state.students.find(s => s.id === item.studentId);
+        if (st && (item.status === 'done' || item.status === 'absent')) st.remain += 1;
+        list.splice(idx, 1);
+        if (list.length === 0) delete state.schedules[selectedDate];
         saveState();
         renderAll();
-        showToast(`${removedName} 레슨자가 삭제되었습니다.`, '🗑️');
       }
-      closeDeleteConfirmModal();
     }
 
-    /**
-     * 전체 요약 모달 열기
-     */
-    function openSummaryModal() {
-      const tbody = document.getElementById('summaryTableBody');
-      if (!appState.students.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400">등록된 레슨자가 없습니다.</td></tr>`;
+    function saveDayMemo() {
+      const val = document.getElementById('dayMemo').value;
+      if (val.trim()) state.memos[selectedDate] = val;
+      else delete state.memos[selectedDate];
+      saveState();
+      renderCalendar();
+    }
+
+    function renderStudents() {
+      document.getElementById('studentCount').textContent = `${state.students.length}명`;
+      const box = document.getElementById('studentList');
+      if (state.students.length === 0) {
+        box.innerHTML = '<div style="color:var(--sub);font-size:13px;padding:8px 0;">상단 [+ 레슨자] 버튼을 눌러 회원을 먼저 등록해주세요.</div>';
+        return;
+      }
+      const today = getTodayStr();
+      box.innerHTML = '';
+
+      state.students.forEach(st => {
+        const isExpired = st.endDate && st.endDate < today;
+        const hasPeriod = st.startDate || st.endDate;
+        const periodText = hasPeriod ? `${st.startDate || '-'} ~ ${st.endDate || '-'}` : '수강 기간 미설정';
+
+        const badges = [];
+        if (st.paid) badges.push('<span class="badge paid">결제완료</span>');
+        if (isExpired) badges.push('<span class="badge expired">기간만료 · 재등록필요</span>');
+        else if (hasPeriod) badges.push('<span class="badge active-period">수강중</span>');
+
+        const row = document.createElement('div');
+        row.className = 'student-row';
+        row.innerHTML = `
+          <div class="student-top">
+            <div>
+              <strong style="font-size:15px;">${st.name}</strong>
+              <div class="badge-row">${badges.join('')}</div>
+              <div class="student-meta">
+                기간: ${periodText}<br/>
+                ${st.lastRenewal ? `최근 처리: ${st.lastRenewal}<br/>` : ''}
+                ${st.note ? `메모: ${st.note}` : ''}
+              </div>
+            </div>
+            <span class="remain-tag ${st.remain <= 1 || isExpired ? 'low' : ''}">잔여 ${st.remain}회</span>
+          </div>
+          <div class="student-actions">
+            <button class="renew-btn" style="padding:6px 10px;font-size:12px;" onclick="openRenewModal('${st.id}')">재등록·결제완료</button>
+            <button style="padding:6px 10px;font-size:12px;" onclick="openStudentModal('${st.id}')">수정</button>
+            <button class="danger" style="padding:6px 10px;font-size:12px;" onclick="deleteStudent('${st.id}')">삭제</button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function openStudentModal(id = '') {
+      const today = getTodayStr();
+      document.getElementById('editStudentId').value = id;
+      if (id) {
+        const st = state.students.find(s => s.id === id);
+        document.getElementById('studentModalTitle').textContent = '레슨자 정보 / 기간 수정';
+        document.getElementById('stName').value = st.name;
+        document.getElementById('stTotal').value = st.remain;
+        document.getElementById('stStartDate').value = st.startDate || today;
+        document.getElementById('stEndDate').value = st.endDate || addDaysStr(today, 27);
+        document.getElementById('stNote').value = st.note || '';
       } else {
-        tbody.innerHTML = appState.students.map((stu) => {
-          const st = calculateStats(stu);
-          return `
-            <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(stu.name)}</td>
-              <td class="py-2.5 px-3 font-bold text-emerald-800">${formatDaysLabel(stu.days)}</td>
-              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(stu.lessonTime || '-')}</td>
-              <td class="py-2.5 px-3 text-center font-bold">${st.registered}회</td>
-              <td class="py-2.5 px-3 text-center font-bold text-emerald-700">${st.present}</td>
-              <td class="py-2.5 px-3 text-center font-bold text-sky-700">${st.makeup}</td>
-              <td class="py-2.5 px-3 text-center font-bold text-rose-700">${st.absent}</td>
-              <td class="py-2.5 px-3 text-center font-bold text-amber-700">${st.holiday}</td>
-              <td class="py-2.5 px-3 text-center font-extrabold">${st.used}회</td>
-              <td class="py-2.5 px-3 text-center">
-                <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${
-                  st.remaining <= 0
-                    ? 'bg-rose-100 text-rose-700'
-                    : st.remaining <= 2
-                      ? 'bg-amber-100 text-amber-900'
-                      : 'bg-lime-100 text-emerald-900'
-                }">
-                  ${st.remaining}회
-                </span>
-              </td>
-            </tr>
-          `;
-        }).join('');
+        document.getElementById('studentModalTitle').textContent = '새 레슨자 등록';
+        document.getElementById('stName').value = '';
+        document.getElementById('stTotal').value = 8;
+        document.getElementById('stStartDate').value = today;
+        document.getElementById('stEndDate').value = addDaysStr(today, 27);
+        document.getElementById('stNote').value = '';
       }
-
-      const modal = document.getElementById('summaryModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      document.getElementById('studentModal').showModal();
     }
 
-    function closeSummaryModal() {
-      const modal = document.getElementById('summaryModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    function saveStudent() {
+      const id = document.getElementById('editStudentId').value;
+      const name = document.getElementById('stName').value.trim();
+      const remain = parseInt(document.getElementById('stTotal').value, 10) || 0;
+      const startDate = document.getElementById('stStartDate').value;
+      const endDate = document.getElementById('stEndDate').value;
+      const note = document.getElementById('stNote').value.trim();
+      if (!name) return alert('이름을 입력해주세요.');
 
-    /**
-     * JSON 백업 내보내기
-     */
-    function exportJsonBackup() {
-      try {
-        const payload = {
-          app: 'court-calendar-tennis-ko',
-          exportedAt: new Date().toISOString(),
-          data: appState
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `테니스_레슨_출결_백업_${formatDateKey(new Date())}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('백업 JSON 파일이 저장되었습니다.');
-      } catch (err) {
-        console.error('내보내기 오류:', err);
-        showToast('백업 내보내기 중 오류가 발생했습니다.', '⚠️');
+      if (id) {
+        const st = state.students.find(s => s.id === id);
+        if (st) {
+          st.name = name;
+          st.remain = remain;
+          st.startDate = startDate;
+          st.endDate = endDate;
+          st.note = note;
+        }
+      } else {
+        state.students.push({
+          id: 'st_' + Date.now(),
+          name,
+          remain,
+          startDate,
+          endDate,
+          paid: true,
+          lastRenewal: `${getTodayStr()} 신규등록·결제완료`,
+          note
+        });
       }
+      saveState();
+      document.getElementById('studentModal').close();
+      renderAll();
     }
 
-    /**
-     * JSON 백업 불러오기
-     */
-    function importJsonBackup(file) {
+    function openRenewModal(studentId) {
+      const st = state.students.find(s => s.id === studentId);
+      if (!st) return;
+      const nextStart = st.endDate ? addDaysStr(st.endDate, 1) : getTodayStr();
+      const nextEnd = addDaysStr(nextStart, 27);
+
+      document.getElementById('renewStudentId').value = st.id;
+      document.getElementById('renewStudentName').textContent = st.name;
+      document.getElementById('renewAddSessions').value = 8;
+      document.getElementById('renewStartDate').value = nextStart;
+      document.getElementById('renewEndDate').value = nextEnd;
+      document.getElementById('renewAmount').value = '';
+      document.getElementById('renewPaidCheck').checked = true;
+      document.getElementById('renewModal').showModal();
+    }
+
+    function confirmRenewal() {
+      const id = document.getElementById('renewStudentId').value;
+      const st = state.students.find(s => s.id === id);
+      if (!st) return;
+
+      const addCount = parseInt(document.getElementById('renewAddSessions').value, 10) || 0;
+      const newStart = document.getElementById('renewStartDate').value;
+      const newEnd = document.getElementById('renewEndDate').value;
+      const amountVal = parseInt(document.getElementById('renewAmount').value, 10);
+      const isPaid = document.getElementById('renewPaidCheck').checked;
+
+      st.remain = Math.max(0, st.remain) + addCount;
+      if (newStart) st.startDate = newStart;
+      if (newEnd) st.endDate = newEnd;
+      st.paid = isPaid;
+
+      const amountText = !isNaN(amountVal) && amountVal > 0 ? ` · ${amountVal.toLocaleString()}원` : '';
+      const paidText = isPaid ? '재등록·결제완료' : '재등록(결제대기)';
+      st.lastRenewal = `${getTodayStr()} ${paidText} (+${addCount}회${amountText})`;
+
+      saveState();
+      document.getElementById('renewModal').close();
+      renderAll();
+      alert(`${st.name}님 ${paidText} 처리되었습니다. (잔여 ${st.remain}회)`);
+    }
+
+    function deleteStudent(id) {
+      if (!confirm('이 레슨자를 목록에서 삭제할까요?')) return;
+      state.students = state.students.filter(s => s.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function fillStudentSelect(selectId) {
+      const sel = document.getElementById(selectId);
+      sel.innerHTML = '';
+      state.students.forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = st.id;
+        opt.textContent = `${st.name} (잔여 ${st.remain}회)`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function openScheduleModal() {
+      if (state.students.length === 0) return alert('먼저 [+ 레슨자] 버튼으로 회원을 등록해주세요.');
+      document.getElementById('schedDateLabel').textContent = selectedDate;
+      fillStudentSelect('schedStudent');
+      document.getElementById('scheduleModal').showModal();
+    }
+
+    function addSingleSchedule() {
+      const studentId = document.getElementById('schedStudent').value;
+      const time = document.getElementById('schedTime').value || '19:00';
+      if (!state.schedules[selectedDate]) state.schedules[selectedDate] = [];
+      state.schedules[selectedDate].push({ id: 'sc_' + Date.now(), studentId, time, status: 'pending' });
+      saveState();
+      document.getElementById('scheduleModal').close();
+      renderAll();
+    }
+
+    document.querySelectorAll('#batchDows label').forEach(lbl => {
+      lbl.addEventListener('click', () => {
+        const cb = lbl.querySelector('input');
+        setTimeout(() => lbl.classList.toggle('checked', cb.checked), 0);
+      });
+    });
+
+    function openBatchModal() {
+      if (state.students.length === 0) return alert('먼저 [+ 레슨자] 버튼으로 회원을 등록해주세요.');
+      fillStudentSelect('batchStudent');
+      document.getElementById('batchStart').value = selectedDate;
+      document.getElementById('batchModal').showModal();
+    }
+
+    function addBatchSchedule() {
+      const studentId = document.getElementById('batchStudent').value;
+      const startStr = document.getElementById('batchStart').value;
+      const weeks = parseInt(document.getElementById('batchWeeks').value, 10);
+      const time = document.getElementById('batchTime').value || '19:00';
+      const checkedDows = Array.from(document.querySelectorAll('#batchDows input:checked')).map(i => parseInt(i.value, 10));
+
+      if (!startStr || checkedDows.length === 0) return alert('시작일과 요일을 하나 이상 선택해주세요.');
+
+      const [y, m, d] = startStr.split('-').map(Number);
+      const startDate = new Date(y, m - 1, d);
+      let addedCount = 0;
+
+      for (let i = 0; i < weeks * 7; i++) {
+        const cur = new Date(startDate);
+        cur.setDate(startDate.getDate() + i);
+        if (checkedDows.includes(cur.getDay())) {
+          const ds = formatDateObj(cur);
+          if (!state.schedules[ds]) state.schedules[ds] = [];
+          state.schedules[ds].push({ id: 'sc_' + Date.now() + '_' + i, studentId, time, status: 'pending' });
+          addedCount++;
+        }
+      }
+      saveState();
+      document.getElementById('batchModal').close();
+      renderAll();
+      alert(`총 ${addedCount}건의 반복 레슨 일정이 등록되었습니다.`);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `테니스출결백업_${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (event) => {
+      reader.onload = e => {
         try {
-          const parsed = JSON.parse(String(event.target?.result || ''));
-          const candidate = parsed.data && Array.isArray(parsed.data.students) ? parsed.data : parsed;
-
-          if (!Array.isArray(candidate.students)) {
-            showToast('올바른 백업 JSON 파일이 아닙니다.', '⚠️');
-            return;
+          const data = JSON.parse(e.target.result);
+          if (data.students && data.schedules) {
+            state = data;
+            saveState();
+            renderAll();
+            alert('백업 데이터가 정상적으로 복원되었습니다.');
           }
-
-          appState = {
-            students: candidate.students,
-            selectedStudentId: candidate.selectedStudentId || (candidate.students[0]?.id ?? null),
-            currentYear: typeof candidate.currentYear === 'number' ? candidate.currentYear : new Date().getFullYear(),
-            currentMonth: typeof candidate.currentMonth === 'number' ? candidate.currentMonth : new Date().getMonth(),
-            selectedDateKey: candidate.selectedDateKey || formatDateKey(new Date())
-          };
-
-          saveState();
-          renderAll();
-          showToast(`레슨자 ${appState.students.length}명 데이터를 불러왔습니다.`);
         } catch (err) {
-          console.error('불러오기 오류:', err);
-          showToast('JSON 파일을 읽는 데 실패했습니다.', '⚠️');
+          alert('올바른 백업 파일이 아닙니다.');
         }
       };
       reader.readAsText(file);
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#039;');
+    function renderAll() {
+      renderCalendar();
+      renderSelectedDay();
+      renderStudents();
+      if (isTimetableOpen) renderTimetable();
     }
 
-    /**
-     * 이벤트 연결
-     */
-    function bindEvents() {
-      document.getElementById('btnAddStudent').addEventListener('click', () => openStudentModal(null));
-      document.getElementById('btnEmptyAddStudent').addEventListener('click', () => openStudentModal(null));
-      document.getElementById('btnEditStudent').addEventListener('click', () => {
-        const stu = getSelectedStudent();
-        if (stu) openStudentModal(stu);
-      });
-
-      document.getElementById('btnDeleteStudent').addEventListener('click', () => {
-        const stu = getSelectedStudent();
-        if (stu) openDeleteConfirmModal(stu);
-      });
-      document.getElementById('btnCancelDelete').addEventListener('click', closeDeleteConfirmModal);
-      document.getElementById('btnConfirmDelete').addEventListener('click', executeDeleteStudent);
-
-      document.getElementById('btnCloseStudentModal').addEventListener('click', closeStudentModal);
-      document.getElementById('btnCancelStudentModal').addEventListener('click', closeStudentModal);
-      document.getElementById('studentForm').addEventListener('submit', handleStudentFormSubmit);
-
-      document.querySelectorAll('.preset-days-btn').forEach((btn) => {
-        btn.addEventListener('click', () => applyDayPreset(btn.dataset.preset));
-      });
-
-      // 등록 회차 8회/12회/직접입력 프리셋 연결
-      const sessionsInput = document.getElementById('inputRegisteredSessions');
-      document.querySelectorAll('.session-preset-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset.sessions;
-          if (val === '8' || val === '12') {
-            sessionsInput.value = val;
-          } else {
-            sessionsInput.focus();
-            sessionsInput.select();
-          }
-          syncSessionPresetButtons(Number(sessionsInput.value));
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const swCode = `
+        const CACHE = 'tennis-app-v4';
+        self.addEventListener('install', e => {
+          e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])));
+          self.skipWaiting();
         });
-      });
-      sessionsInput.addEventListener('input', () => {
-        syncSessionPresetButtons(Number(sessionsInput.value));
-      });
-
-      // 월 이동 버튼
-      document.getElementById('btnPrevMonth').addEventListener('click', () => {
-        if (appState.currentMonth === 0) {
-          appState.currentMonth = 11;
-          appState.currentYear -= 1;
-        } else {
-          appState.currentMonth -= 1;
-        }
-        saveState();
-        const stu = getSelectedStudent();
-        if (stu) {
-          renderCalendar(stu);
-          renderMonthRecordsList(stu);
-        }
-      });
-
-      document.getElementById('btnNextMonth').addEventListener('click', () => {
-        if (appState.currentMonth === 11) {
-          appState.currentMonth = 0;
-          appState.currentYear += 1;
-        } else {
-          appState.currentMonth += 1;
-        }
-        saveState();
-        const stu = getSelectedStudent();
-        if (stu) {
-          renderCalendar(stu);
-          renderMonthRecordsList(stu);
-        }
-      });
-
-      document.getElementById('btnTodayMonth').addEventListener('click', () => {
-        const now = new Date();
-        appState.currentYear = now.getFullYear();
-        appState.currentMonth = now.getMonth();
-        appState.selectedDateKey = formatDateKey(now);
-        saveState();
-        const stu = getSelectedStudent();
-        if (stu) {
-          renderCalendar(stu);
-          renderSelectedDatePanel(stu);
-          renderMonthRecordsList(stu);
-        }
-      });
-
-      // 우측 패널 출결 상태 버튼
-      document.querySelectorAll('.status-choice-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const stu = getSelectedStudent();
-          if (!stu) return;
-          setAttendanceStatus(stu, appState.selectedDateKey, btn.dataset.status);
+        self.addEventListener('fetch', e => {
+          e.respondWith(
+            fetch(e.request).then(res => {
+              const clone = res.clone();
+              caches.open(CACHE).then(c => c.put(e.request, clone));
+              return res;
+            }).catch(() => caches.match(e.request))
+          );
         });
-      });
-
-      document.getElementById('btnSaveNote').addEventListener('click', saveSelectedDateNote);
-
-      document.getElementById('btnSummaryModal').addEventListener('click', openSummaryModal);
-      document.getElementById('btnCloseSummaryModal').addEventListener('click', closeSummaryModal);
-      document.getElementById('btnPrintSummary').addEventListener('click', () => window.print());
-
-      document.getElementById('btnExportJson').addEventListener('click', exportJsonBackup);
-      document.getElementById('importJsonInput').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (file) {
-          importJsonBackup(file);
-          e.target.value = '';
-        }
-      });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      bindEvents();
-      renderAll();
-    });
+    loadState();
+    renderAll();
   </script>
 </body>
 </html>
