@@ -22,10 +22,17 @@
       --sub: #6b7280;
       --border: #e5e7eb;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-    body {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       margin: 0;
-      padding: env(safe-area-inset-top) 10px calc(env(safe-area-inset-bottom) + 32px);
+      padding: env(safe-area-inset-top) 8px calc(env(safe-area-inset-bottom) + 32px);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -35,11 +42,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 4px 10px;
+      padding: 12px 4px 10px;
+      width: 100%;
     }
     header h1 {
       margin: 0;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--primary);
     }
@@ -50,25 +58,31 @@
       border-radius: 999px;
       background: var(--primary-light);
       color: var(--primary);
+      white-space: nowrap;
     }
     .toolbar, .sub-toolbar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-      margin-bottom: 10px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 8px;
+      width: 100%;
     }
-    .sub-toolbar { margin-bottom: 12px; }
+    .sub-toolbar { margin-bottom: 10px; }
     button {
+      min-width: 0;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 10px 4px;
+      padding: 9px 3px;
       border-radius: 10px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    button:active { opacity: 0.75; transform: scale(0.99); }
+    button:active { opacity: 0.75; }
     button.primary {
       background: var(--primary);
       color: #fff;
@@ -90,40 +104,54 @@
       background: #fef2f2;
     }
     .card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background: var(--card);
       border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      overflow: hidden;
     }
     .cal-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      gap: 6px;
+      margin-bottom: 8px;
+      gap: 4px;
+      width: 100%;
     }
-    .cal-nav h2 { margin: 0; font-size: 15px; text-align: center; }
-    .cal-nav button { padding: 8px 9px; font-size: 12px; }
+    .cal-nav h2 {
+      margin: 0;
+      font-size: 15px;
+      text-align: center;
+      min-width: 0;
+      flex: 1;
+    }
+    .cal-nav button { padding: 7px 8px; font-size: 11.5px; flex-shrink: 0; }
     .cal-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 3px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px;
       text-align: center;
+      width: 100%;
     }
     .dow {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--sub);
-      padding-bottom: 6px;
+      padding-bottom: 4px;
+      min-width: 0;
     }
     .dow.sun { color: var(--danger); }
     .dow.sat { color: var(--blue); }
     .day {
-      min-height: 76px;
+      min-width: 0;
+      min-height: 64px;
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 3px 2px;
+      border-radius: 8px;
+      padding: 2px;
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -132,32 +160,35 @@
       position: relative;
       gap: 2px;
       cursor: pointer;
+      overflow: hidden;
     }
-    .day.empty { border: none; background: transparent; min-height: 40px; cursor: default; }
+    .day.empty { border: none; background: transparent; min-height: 36px; cursor: default; }
     .day.today { border-color: var(--primary); background: var(--primary-light); }
     .day.selected { outline: 2px solid var(--primary); background: #f0fdf4; }
+    .day.in-period { box-shadow: inset 0 -3px 0 #93c5fd; }
     .day-num {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.25;
     }
-    .slot-line {
-      font-size: 9.5px;
-      line-height: 1.2;
+    .name-line {
+      font-size: 10px;
+      line-height: 1.25;
       padding: 2px 3px;
       border-radius: 4px;
       background: #f3f4f6;
       color: #111827;
-      text-align: left;
+      text-align: center;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-weight: 600;
+      font-weight: 700;
+      max-width: 100%;
     }
-    .slot-line.done { background: #dcfce7; color: #166534; }
-    .slot-line.absent { background: #fee2e2; color: #991b1b; }
-    .slot-line.rain { background: #fef3c7; color: #92400e; }
+    .name-line.done { background: #dcfce7; color: #166534; }
+    .name-line.absent { background: #fee2e2; color: #991b1b; }
+    .name-line.rain { background: #fef3c7; color: #92400e; }
     .more-line {
       font-size: 9px;
       color: var(--sub);
@@ -165,22 +196,23 @@
       font-weight: 700;
     }
     .memo-dot {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: var(--accent);
       position: absolute;
-      top: 4px;
-      right: 4px;
+      top: 3px;
+      right: 3px;
     }
     .section-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
-      margin: 0 0 10px;
+      margin: 0 0 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      min-width: 0;
     }
     .clickable-name {
       color: var(--primary);
@@ -208,7 +240,11 @@
       color: #fff;
       border-color: var(--primary);
     }
+
+    /* 주간 표(Table) 타임라인 스타일 */
     .table-wrap {
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border);
@@ -216,7 +252,7 @@
     }
     table.weekly-table {
       width: 100%;
-      min-width: 640px;
+      min-width: 560px;
       border-collapse: collapse;
       table-layout: fixed;
       font-size: 11px;
@@ -226,18 +262,18 @@
       border: 1px solid var(--border);
       padding: 4px;
       vertical-align: top;
-      height: 44px;
+      height: 42px;
     }
     table.weekly-table th {
       background: #f8fafc;
       font-weight: 800;
       text-align: center;
       height: auto;
-      padding: 6px 4px;
+      padding: 6px 3px;
     }
     table.weekly-table th.time-col,
     table.weekly-table td.time-cell {
-      width: 56px;
+      width: 52px;
       text-align: center;
       vertical-align: middle;
       font-weight: 800;
@@ -273,13 +309,13 @@
     .color-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       margin-bottom: 8px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
     }
     .legend-pill {
-      padding: 3px 8px;
+      padding: 3px 7px;
       border-radius: 6px;
       border: 1px solid var(--border);
     }
@@ -290,17 +326,21 @@
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
       gap: 8px;
+      min-width: 0;
     }
     .lesson-item:last-child { border-bottom: none; }
+    .lesson-info { min-width: 0; }
     .lesson-info strong { font-size: 14px; display: block; }
     .lesson-info span { font-size: 12px; color: var(--sub); }
-    .status-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-    .status-btns button { padding: 7px 9px; font-size: 12px; }
+    .status-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+    .status-btns button { padding: 6px 8px; font-size: 11.5px; }
     .status-btns button.active-done { background: #16a34a; color: #fff; border-color: #16a34a; }
     .status-btns button.active-absent { background: #dc2626; color: #fff; border-color: #dc2626; }
     .status-btns button.active-rain { background: #d97706; color: #fff; border-color: #d97706; }
     textarea, input, select {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 10px;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -315,6 +355,7 @@
       gap: 8px;
       padding: 12px 0;
       border-bottom: 1px solid var(--border);
+      min-width: 0;
     }
     .student-row:last-child { border-bottom: none; }
     .student-top {
@@ -322,12 +363,14 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
+      min-width: 0;
     }
     .student-meta {
       font-size: 12px;
       color: var(--sub);
       margin-top: 3px;
       line-height: 1.4;
+      word-break: break-word;
     }
     .badge-row {
       display: flex;
@@ -350,18 +393,20 @@
       background: var(--primary-light);
       padding: 4px 8px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .remain-tag.low { color: var(--danger); background: #fee2e2; }
     .student-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       justify-content: flex-end;
       flex-wrap: wrap;
     }
+    .student-actions button { padding: 6px 9px; font-size: 11.5px; }
 
-    /* 호환성 높은 팝업 오버레이 */
+    /* 팝업 오버레이 */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -370,7 +415,7 @@
       z-index: 999;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
@@ -378,15 +423,15 @@
       max-width: 420px;
       background: #fff;
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
       max-height: 88vh;
       overflow-y: auto;
       box-shadow: 0 12px 32px rgba(0,0,0,0.28);
     }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--sub); }
-    .date-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .dow-btns { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .date-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .dow-btns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
     .dow-btn {
       padding: 8px 0;
       border-radius: 8px;
@@ -401,7 +446,7 @@
       color: #fff;
       border-color: var(--primary);
     }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -414,19 +459,19 @@
   <div class="toolbar">
     <button type="button" class="primary" onclick="openStudentModal()">+ 레슨자</button>
     <button type="button" onclick="openBatchModal()">반복 일정</button>
+    <button type="button" onclick="openPeriodModal()">기간설정</button>
     <button type="button" onclick="exportBackup()">백업 저장</button>
-    <button type="button" onclick="document.getElementById('importFile').click()">백업 복원</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
   </div>
 
   <div class="sub-toolbar">
     <button type="button" id="menuCalendarBtn" class="sub-active" onclick="switchView('calendar')">전체달력</button>
     <button type="button" id="menuPersonalBtn" onclick="switchView('personal')">개인달력</button>
     <button type="button" id="menuTimetableBtn" onclick="switchView('timetable')">타임라인</button>
-    <button type="button" onclick="jumpToToday()">오늘로 이동</button>
+    <button type="button" onclick="document.getElementById('importFile').click()">백업 복원</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
   </div>
 
-  <!-- 1. 전체 달력 -->
+  <!-- 1. 전체 달력 (이름만 표시, 가로 넘침 방지) -->
   <div id="calendarSection">
     <div class="card">
       <div class="cal-nav">
@@ -440,7 +485,7 @@
     <div class="card">
       <div class="section-title">
         <span id="selectedDateTitle">오늘 레슨 현황</span>
-        <button type="button" class="primary" style="padding:7px 10px;font-size:12px;" onclick="openScheduleModal()">+ 이날 일정 추가</button>
+        <button type="button" class="primary" style="padding:6px 10px;font-size:11.5px;" onclick="openScheduleModal()">+ 이날 일정 추가</button>
       </div>
       <div id="dayLessonList"></div>
       <div style="margin-top:12px;">
@@ -450,7 +495,7 @@
     </div>
   </div>
 
-  <!-- 2. 개인 달력 일정표 -->
+  <!-- 2. 개인 달력 일정표 (달력 칸에는 이름만 표시) -->
   <div id="personalSection" class="card" style="display:none;">
     <div class="section-title">
       <span>개인 달력 일정표</span>
@@ -506,7 +551,7 @@
         <input type="number" id="stTotal" value="8" min="0" />
       </div>
       <div class="form-group">
-        <label>수강 시작일 ~ 종료일</label>
+        <label>수강 시작일 ~ 종료일 (임의 지정 가능)</label>
         <div class="date-pair">
           <input type="date" id="stStartDate" />
           <input type="date" id="stEndDate" />
@@ -523,7 +568,30 @@
     </div>
   </div>
 
-  <!-- 팝업 2: 재등록 및 결제 완료 -->
+  <!-- 팝업 2: 시작일·종료일 임의 지정 메뉴 -->
+  <div id="periodModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">시작일 · 종료일 임의 지정</h3>
+      <div class="form-group">
+        <label>대상 레슨자 선택</label>
+        <select id="periodStudentSelect" onchange="loadPeriodForSelected()"></select>
+      </div>
+      <div class="form-group">
+        <label>시작일</label>
+        <input type="date" id="customStartDate" />
+      </div>
+      <div class="form-group">
+        <label>종료일</label>
+        <input type="date" id="customEndDate" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('periodModal')">취소</button>
+        <button type="button" class="primary" onclick="saveCustomPeriod()">기간 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 팝업 3: 재등록 및 결제 완료 -->
   <div id="renewModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 style="margin-top:0;">재등록 및 결제 완료 (<span id="renewStudentName"></span>)</h3>
@@ -556,7 +624,7 @@
     </div>
   </div>
 
-  <!-- 팝업 3: 단건 일정 추가 -->
+  <!-- 팝업 4: 단건 일정 추가 -->
   <div id="scheduleModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 style="margin-top:0;">일정 추가 (<span id="schedDateLabel"></span>)</h3>
@@ -575,7 +643,7 @@
     </div>
   </div>
 
-  <!-- 팝업 4: 반복 일정 일괄 등록 -->
+  <!-- 팝업 5: 반복 일정 일괄 등록 -->
   <div id="batchModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 style="margin-top:0;">반복 레슨 일괄 등록</h3>
@@ -640,12 +708,8 @@
     const STORAGE_KEY = 'tennis_lesson_data_v1';
     const BACKUP_KEY = 'tennis_lesson_data_backup';
 
-    function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function formatDateObj(d) {
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -654,9 +718,7 @@
       const [y, m, d] = dateStr.split('-').map(Number);
       return formatDateObj(new Date(y, m - 1, d + days));
     }
-    function getTodayStr() {
-      return formatDateObj(new Date());
-    }
+    function getTodayStr() { return formatDateObj(new Date()); }
 
     let state = { students: [], schedules: {}, memos: {} };
     let currentYear = new Date().getFullYear();
@@ -713,16 +775,6 @@
       document.getElementById('personalSection').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function jumpToToday() {
-      const today = getTodayStr();
-      const [y, m] = today.split('-').map(Number);
-      selectedDate = today;
-      currentYear = y;
-      currentMonth = m - 1;
-      switchView('calendar');
-      renderAll();
-    }
-
     function statusText(st) {
       if (st === 'done') return '출석(-1)';
       if (st === 'absent') return '결석(-1)';
@@ -738,6 +790,44 @@
       return isCell ? 'cell-night' : 'band-night';
     }
 
+    // 시작일·종료일 임의 지정 팝업
+    function openPeriodModal() {
+      if (state.students.length === 0) return openStudentModal();
+      const sel = document.getElementById('periodStudentSelect');
+      sel.innerHTML = '';
+      state.students.forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = st.id;
+        opt.textContent = st.name;
+        sel.appendChild(opt);
+      });
+      if (selectedPersonalId && state.students.some(s => s.id === selectedPersonalId)) {
+        sel.value = selectedPersonalId;
+      }
+      loadPeriodForSelected();
+      openModal('periodModal');
+    }
+
+    function loadPeriodForSelected() {
+      const id = document.getElementById('periodStudentSelect').value;
+      const st = state.students.find(s => s.id === id);
+      if (!st) return;
+      document.getElementById('customStartDate').value = st.startDate || '';
+      document.getElementById('customEndDate').value = st.endDate || '';
+    }
+
+    function saveCustomPeriod() {
+      const id = document.getElementById('periodStudentSelect').value;
+      const st = state.students.find(s => s.id === id);
+      if (!st) return;
+      st.startDate = document.getElementById('customStartDate').value;
+      st.endDate = document.getElementById('customEndDate').value;
+      saveState();
+      closeModal('periodModal');
+      renderAll();
+    }
+
+    // 개인 달력 (달력 칸에는 레슨자 이름만 표시)
     function renderPersonalCalendarView() {
       const chipsBox = document.getElementById('personalStudentChips');
       const summaryBox = document.getElementById('personalSummary');
@@ -760,7 +850,7 @@
       }
 
       const st = state.students.find(s => s.id === selectedPersonalId);
-      document.getElementById('personalSelectedBadge').textContent = `${st.name} 님 일정`;
+      document.getElementById('personalSelectedBadge').textContent = `${st.name} 님`;
 
       chipsBox.innerHTML = '';
       state.students.forEach(s => {
@@ -776,7 +866,7 @@
       });
 
       summaryBox.innerHTML = `
-        <strong>${st.name}</strong> · 잔여 <strong>${st.remain}회</strong> · 수강기간: ${st.startDate || '-'} ~ ${st.endDate || '-'}
+        <strong>${st.name}</strong> · 잔여 <strong>${st.remain}회</strong> · 기간: ${st.startDate || '-'} ~ ${st.endDate || '-'}
         ${st.lastRenewal ? `<br/>최근처리: ${st.lastRenewal}` : ''}
       `;
 
@@ -805,6 +895,9 @@
         cell.className = 'day';
         if (dateStr === todayStr) cell.classList.add('today');
         if (dateStr === selectedDate) cell.classList.add('selected');
+        if (st.startDate && st.endDate && dateStr >= st.startDate && dateStr <= st.endDate) {
+          cell.classList.add('in-period');
+        }
         cell.onclick = () => {
           selectedDate = dateStr;
           renderPersonalCalendarView();
@@ -820,8 +913,8 @@
 
         dayItems.forEach(it => {
           const line = document.createElement('div');
-          line.className = 'slot-line ' + (it.status !== 'pending' ? it.status : '');
-          line.textContent = `${(it.time || '').slice(0,5)} ${statusText(it.status)}`;
+          line.className = 'name-line ' + (it.status !== 'pending' ? it.status : '');
+          line.textContent = st.name;
           cell.appendChild(line);
         });
 
@@ -854,6 +947,7 @@
       }
     }
 
+    // 주간 표 타임라인
     function shiftWeek(deltaWeeks) {
       selectedDate = addDaysStr(selectedDate, deltaWeeks * 7);
       const [y, m] = selectedDate.split('-').map(Number);
@@ -920,6 +1014,7 @@
       wrap.innerHTML = html;
     }
 
+    // 전체 달력 (시간 제외, 레슨자 이름만 표시)
     function renderCalendar() {
       document.getElementById('monthTitle').textContent = `${currentYear}년 ${currentMonth + 1}월`;
       const grid = document.getElementById('calendarGrid');
@@ -965,14 +1060,14 @@
         list.slice(0, 3).forEach(item => {
           const st = state.students.find(s => s.id === item.studentId);
           const line = document.createElement('div');
-          line.className = 'slot-line ' + (item.status !== 'pending' ? item.status : '');
-          line.textContent = `${(item.time || '').slice(0,5)} ${st ? st.name : '삭제'}`;
+          line.className = 'name-line ' + (item.status !== 'pending' ? item.status : '');
+          line.textContent = st ? st.name : '삭제';
           cell.appendChild(line);
         });
         if (list.length > 3) {
           const more = document.createElement('div');
           more.className = 'more-line';
-          more.textContent = `+${list.length - 3}명 더`;
+          more.textContent = `+${list.length - 3}`;
           cell.appendChild(more);
         }
         grid.appendChild(cell);
@@ -1095,10 +1190,10 @@
             <span class="remain-tag ${st.remain <= 1 || isExpired ? 'low' : ''}">잔여 ${st.remain}회</span>
           </div>
           <div class="student-actions">
-            <button type="button" style="padding:6px 10px;font-size:12px;" onclick="openPersonalForStudent('${st.id}')">개인달력</button>
-            <button type="button" class="renew-btn" style="padding:6px 10px;font-size:12px;" onclick="openRenewModal('${st.id}')">재등록·결제완료</button>
-            <button type="button" style="padding:6px 10px;font-size:12px;" onclick="openStudentModal('${st.id}')">수정</button>
-            <button type="button" class="danger" style="padding:6px 10px;font-size:12px;" onclick="deleteStudent('${st.id}')">삭제</button>
+            <button type="button" onclick="openPersonalForStudent('${st.id}')">개인달력</button>
+            <button type="button" class="renew-btn" onclick="openRenewModal('${st.id}')">재등록·결제완료</button>
+            <button type="button" onclick="openStudentModal('${st.id}')">수정</button>
+            <button type="button" class="danger" onclick="deleteStudent('${st.id}')">삭제</button>
           </div>
         `;
         box.appendChild(row);
@@ -1229,9 +1324,7 @@
       renderAll();
     }
 
-    function toggleDowBtn(btn) {
-      btn.classList.toggle('selected');
-    }
+    function toggleDowBtn(btn) { btn.classList.toggle('selected'); }
 
     function openBatchModal() {
       if (state.students.length === 0) return openStudentModal();
@@ -1305,7 +1398,7 @@
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const swCode = `
-        const CACHE = 'tennis-app-v7';
+        const CACHE = 'tennis-app-v8';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])));
           self.skipWaiting();
