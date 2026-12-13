@@ -32,11 +32,12 @@
       max-width: 100%;
       overflow-x: hidden;
       margin: 0;
-      padding: env(safe-area-inset-top) 8px calc(env(safe-area-inset-bottom) + 32px);
+      padding: env(safe-area-inset-top) 8px calc(env(safe-area-inset-bottom) + 34px);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 15px;
+      font-size: 16.5px;
+      line-height: 1.45;
     }
     header {
       display: flex;
@@ -47,14 +48,14 @@
     }
     header h1 {
       margin: 0;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 800;
       color: var(--primary);
     }
     .save-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 9px;
       border-radius: 999px;
       background: var(--primary-light);
       color: var(--primary);
@@ -73,9 +74,9 @@
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 9px 3px;
+      padding: 10px 4px;
       border-radius: 10px;
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -109,7 +110,7 @@
       min-width: 0;
       background: var(--card);
       border-radius: 14px;
-      padding: 10px;
+      padding: 11px;
       margin-bottom: 10px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
       overflow: hidden;
@@ -124,12 +125,12 @@
     }
     .cal-nav h2 {
       margin: 0;
-      font-size: 15px;
+      font-size: 17px;
       text-align: center;
       min-width: 0;
       flex: 1;
     }
-    .cal-nav button { padding: 7px 8px; font-size: 11.5px; flex-shrink: 0; }
+    .cal-nav button { padding: 8px 9px; font-size: 13px; flex-shrink: 0; }
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -138,7 +139,7 @@
       width: 100%;
     }
     .dow {
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--sub);
       padding-bottom: 4px;
@@ -148,7 +149,7 @@
     .dow.sat { color: var(--blue); }
     .day {
       min-width: 0;
-      min-height: 70px;
+      min-height: 74px;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 2px;
@@ -162,17 +163,17 @@
       cursor: pointer;
       overflow: hidden;
     }
-    .day.empty { border: none; background: transparent; min-height: 36px; cursor: default; }
+    .day.empty { border: none; background: transparent; min-height: 40px; cursor: default; }
     .day.today { border-color: var(--primary); background: var(--primary-light); }
     .day.selected { outline: 2px solid var(--primary); background: #f0fdf4; }
     .day-num {
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 800;
       text-align: center;
       line-height: 1.25;
     }
     .mark-reg {
-      font-size: 8.5px;
+      font-size: 10px;
       line-height: 1.2;
       padding: 1px 2px;
       border-radius: 4px;
@@ -185,7 +186,7 @@
       text-overflow: ellipsis;
     }
     .mark-renew {
-      font-size: 8.5px;
+      font-size: 10px;
       line-height: 1.2;
       padding: 1px 2px;
       border-radius: 4px;
@@ -198,7 +199,7 @@
       text-overflow: ellipsis;
     }
     .name-line {
-      font-size: 10px;
+      font-size: 11.5px;
       line-height: 1.25;
       padding: 2px 3px;
       border-radius: 4px;
@@ -211,14 +212,14 @@
       border: 1px solid rgba(0,0,0,0.08);
     }
     .more-line {
-      font-size: 9px;
+      font-size: 10.5px;
       color: var(--sub);
       text-align: center;
       font-weight: 700;
     }
     .memo-dot {
-      width: 5px;
-      height: 5px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--accent);
       position: absolute;
@@ -226,7 +227,7 @@
       right: 3px;
     }
     .section-title {
-      font-size: 14.5px;
+      font-size: 16.5px;
       font-weight: 800;
       margin: 0 0 8px;
       display: flex;
@@ -247,11 +248,11 @@
       margin-bottom: 10px;
     }
     .student-chip {
-      padding: 6px 10px;
+      padding: 7px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #f9fafb;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -263,7 +264,7 @@
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 8px;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 700;
     }
     .table-wrap {
@@ -276,17 +277,17 @@
     }
     table.weekly-table {
       width: 100%;
-      min-width: 560px;
+      min-width: 580px;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 11px;
+      font-size: 12.5px;
     }
     table.weekly-table th,
     table.weekly-table td {
       border: 1px solid var(--border);
       padding: 4px;
       vertical-align: top;
-      height: 42px;
+      height: 44px;
     }
     table.weekly-table th {
       background: #f8fafc;
@@ -297,7 +298,7 @@
     }
     table.weekly-table th.time-col,
     table.weekly-table td.time-cell {
-      width: 52px;
+      width: 56px;
       text-align: center;
       vertical-align: middle;
       font-weight: 800;
@@ -314,9 +315,9 @@
     .tbl-item {
       display: block;
       margin-bottom: 3px;
-      padding: 3px 4px;
+      padding: 3px 5px;
       border-radius: 5px;
-      font-size: 10px;
+      font-size: 11.5px;
       font-weight: 800;
       line-height: 1.25;
       cursor: pointer;
@@ -330,18 +331,18 @@
       flex-wrap: wrap;
       gap: 5px;
       margin-bottom: 8px;
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 700;
     }
     .legend-pill {
-      padding: 3px 7px;
+      padding: 4px 8px;
       border-radius: 6px;
       border: 1px solid var(--border);
     }
     .lesson-item {
       display: flex;
       flex-direction: column;
-      padding: 10px 0;
+      padding: 11px 0;
       border-bottom: 1px solid var(--border);
       gap: 8px;
       min-width: 0;
@@ -354,10 +355,10 @@
       gap: 8px;
     }
     .lesson-info { min-width: 0; }
-    .lesson-info strong { font-size: 14px; display: block; }
-    .lesson-info span { font-size: 12px; color: var(--sub); }
-    .status-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-start; }
-    .status-btns button { padding: 6px 8px; font-size: 11px; }
+    .lesson-info strong { font-size: 15.5px; display: block; }
+    .lesson-info span { font-size: 13.5px; color: var(--sub); }
+    .status-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-start; }
+    .status-btns button { padding: 7px 10px; font-size: 12.5px; }
     .status-btns button.active-done { background: #16a34a; color: #fff; border-color: #16a34a; }
     .status-btns button.active-makeup { background: #2563eb; color: #fff; border-color: #2563eb; }
     .status-btns button.active-absent { background: #dc2626; color: #fff; border-color: #dc2626; }
@@ -365,8 +366,8 @@
     .status-btns button.active-off-court { background: #7c3aed; color: #fff; border-color: #7c3aed; }
 
     .cycle-btn {
-      padding: 7px 11px;
-      font-size: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
       font-weight: 800;
       border-radius: 8px;
     }
@@ -381,19 +382,19 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      padding: 10px;
+      padding: 11px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 15px;
+      font-size: 16px;
       font-family: inherit;
       background: #fff;
     }
-    textarea { min-height: 76px; resize: vertical; }
+    textarea { min-height: 82px; resize: vertical; }
     .student-row {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 12px 0;
+      padding: 13px 0;
       border-bottom: 1px solid var(--border);
       min-width: 0;
     }
@@ -406,22 +407,22 @@
       min-width: 0;
     }
     .student-meta {
-      font-size: 12px;
+      font-size: 13.5px;
       color: var(--sub);
-      margin-top: 3px;
-      line-height: 1.45;
+      margin-top: 4px;
+      line-height: 1.5;
       word-break: break-word;
     }
     .badge-row {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      margin-top: 5px;
+      margin-top: 6px;
     }
     .badge {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 6px;
     }
     .badge.paid { background: #dbeafe; color: #1d4ed8; }
@@ -429,20 +430,20 @@
       font-weight: 800;
       color: var(--primary);
       background: var(--primary-light);
-      padding: 4px 8px;
+      padding: 5px 10px;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 14px;
       white-space: nowrap;
       flex-shrink: 0;
     }
     .remain-tag.low { color: var(--danger); background: #fee2e2; }
     .student-actions {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       justify-content: flex-end;
       flex-wrap: wrap;
     }
-    .student-actions button { padding: 6px 9px; font-size: 11.5px; }
+    .student-actions button { padding: 7px 11px; font-size: 12.5px; }
 
     .modal-backdrop {
       display: none;
@@ -455,263 +456,4 @@
       padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border-radius: 16px;
-      padding: 16px;
-      max-height: 88vh;
-      overflow-y: auto;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
-    }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--sub); }
-    .date-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .dow-btns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-    .dow-btn {
-      padding: 8px 0;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .dow-btn.selected {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .color-palette {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .swatch-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      border: 2px solid rgba(0,0,0,0.15);
-      padding: 0;
-    }
-    .swatch-btn.selected {
-      outline: 3px solid #111827;
-      outline-offset: 1px;
-    }
-    .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-  </style>
-</head>
-<body>
-
-  <header>
-    <h1>🎾 테니스 출결부</h1>
-    <span id="saveStatus" class="save-badge">자동 저장됨</span>
-  </header>
-
-  <div class="toolbar">
-    <button type="button" class="primary" onclick="openStudentModal()">+ 레슨자</button>
-    <button type="button" onclick="openBatchModal()">반복 일정</button>
-    <button type="button" onclick="openPeriodModal()">날짜·재등록</button>
-    <button type="button" onclick="exportBackup()">백업 저장</button>
-  </div>
-
-  <div class="sub-toolbar">
-    <button type="button" id="menuCalendarBtn" class="sub-active" onclick="switchView('calendar')">전체달력</button>
-    <button type="button" id="menuPersonalBtn" onclick="switchView('personal')">개인달력</button>
-    <button type="button" id="menuTimetableBtn" onclick="switchView('timetable')">타임라인</button>
-    <button type="button" onclick="document.getElementById('importFile').click()">백업 복원</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
-  </div>
-
-  <!-- 1. 전체 달력 -->
-  <div id="calendarSection">
-    <div class="card">
-      <div class="cal-nav">
-        <button type="button" onclick="changeMonth(-1)">◀ 이전달</button>
-        <h2 id="monthTitle"></h2>
-        <button type="button" onclick="changeMonth(1)">다음달 ▶</button>
-      </div>
-      <div class="cal-grid" id="calendarGrid"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-title">
-        <span id="selectedDateTitle">오늘 레슨 현황</span>
-        <button type="button" class="primary" style="padding:6px 10px;font-size:11.5px;" onclick="openScheduleModal()">+ 이날 일정 추가</button>
-      </div>
-      <div id="dayLessonList"></div>
-      <div style="margin-top:12px;">
-        <label style="font-size:13px;font-weight:700;color:var(--sub);display:block;margin-bottom:4px;">코트 · 레슨 메모 (입력 즉시 저장)</label>
-        <textarea id="dayMemo" placeholder="예: 코트 2번 배정, 포핸드 스윙 교정, 우천 순연 등" oninput="saveDayMemo()"></textarea>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. 개인 달력 일정표 -->
-  <div id="personalSection" class="card" style="display:none;">
-    <div class="section-title">
-      <span>개인 달력 일정표</span>
-      <span id="personalSelectedBadge" style="font-size:12px;font-weight:800;"></span>
-    </div>
-    <div id="personalStudentChips" class="student-chip-bar"></div>
-    <div class="legend-row">
-      <span class="mark-reg">등록 = 등록일</span>
-      <span class="mark-renew">재등록 = 재등록일</span>
-      <span style="font-size:11px;color:var(--sub);">· 클릭으로 출석/보강/결석/휴강 변경</span>
-    </div>
-    <div id="personalSummary" class="student-meta" style="margin-bottom:10px;padding:8px 10px;background:#f9fafb;border-radius:10px;"></div>
-    <div class="cal-nav">
-      <button type="button" onclick="changeMonth(-1)">◀ 이전달</button>
-      <h2 id="personalMonthTitle"></h2>
-      <button type="button" onclick="changeMonth(1)">다음달 ▶</button>
-    </div>
-    <div class="cal-grid" id="personalCalendarGrid"></div>
-    <div id="personalDayDetail" style="margin-top:12px;"></div>
-  </div>
-
-  <!-- 3. 일주일 단위 표(Table) 타임라인 -->
-  <div id="timetableSection" class="card" style="display:none;">
-    <div class="cal-nav">
-      <button type="button" onclick="shiftWeek(-1)">◀ 이전주</button>
-      <h2 id="weekRangeTitle"></h2>
-      <button type="button" onclick="shiftWeek(1)">다음주 ▶</button>
-    </div>
-    <div class="color-legend">
-      <span class="legend-pill band-morning">오전 (06~11시)</span>
-      <span class="legend-pill band-afternoon">오후 (12~17시)</span>
-      <span class="legend-pill band-evening">저녁 (18~20시)</span>
-      <span class="legend-pill band-night">야간 (21시~)</span>
-    </div>
-    <div id="weeklyTableWrap" class="table-wrap"></div>
-  </div>
-
-  <!-- 4. 레슨자 목록 -->
-  <div class="card">
-    <div class="section-title">
-      <span>레슨자 회차 · 기간 · 재등록</span>
-      <span style="font-size:12px;color:var(--sub);" id="studentCount">0명</span>
-    </div>
-    <div id="studentList"></div>
-  </div>
-
-  <!-- 팝업 1: 레슨자 등록/수정 (이름, 시간, 회차수, 반복요일, 색상, 임의 시작일·종료일) -->
-  <div id="studentModal" class="modal-backdrop">
-    <div class="modal-box">
-      <h3 style="margin-top:0;" id="studentModalTitle">레슨자 등록</h3>
-      <input type="hidden" id="editStudentId" />
-      <div class="form-group">
-        <label>이름</label>
-        <input type="text" id="stName" placeholder="예: 홍길동" />
-      </div>
-      <div class="date-pair">
-        <div class="form-group">
-          <label>레슨 시간</label>
-          <input type="time" id="stTime" value="19:00" />
-        </div>
-        <div class="form-group">
-          <label>회차수 (잔여/등록 회차)</label>
-          <input type="number" id="stTotal" value="8" min="0" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label>반복요일 (복수 선택 가능 · 외 날짜도 체크 가능)</label>
-        <div class="dow-btns" id="stDowBtns">
-          <button type="button" class="dow-btn" data-dow="1" onclick="toggleDowBtn(this)">월</button>
-          <button type="button" class="dow-btn" data-dow="2" onclick="toggleDowBtn(this)">화</button>
-          <button type="button" class="dow-btn" data-dow="3" onclick="toggleDowBtn(this)">수</button>
-          <button type="button" class="dow-btn" data-dow="4" onclick="toggleDowBtn(this)">목</button>
-          <button type="button" class="dow-btn" data-dow="5" onclick="toggleDowBtn(this)">금</button>
-          <button type="button" class="dow-btn" data-dow="6" onclick="toggleDowBtn(this)">토</button>
-          <button type="button" class="dow-btn" data-dow="0" onclick="toggleDowBtn(this)">일</button>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>레슨자 표시 색상</label>
-        <div class="color-palette" id="stColorPalette"></div>
-      </div>
-      <div class="form-group">
-        <label>시작일 ~ 종료일 (임의 직접 입력)</label>
-        <div class="date-pair">
-          <input type="date" id="stStartDate" />
-          <input type="date" id="stEndDate" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label>메모 (선택)</label>
-        <input type="text" id="stNote" placeholder="예: 원포인트, 코트 메모" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" onclick="closeModal('studentModal')">취소</button>
-        <button type="button" class="primary" onclick="saveStudent()">저장하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 팝업 2: 시작일·종료일 및 재등록일 임의 입력 메뉴 -->
-  <div id="periodModal" class="modal-backdrop">
-    <div class="modal-box">
-      <h3 style="margin-top:0;">시작일 · 종료일 · 재등록일 임의 입력</h3>
-      <div class="form-group">
-        <label>대상 레슨자 선택</label>
-        <select id="periodStudentSelect" onchange="loadPeriodForSelected()"></select>
-      </div>
-      <div class="form-group">
-        <label>시작일 (등록일 마크 · 직접 입력)</label>
-        <input type="date" id="customStartDate" />
-      </div>
-      <div class="form-group">
-        <label>종료일 (직접 입력)</label>
-        <input type="date" id="customEndDate" />
-      </div>
-      <div class="form-group">
-        <label>재등록일 추가 (직접 날짜 선택 후 추가)</label>
-        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:6px;">
-          <input type="date" id="customRenewDateInput" />
-          <button type="button" class="renew-btn" onclick="addCustomRenewDate()">재등록일 추가</button>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>등록된 재등록일 목록 (직접 수정/쉼표 구분 가능)</label>
-        <input type="text" id="customRenewDatesList" placeholder="예: 2026-12-01, 2026-12-29" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" onclick="closeModal('periodModal')">취소</button>
-        <button type="button" class="primary" onclick="saveCustomPeriod()">저장 적용</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 팝업 3: 재등록 및 결제 완료 (날짜 자동계산 없이 직접 입력) -->
-  <div id="renewModal" class="modal-backdrop">
-    <div class="modal-box">
-      <h3 style="margin-top:0;">재등록 및 결제 완료 (<span id="renewStudentName"></span>)</h3>
-      <input type="hidden" id="renewStudentId" />
-      <div class="form-group">
-        <label>재등록일 (직접 입력 · 개인달력 '재등록' 마크)</label>
-        <input type="date" id="renewActionDate" />
-      </div>
-      <div class="form-group">
-        <label>추가할 레슨 회차</label>
-        <input type="number" id="renewAddSessions" value="8" min="0" />
-      </div>
-      <div class="form-group">
-        <label>시작일 ~ 종료일 (직접 입력)</label>
-        <div class="date-pair">
-          <input type="date" id="renewStartDate" />
-          <input type="date" id="renewEndDate" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label>결제 금액 (원, 선택)</label>
-        <input type="number" id="renewAmount" placeholder="예: 320000" step="1000" />
-      </div>
-      <div class="form-group">
-        <label style="display:flex;align-items:center;gap:8px;color:var(--text);">
-          <input type="checkbox" id="renewPaidCheck" checked style="width:18px;height:18px;" />
-          수강료 결제 완료로 표시
-        </label>
-      </div>
-      <div class="modal-actions">
-        <button type="button" onclick="closeModal('renewModal')">취소</button>
-        <button type="button"
+    .
