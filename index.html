@@ -198,7 +198,7 @@
   </div>
 
   <div id="calendarSection">
-    <div class="card">
+    <div id="allCalendarSwipeCard" class="card">
       <div class="cal-nav">
         <button type="button" onclick="changeMonth(-1)">◀ 이전달</button>
         <h2 id="monthTitle"></h2>
@@ -220,29 +220,34 @@
     </div>
   </div>
 
-  <div id="personalSection" class="card" style="display:none;">
-    <div class="section-title">
-      <span>개인 달력 일정표</span>
-      <button type="button" class="renew-btn" style="padding:8px 12px;font-size:14px;" onclick="openMonthlyPaymentModal()">월별 결제 완료 입력</button>
+  <div id="personalSection" style="display:none;">
+    <div id="personalCalendarSwipeCard" class="card">
+      <div class="section-title">
+        <span>개인 달력 일정표</span>
+        <button type="button" class="renew-btn" style="padding:8px 12px;font-size:14px;" onclick="openMonthlyPaymentModal()">월별 결제 완료 입력</button>
+      </div>
+      <div style="margin-bottom:8px;"><span id="personalSelectedBadge" style="font-size:16.5px;font-weight:900;"></span></div>
+      <div id="personalStudentChips" class="student-chip-bar"></div>
+      <div class="legend-row">
+        <span class="mark-start">시작일</span>
+        <span class="mark-pay-cash">현금 결제</span>
+        <span class="mark-pay-card">신용카드 결제</span>
+      </div>
+      <div id="personalSummary" class="student-meta" style="margin-bottom:12px;padding:11px 13px;background:#f9fafb;border-radius:11px;"></div>
+      <div class="cal-nav">
+        <button type="button" onclick="changeMonth(-1)">◀ 이전달</button>
+        <h2 id="personalMonthTitle"></h2>
+        <button type="button" onclick="changeMonth(1)">다음달 ▶</button>
+      </div>
+      <div class="personal-cal-wrap" id="personalCalendarGrid"></div>
     </div>
-    <div style="margin-bottom:8px;"><span id="personalSelectedBadge" style="font-size:16.5px;font-weight:900;"></span></div>
-    <div id="personalStudentChips" class="student-chip-bar"></div>
-    <div class="legend-row">
-      <span class="mark-start">시작일</span>
-      <span class="mark-pay-cash">현금 결제</span>
-      <span class="mark-pay-card">신용카드 결제</span>
-    </div>
-    <div id="personalSummary" class="student-meta" style="margin-bottom:12px;padding:11px 13px;background:#f9fafb;border-radius:11px;"></div>
-    <div class="cal-nav">
-      <button type="button" onclick="changeMonth(-1)">◀ 이전달</button>
-      <h2 id="personalMonthTitle"></h2>
-      <button type="button" onclick="changeMonth(1)">다음달 ▶</button>
-    </div>
-    <div class="personal-cal-wrap" id="personalCalendarGrid"></div>
-    <div id="personalDayDetail" style="margin-top:14px;"></div>
-    <div style="margin-top:14px;">
-      <label id="personalMemoLabel" style="font-size:16px;font-weight:800;color:var(--sub);display:block;margin-bottom:6px;">개인 일자별 메모 (입력 즉시 저장)</label>
-      <textarea id="personalDayMemo" placeholder="선택한 날짜·레슨자 메모를 바로 입력하세요" oninput="savePersonalDayMemo()"></textarea>
+
+    <div class="card">
+      <div id="personalDayDetail"></div>
+      <div style="margin-top:14px;">
+        <label id="personalMemoLabel" style="font-size:16px;font-weight:800;color:var(--sub);display:block;margin-bottom:6px;">개인 일자별 메모 (입력 즉시 저장)</label>
+        <textarea id="personalDayMemo" placeholder="선택한 날짜·레슨자 메모를 바로 입력하세요" oninput="savePersonalDayMemo()"></textarea>
+      </div>
     </div>
   </div>
 
@@ -976,7 +981,6 @@
       const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
       const todayStr = getTodayStr();
 
-      // 요일별(0~6) 확장 여부 계산: 지정 요일이거나 해당 월에 출석/시작일/결제/메모가 있는 날이 있으면 가로 넓게 배정
       const wideCols = [false, false, false, false, false, false, false];
       const dayMetaList = [];
 
@@ -1277,6 +1281,39 @@
       if (currentMonth < 0) { currentMonth = 11; currentYear--; }
       if (currentMonth > 11) { currentMonth = 0; currentYear++; }
       renderAll();
+    }
+
+    function attachMonthSwipe(el) {
+      if (!el) return;
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      el.addEventListener('touchstart', e => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const target = e.target;
+        if (target && target.closest && target.closest('button, input, textarea, select')) {
+          tracking = false;
+          return;
+        }
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive:true });
+
+      el.addEventListener('touchend', e => {
+        if (!tracking || !e.changedTouches || e.changedTouches.length === 0) return;
+        tracking = false;
+        const endX = e.changedTouches[0].clientX;
+        const endY = e.changedTouches[0].clientY;
+        const dx = endX - startX;
+        const dy = endY - startY;
+        if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx) * 1.2) return;
+        if (dx < 0) changeMonth(1);
+        else changeMonth(-1);
+      }, { passive:true });
+
+      el.addEventListener('touchcancel', () => { tracking = false; }, { passive:true });
     }
 
     function getSelectableLessonsForDate(dateStr) {
@@ -1782,6 +1819,8 @@
       if (appInitialized) return;
       appInitialized = true;
       loadState();
+      attachMonthSwipe(document.getElementById('allCalendarSwipeCard'));
+      attachMonthSwipe(document.getElementById('personalCalendarSwipeCard'));
       renderAll();
       try {
         const c = document.createElement('canvas'); c.width = 180; c.height = 180;
