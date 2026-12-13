@@ -150,7 +150,7 @@
     .dow.sat { color: var(--blue); }
     .day {
       min-width: 0;
-      min-height: 78px;
+      min-height: 82px;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 2px;
@@ -188,4 +188,1675 @@
     }
     .mark-renew {
       font-size: 10px;
-      line-height: 1.2
+      line-height: 1.2;
+      padding: 1px 2px;
+      border-radius: 4px;
+      background: #fae8ff;
+      color: #86198f;
+      text-align: center;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .name-line {
+      font-size: 10.5px;
+      line-height: 1.25;
+      padding: 2px 3px;
+      border-radius: 4px;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 800;
+      max-width: 100%;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .status-line {
+      font-size: 10px;
+      line-height: 1.2;
+      padding: 1px 2px;
+      border-radius: 4px;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 800;
+    }
+    .st-chip-done { background: #dcfce7; color: #166534; }
+    .st-chip-makeup { background: #dbeafe; color: #1d4ed8; }
+    .st-chip-absent { background: #fee2e2; color: #991b1b; }
+    .st-chip-off_personal { background: #fef3c7; color: #92400e; }
+    .st-chip-off_court { background: #ede9fe; color: #5b21b6; }
+    .more-line {
+      font-size: 10.5px;
+      color: var(--sub);
+      text-align: center;
+      font-weight: 700;
+    }
+    .memo-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      top: 3px;
+      right: 3px;
+    }
+    .section-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .clickable-name {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+    .student-chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .student-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .student-chip.active {
+      outline: 2px solid #111827;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table.weekly-table {
+      width: 100%;
+      min-width: 580px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12.5px;
+    }
+    table.weekly-table th,
+    table.weekly-table td {
+      border: 1px solid var(--border);
+      padding: 4px;
+      vertical-align: top;
+      height: 44px;
+    }
+    table.weekly-table th {
+      background: #f8fafc;
+      font-weight: 800;
+      text-align: center;
+      height: auto;
+      padding: 6px 3px;
+    }
+    table.weekly-table th.time-col,
+    table.weekly-table td.time-cell {
+      width: 56px;
+      text-align: center;
+      vertical-align: middle;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .band-morning { background: #f0f9ff; color: #0369a1; }
+    .band-afternoon { background: #fefce8; color: #a16207; }
+    .band-evening { background: #f0fdf4; color: #15803d; }
+    .band-night { background: #f5f3ff; color: #6d28d9; }
+    .cell-morning { background: #f8fcff; }
+    .cell-afternoon { background: #fffef5; }
+    .cell-evening { background: #f7fdf9; }
+    .cell-night { background: #faf8ff; }
+    .tbl-item {
+      display: block;
+      margin-bottom: 3px;
+      padding: 3px 5px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tbl-item:last-child { margin-bottom: 0; }
+    .color-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .legend-pill {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .lesson-item {
+      display: flex;
+      flex-direction: column;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      min-width: 0;
+    }
+    .lesson-item:last-child { border-bottom: none; }
+    .lesson-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .lesson-info { min-width: 0; }
+    .lesson-info strong { font-size: 15.5px; display: block; }
+    .lesson-info span { font-size: 13.5px; color: var(--sub); }
+    .status-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-start; }
+    .status-btns button { padding: 7px 10px; font-size: 12.5px; }
+    .status-btns button.active-done { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .status-btns button.active-makeup { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .status-btns button.active-absent { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .status-btns button.active-off-personal { background: #d97706; color: #fff; border-color: #d97706; }
+    .status-btns button.active-off-court { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+
+    .cycle-btn {
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 8px;
+    }
+    .cycle-btn.st-pending { background: #f3f4f6; color: #111827; }
+    .cycle-btn.st-done { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .cycle-btn.st-makeup { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .cycle-btn.st-absent { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .cycle-btn.st-off_personal { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .cycle-btn.st-off_court { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+
+    textarea, input, select {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .student-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      min-width: 0;
+    }
+    .student-row:last-child { border-bottom: none; }
+    .student-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+    .student-meta {
+      font-size: 13.5px;
+      color: var(--sub);
+      margin-top: 4px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge.paid { background: #dbeafe; color: #1d4ed8; }
+    .remain-tag {
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .remain-tag.low { color: var(--danger); background: #fee2e2; }
+    .student-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .student-actions button { padding: 7px 11px; font-size: 12.5px; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .modal-box h3 { font-size: 18px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; color: var(--sub); }
+    .date-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .dow-btns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .dow-btn {
+      padding: 9px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .dow-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid rgba(0, 0, 0, 0.15);
+      padding: 0;
+    }
+    .swatch-btn.selected {
+      outline: 3px solid #111827;
+      outline-offset: 1px;
+    }
+    .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎾 테니스 출결부</h1>
+    <span id="saveStatus" class="save-badge">자동 저장됨</span>
+  </header>
+
+  <div class="toolbar">
+    <button type="button" class="primary" onclick="openStudentModal()">+ 레슨자</button>
+    <button type="button" onclick="openBatchModal()">반복 일정</button>
+    <button type="button" onclick="openPeriodModal()">시작일·재등록</button>
+    <button type="button" onclick="exportBackup()">백업 저장</button>
+  </div>
+
+  <div class="sub-toolbar">
+    <button type="button" id="menuCalendarBtn" class="sub-active" onclick="switchView('calendar')">전체달력</button>
+    <button type="button" id="menuPersonalBtn" onclick="switchView('personal')">개인달력</button>
+    <button type="button" id="menuTimetableBtn" onclick="switchView('timetable')">타임라인</button>
+    <button type="button" onclick="triggerBackupImport()">백업 복원</button>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
+  </div>
+
+  <div id="calendarSection">
+    <div class="card">
+      <div class="cal-nav">
+        <button type="button" onclick="changeMonth(-1)">◀ 이전달</button>
+        <h2 id="monthTitle"></h2>
+        <button type="button" onclick="changeMonth(1)">다음달 ▶</button>
+      </div>
+      <div class="cal-grid" id="calendarGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span id="selectedDateTitle">오늘 레슨 현황</span>
+        <button type="button" class="primary" style="padding:7px 11px;font-size:12.5px;" onclick="openScheduleModal()">+ 이날 일정 추가</button>
+      </div>
+      <div id="dayLessonList"></div>
+      <div style="margin-top:12px;">
+        <label style="font-size:14px;font-weight:700;color:var(--sub);display:block;margin-bottom:5px;">코트 · 레슨 메모 (입력 즉시 저장)</label>
+        <textarea id="dayMemo" placeholder="예: 코트 2번 배정, 포핸드 스윙 교정, 우천 순연 등" oninput="saveDayMemo()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div id="personalSection" class="card" style="display:none;">
+    <div class="section-title">
+      <span>개인 달력 일정표</span>
+      <span id="personalSelectedBadge" style="font-size:13.5px;font-weight:800;"></span>
+    </div>
+    <div id="personalStudentChips" class="student-chip-bar"></div>
+    <div class="legend-row">
+      <span class="mark-reg">등록 = 시작일</span>
+      <span class="mark-renew">재등록 = 재등록일</span>
+      <span style="font-size:12.5px;color:var(--sub);">· 날짜·버튼 클릭으로 상태 저장</span>
+    </div>
+    <div id="personalSummary" class="student-meta" style="margin-bottom:10px;padding:9px 11px;background:#f9fafb;border-radius:10px;"></div>
+    <div class="cal-nav">
+      <button type="button" onclick="changeMonth(-1)">◀ 이전달</button>
+      <h2 id="personalMonthTitle"></h2>
+      <button type="button" onclick="changeMonth(1)">다음달 ▶</button>
+    </div>
+    <div class="cal-grid" id="personalCalendarGrid"></div>
+    <div id="personalDayDetail" style="margin-top:12px;"></div>
+  </div>
+
+  <div id="timetableSection" class="card" style="display:none;">
+    <div class="cal-nav">
+      <button type="button" onclick="shiftWeek(-1)">◀ 이전주</button>
+      <h2 id="weekRangeTitle"></h2>
+      <button type="button" onclick="shiftWeek(1)">다음주 ▶</button>
+    </div>
+    <div class="color-legend">
+      <span class="legend-pill band-morning">오전 (06~11시)</span>
+      <span class="legend-pill band-afternoon">오후 (12~17시)</span>
+      <span class="legend-pill band-evening">저녁 (18~20시)</span>
+      <span class="legend-pill band-night">야간 (21시~)</span>
+    </div>
+    <div id="weeklyTableWrap" class="table-wrap"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>레슨자 회차 · 시작일 · 재등록</span>
+      <span style="font-size:13.5px;color:var(--sub);" id="studentCount">0명</span>
+    </div>
+    <div id="studentList"></div>
+  </div>
+
+  <div id="studentModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;" id="studentModalTitle">레슨자 등록</h3>
+      <input type="hidden" id="editStudentId" />
+      <div class="form-group">
+        <label>이름</label>
+        <input type="text" id="stName" placeholder="예: 홍길동" />
+      </div>
+      <div class="date-pair">
+        <div class="form-group">
+          <label>레슨 시간</label>
+          <input type="time" id="stTime" value="19:00" />
+        </div>
+        <div class="form-group">
+          <label>회차수 (잔여/등록 회차)</label>
+          <input type="number" id="stTotal" value="8" min="0" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>반복요일 (선택 시 시작일 이후 달력 자동 표시)</label>
+        <div class="dow-btns" id="stDowBtns">
+          <button type="button" class="dow-btn" data-dow="1" onclick="toggleDowBtn(this)">월</button>
+          <button type="button" class="dow-btn" data-dow="2" onclick="toggleDowBtn(this)">화</button>
+          <button type="button" class="dow-btn" data-dow="3" onclick="toggleDowBtn(this)">수</button>
+          <button type="button" class="dow-btn" data-dow="4" onclick="toggleDowBtn(this)">목</button>
+          <button type="button" class="dow-btn" data-dow="5" onclick="toggleDowBtn(this)">금</button>
+          <button type="button" class="dow-btn" data-dow="6" onclick="toggleDowBtn(this)">토</button>
+          <button type="button" class="dow-btn" data-dow="0" onclick="toggleDowBtn(this)">일</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>레슨자 표시 색상</label>
+        <div class="color-palette" id="stColorPalette"></div>
+      </div>
+      <div class="form-group">
+        <label>시작일</label>
+        <input type="date" id="stStartDate" />
+      </div>
+      <div class="form-group">
+        <label>메모 (선택)</label>
+        <input type="text" id="stNote" placeholder="예: 원포인트, 코트 메모" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('studentModal')">취소</button>
+        <button type="button" class="primary" onclick="saveStudent()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="periodModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">시작일 · 재등록일 입력</h3>
+      <div class="form-group">
+        <label>대상 레슨자 선택</label>
+        <select id="periodStudentSelect" onchange="loadPeriodForSelected()"></select>
+      </div>
+      <div class="form-group">
+        <label>시작일 (등록일 마크)</label>
+        <input type="date" id="customStartDate" />
+      </div>
+      <div class="form-group">
+        <label>재등록일 추가</label>
+        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:6px;">
+          <input type="date" id="customRenewDateInput" />
+          <button type="button" class="renew-btn" onclick="addCustomRenewDate()">재등록일 추가</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>등록된 재등록일 목록 (쉼표 구분)</label>
+        <input type="text" id="customRenewDatesList" placeholder="예: 2026-12-01, 2026-12-29" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('periodModal')">취소</button>
+        <button type="button" class="primary" onclick="saveCustomPeriod()">저장 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="renewModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">재등록 및 결제 완료 (<span id="renewStudentName"></span>)</h3>
+      <input type="hidden" id="renewStudentId" />
+      <div class="form-group">
+        <label>재등록일</label>
+        <input type="date" id="renewActionDate" />
+      </div>
+      <div class="form-group">
+        <label>추가할 레슨 회차</label>
+        <input type="number" id="renewAddSessions" value="8" min="0" />
+      </div>
+      <div class="form-group">
+        <label>새 시작일 (선택)</label>
+        <input type="date" id="renewStartDate" />
+      </div>
+      <div class="form-group">
+        <label>결제 금액 (원, 선택)</label>
+        <input type="number" id="renewAmount" placeholder="예: 320000" step="1000" />
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;color:var(--text);">
+          <input type="checkbox" id="renewPaidCheck" checked style="width:18px;height:18px;" />
+          수강료 결제 완료로 표시
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('renewModal')">취소</button>
+        <button type="button" class="primary" onclick="confirmRenewal()">재등록·결제완료 처리</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="scheduleModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">일정 추가 (<span id="schedDateLabel"></span>)</h3>
+      <div class="form-group">
+        <label>레슨자 선택</label>
+        <select id="schedStudent" onchange="syncSchedTimeWithStudent()"></select>
+      </div>
+      <div class="form-group">
+        <label>시간</label>
+        <input type="time" id="schedTime" value="19:00" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('scheduleModal')">취소</button>
+        <button type="button" class="primary" onclick="addSingleSchedule()">추가</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="batchModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">반복 레슨 일괄 등록</h3>
+      <div class="form-group">
+        <label>레슨자 선택</label>
+        <select id="batchStudent" onchange="syncBatchWithStudent()"></select>
+      </div>
+      <div class="form-group">
+        <label>요일 선택 (복수 선택 가능)</label>
+        <div class="dow-btns" id="batchDowBtns">
+          <button type="button" class="dow-btn" data-dow="1" onclick="toggleDowBtn(this)">월</button>
+          <button type="button" class="dow-btn" data-dow="2" onclick="toggleDowBtn(this)">화</button>
+          <button type="button" class="dow-btn" data-dow="3" onclick="toggleDowBtn(this)">수</button>
+          <button type="button" class="dow-btn" data-dow="4" onclick="toggleDowBtn(this)">목</button>
+          <button type="button" class="dow-btn" data-dow="5" onclick="toggleDowBtn(this)">금</button>
+          <button type="button" class="dow-btn" data-dow="6" onclick="toggleDowBtn(this)">토</button>
+          <button type="button" class="dow-btn" data-dow="0" onclick="toggleDowBtn(this)">일</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>시작일 및 등록 주수</label>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
+          <input type="date" id="batchStart" />
+          <select id="batchWeeks">
+            <option value="4" selected>4주 (1개월)</option>
+            <option value="8">8주 (2개월)</option>
+            <option value="12">12주 (3개월)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>레슨 시간</label>
+        <input type="time" id="batchTime" value="19:00" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('batchModal')">취소</button>
+        <button type="button" class="primary" onclick="addBatchSchedule()">일괄 등록</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tennis_lesson_data_v1';
+    const BACKUP_KEY = 'tennis_lesson_data_backup';
+    let memoryFallbackStore = '';
+
+    const COLOR_SWATCHES = [
+      { bg: '#dcfce7', fg: '#166534' },
+      { bg: '#dbeafe', fg: '#1e40af' },
+      { bg: '#fef3c7', fg: '#92400e' },
+      { bg: '#fae8ff', fg: '#86198f' },
+      { bg: '#fee2e2', fg: '#991b1b' },
+      { bg: '#e0f2fe', fg: '#075985' },
+      { bg: '#fce7f3', fg: '#9d174d' },
+      { bg: '#ede9fe', fg: '#5b21b6' },
+      { bg: '#ccfbf1', fg: '#115e59' },
+      { bg: '#ffedd5', fg: '#9a3412' }
+    ];
+
+    const STATUS_CYCLE = ['pending', 'done', 'makeup', 'absent', 'off_personal', 'off_court'];
+    const DOW_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+
+    function formatDateObj(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function getTodayStr() {
+      return formatDateObj(new Date());
+    }
+
+    let state = { students: [], schedules: {}, memos: {} };
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth();
+    let selectedDate = getTodayStr();
+    let activeView = 'calendar';
+    let selectedPersonalId = '';
+    let chosenStudentColor = COLOR_SWATCHES[0];
+    let appInitialized = false;
+
+    function readStorageRaw() {
+      try {
+        return localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_KEY) || memoryFallbackStore || '';
+      } catch (e) {
+        return memoryFallbackStore || '';
+      }
+    }
+
+    function writeStorageRaw(serialized) {
+      memoryFallbackStore = serialized;
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(BACKUP_KEY, serialized);
+      } catch (e) {}
+    }
+
+    function pickDefaultColorForIndex(idx) {
+      return COLOR_SWATCHES[idx % COLOR_SWATCHES.length];
+    }
+
+    function getStudentColor(st) {
+      if (st && st.color && st.color.bg && st.color.fg) return st.color;
+      return COLOR_SWATCHES[0];
+    }
+
+    function normalizeState(rawObj) {
+      const src = rawObj && typeof rawObj === 'object' ? rawObj : {};
+      const students = Array.isArray(src.students) ? src.students.map(function(s, idx) {
+        return {
+          id: (s && s.id) || ('st_' + idx + '_' + Date.now()),
+          name: String((s && s.name) || '').trim() || '이름없음',
+          time: (s && s.time) || '19:00',
+          remain: Number.isFinite(Number(s && s.remain)) ? Number(s.remain) : 0,
+          repeatDows: Array.isArray(s && s.repeatDows) ? s.repeatDows.map(Number) : [],
+          color: (s && s.color && s.color.bg && s.color.fg) ? s.color : pickDefaultColorForIndex(idx),
+          startDate: (s && s.startDate) || '',
+          renewalDates: Array.isArray(s && s.renewalDates) ? s.renewalDates : [],
+          paid: Boolean(s && s.paid),
+          lastRenewal: (s && s.lastRenewal) || '',
+          note: (s && s.note) || ''
+        };
+      }) : [];
+      const schedules = src.schedules && typeof src.schedules === 'object' ? src.schedules : {};
+      const memos = src.memos && typeof src.memos === 'object' ? src.memos : {};
+      return { students: students, schedules: schedules, memos: memos };
+    }
+
+    function getStudentRenewalDates(st) {
+      const list = Array.isArray(st.renewalDates) ? st.renewalDates.slice() : [];
+      if (st.lastRenewal) {
+        const match = String(st.lastRenewal).match(/\d{4}-\d{2}-\d{2}/);
+        if (match && list.indexOf(match[0]) === -1) list.push(match[0]);
+      }
+      return list;
+    }
+
+    function loadState() {
+      try {
+        const raw = readStorageRaw();
+        if (raw) {
+          state = normalizeState(JSON.parse(raw));
+        }
+      } catch (e) {
+        state = { students: [], schedules: {}, memos: {} };
+      }
+    }
+
+    function saveState() {
+      try {
+        const serialized = JSON.stringify(state);
+        writeStorageRaw(serialized);
+        const badge = document.getElementById('saveStatus');
+        const now = new Date();
+        if (badge) {
+          badge.textContent = '저장됨 ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'hidden') saveState();
+    });
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function statusLabel(st) {
+      if (st === 'done') return '출석';
+      if (st === 'makeup') return '보강';
+      if (st === 'absent') return '결석';
+      if (st === 'off_personal') return '휴강(개인사유)';
+      if (st === 'off_court') return '휴강(코트사유)';
+      return '예정';
+    }
+
+    function statusShortText(st) {
+      if (st === 'done') return '출석(-1)';
+      if (st === 'makeup') return '보강';
+      if (st === 'absent') return '결석(-1)';
+      if (st === 'off_personal') return '휴강·개인';
+      if (st === 'off_court') return '휴강·코트';
+      return '예정';
+    }
+
+    function isDeductedStatus(st) {
+      return st === 'done' || st === 'absent';
+    }
+
+    function isStudentActiveOnDate(st, dateStr) {
+      if (!st) return false;
+      if (st.startDate && dateStr < st.startDate) return false;
+      if (!Array.isArray(st.repeatDows) || st.repeatDows.length === 0) return false;
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3) return false;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      return st.repeatDows.indexOf(dt.getDay()) !== -1;
+    }
+
+    function getEntriesForDate(dateStr) {
+      const savedList = Array.isArray(state.schedules[dateStr]) ? state.schedules[dateStr] : [];
+      const result = [];
+      const seenStudentIds = {};
+
+      savedList.forEach(function(item) {
+        result.push({
+          id: item.id,
+          studentId: item.studentId,
+          time: item.time || '19:00',
+          status: item.status || 'pending',
+          isSaved: true
+        });
+        seenStudentIds[item.studentId] = true;
+      });
+
+      state.students.forEach(function(st) {
+        if (!seenStudentIds[st.id] && isStudentActiveOnDate(st, dateStr)) {
+          result.push({
+            id: '',
+            studentId: st.id,
+            time: st.time || '19:00',
+            status: 'pending',
+            isSaved: false
+          });
+        }
+      });
+
+      result.sort(function(a, b) {
+        return (a.time || '').localeCompare(b.time || '');
+      });
+      return result;
+    }
+
+    function ensureSavedScheduleItem(dateStr, studentId, existingSchedId) {
+      if (!state.schedules[dateStr]) state.schedules[dateStr] = [];
+      let item = null;
+      if (existingSchedId) {
+        item = state.schedules[dateStr].find(function(i) { return i.id === existingSchedId; }) || null;
+      }
+      if (!item) {
+        item = state.schedules[dateStr].find(function(i) { return i.studentId === studentId; }) || null;
+      }
+      if (!item) {
+        const st = state.students.find(function(s) { return s.id === studentId; });
+        item = {
+          id: 'sc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          studentId: studentId,
+          time: (st && st.time) || '19:00',
+          status: 'pending'
+        };
+        state.schedules[dateStr].push(item);
+      }
+      return item;
+    }
+
+    function applyStatusChange(st, item, finalStatus) {
+      const wasDeducted = isDeductedStatus(item.status);
+      const willDeduct = isDeductedStatus(finalStatus);
+      if (st) {
+        if (!wasDeducted && willDeduct) st.remain = Math.max(0, st.remain - 1);
+        if (wasDeducted && !willDeduct) st.remain += 1;
+      }
+      item.status = finalStatus;
+    }
+
+    function cycleStatusOnDate(dateStr, studentId, existingSchedId) {
+      const item = ensureSavedScheduleItem(dateStr, studentId, existingSchedId);
+      const st = state.students.find(function(s) { return s.id === item.studentId; });
+      const curIdx = STATUS_CYCLE.indexOf(item.status || 'pending');
+      const nextStatus = STATUS_CYCLE[(curIdx + 1) % STATUS_CYCLE.length];
+
+      applyStatusChange(st, item, nextStatus);
+      saveState();
+      renderAll();
+    }
+
+    function setExplicitStatusOnDate(dateStr, studentId, nextStatus, existingSchedId) {
+      const item = ensureSavedScheduleItem(dateStr, studentId, existingSchedId);
+      const st = state.students.find(function(s) { return s.id === item.studentId; });
+      const finalStatus = (item.status === nextStatus) ? 'pending' : nextStatus;
+
+      applyStatusChange(st, item, finalStatus);
+      saveState();
+      renderAll();
+    }
+
+    function switchView(viewName) {
+      activeView = viewName;
+      const calSec = document.getElementById('calendarSection');
+      const perSec = document.getElementById('personalSection');
+      const timSec = document.getElementById('timetableSection');
+      if (calSec) calSec.style.display = viewName === 'calendar' ? 'block' : 'none';
+      if (perSec) perSec.style.display = viewName === 'personal' ? 'block' : 'none';
+      if (timSec) timSec.style.display = viewName === 'timetable' ? 'block' : 'none';
+
+      const b1 = document.getElementById('menuCalendarBtn');
+      const b2 = document.getElementById('menuPersonalBtn');
+      const b3 = document.getElementById('menuTimetableBtn');
+      if (b1) b1.classList.toggle('sub-active', viewName === 'calendar');
+      if (b2) b2.classList.toggle('sub-active', viewName === 'personal');
+      if (b3) b3.classList.toggle('sub-active', viewName === 'timetable');
+
+      renderAll();
+    }
+
+    function openPersonalForStudent(studentId) {
+      selectedPersonalId = studentId;
+      switchView('personal');
+      const sec = document.getElementById('personalSection');
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function getBandClass(timeStr, isCell) {
+      const hour = parseInt((timeStr || '00').split(':')[0], 10);
+      if (hour >= 6 && hour <= 11) return isCell ? 'cell-morning' : 'band-morning';
+      if (hour >= 12 && hour <= 17) return isCell ? 'cell-afternoon' : 'band-afternoon';
+      if (hour >= 18 && hour <= 20) return isCell ? 'cell-evening' : 'band-evening';
+      return isCell ? 'cell-night' : 'band-night';
+    }
+
+    function renderColorPalette(selectedColor) {
+      const box = document.getElementById('stColorPalette');
+      if (!box) return;
+      box.innerHTML = '';
+      COLOR_SWATCHES.forEach(function(sw) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch-btn' + (selectedColor && selectedColor.bg === sw.bg ? ' selected' : '');
+        btn.style.background = sw.bg;
+        btn.style.color = sw.fg;
+        btn.onclick = function() {
+          chosenStudentColor = sw;
+          renderColorPalette(sw);
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderPersonalCalendarView() {
+      const chipsBox = document.getElementById('personalStudentChips');
+      const summaryBox = document.getElementById('personalSummary');
+      const grid = document.getElementById('personalCalendarGrid');
+      const detailBox = document.getElementById('personalDayDetail');
+      const titleEl = document.getElementById('personalMonthTitle');
+      const badgeEl = document.getElementById('personalSelectedBadge');
+      if (!chipsBox || !summaryBox || !grid || !detailBox || !titleEl || !badgeEl) return;
+
+      titleEl.textContent = currentYear + '년 ' + (currentMonth + 1) + '월';
+
+      if (state.students.length === 0) {
+        chipsBox.innerHTML = '';
+        summaryBox.textContent = '등록된 레슨자가 없습니다. 상단 [+ 레슨자]로 회원을 등록해주세요.';
+        grid.innerHTML = '';
+        detailBox.innerHTML = '';
+        badgeEl.textContent = '';
+        return;
+      }
+
+      if (!selectedPersonalId || !state.students.some(function(s) { return s.id === selectedPersonalId; })) {
+        selectedPersonalId = state.students[0].id;
+      }
+
+      const st = state.students.find(function(s) { return s.id === selectedPersonalId; });
+      const col = getStudentColor(st);
+      const renewDates = getStudentRenewalDates(st);
+      const dowText = (st.repeatDows && st.repeatDows.length > 0)
+        ? st.repeatDows.map(function(d) { return DOW_NAMES[d]; }).join(', ')
+        : '미지정';
+
+      badgeEl.textContent = st.name + ' 님 (' + (st.time || '19:00') + ')';
+      badgeEl.style.color = col.fg;
+
+      chipsBox.innerHTML = '';
+      state.students.forEach(function(s) {
+        const sCol = getStudentColor(s);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'student-chip' + (s.id === selectedPersonalId ? ' active' : '');
+        chip.style.background = sCol.bg;
+        chip.style.color = sCol.fg;
+        chip.textContent = s.name + ' (' + s.remain + '회)';
+        chip.onclick = function() {
+          selectedPersonalId = s.id;
+          renderPersonalCalendarView();
+        };
+        chipsBox.appendChild(chip);
+      });
+
+      summaryBox.innerHTML =
+        '<strong>' + st.name + '</strong> · 시간: ' + (st.time || '19:00') + ' · 잔여 <strong>' + st.remain + '회</strong> · 반복요일: ' + dowText + '<br/>' +
+        '시작일: ' + (st.startDate || '-') +
+        (renewDates.length > 0 ? ('<br/>재등록일: ' + renewDates.join(', ')) : '');
+
+      grid.innerHTML = '';
+      DOW_NAMES.forEach(function(d, idx) {
+        const el = document.createElement('div');
+        el.className = 'dow' + (idx === 0 ? ' sun' : idx === 6 ? ' sat' : '');
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const todayStr = getTodayStr();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'day empty';
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= lastDate; day++) {
+        const dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        const cell = document.createElement('div');
+        cell.className = 'day';
+        if (dateStr === todayStr) cell.classList.add('today');
+        if (dateStr === selectedDate) cell.classList.add('selected');
+
+        const dayEntries = getEntriesForDate(dateStr).filter(function(it) { return it.studentId === selectedPersonalId; });
+        const hasEntry = dayEntries.length > 0;
+        const currentStatus = hasEntry ? dayEntries[0].status : 'pending';
+        const schedId = hasEntry ? dayEntries[0].id : '';
+
+        cell.onclick = (function(ds, sid, scid) {
+          return function() {
+            selectedDate = ds;
+            cycleStatusOnDate(ds, sid, scid);
+          };
+        })(dateStr, selectedPersonalId, schedId);
+
+        const num = document.createElement('div');
+        num.className = 'day-num';
+        num.textContent = day;
+        cell.appendChild(num);
+
+        if (st.startDate === dateStr) {
+          const regMark = document.createElement('div');
+          regMark.className = 'mark-reg';
+          regMark.textContent = '등록';
+          cell.appendChild(regMark);
+        }
+
+        if (renewDates.indexOf(dateStr) !== -1) {
+          const renMark = document.createElement('div');
+          renMark.className = 'mark-renew';
+          renMark.textContent = '재등록';
+          cell.appendChild(renMark);
+        }
+
+        if (hasEntry || currentStatus !== 'pending') {
+          const line = document.createElement('div');
+          line.className = 'name-line';
+          line.style.background = col.bg;
+          line.style.color = col.fg;
+          line.textContent = st.name;
+          cell.appendChild(line);
+
+          if (currentStatus && currentStatus !== 'pending') {
+            const stLine = document.createElement('div');
+            stLine.className = 'status-line st-chip-' + currentStatus;
+            stLine.textContent = statusLabel(currentStatus);
+            cell.appendChild(stLine);
+          }
+        }
+
+        grid.appendChild(cell);
+      }
+
+      const selEntries = getEntriesForDate(selectedDate).filter(function(it) { return it.studentId === selectedPersonalId; });
+      const activeItem = selEntries[0] || { id: '', time: st.time || '19:00', status: 'pending' };
+
+      const dateTags = [];
+      if (st.startDate === selectedDate) dateTags.push('등록일');
+      if (renewDates.indexOf(selectedDate) !== -1) dateTags.push('재등록일');
+      const tagSuffix = dateTags.length > 0 ? ' [' + dateTags.join(' · ') + ']' : '';
+
+      detailBox.innerHTML =
+        '<div style="font-size:14px;font-weight:800;margin-bottom:6px;">' + selectedDate + tagSuffix + ' · ' + st.name + ' 님</div>' +
+        '<div class="lesson-item">' +
+          '<div class="lesson-top">' +
+            '<div class="lesson-info">' +
+              '<strong>' + (activeItem.time || st.time || '19:00') + ' · ' + st.name + '</strong>' +
+              '<span>현재: ' + statusLabel(activeItem.status) + ' · 잔여 ' + st.remain + '회</span>' +
+            '</div>' +
+            '<button type="button" class="cycle-btn st-' + (activeItem.status || 'pending') + '" onclick="cycleStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'' + (activeItem.id || '') + '\')">클릭 전환: ' + statusLabel(activeItem.status) + '</button>' +
+          '</div>' +
+          '<div class="status-btns">' +
+            '<button type="button" class="' + (activeItem.status === 'done' ? 'active-done' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'done\',\'' + (activeItem.id || '') + '\')">출석</button>' +
+            '<button type="button" class="' + (activeItem.status === 'makeup' ? 'active-makeup' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'makeup\',\'' + (activeItem.id || '') + '\')">보강</button>' +
+            '<button type="button" class="' + (activeItem.status === 'absent' ? 'active-absent' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'absent\',\'' + (activeItem.id || '') + '\')">결석</button>' +
+            '<button type="button" class="' + (activeItem.status === 'off_personal' ? 'active-off-personal' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'off_personal\',\'' + (activeItem.id || '') + '\')">휴강(개인사유)</button>' +
+            '<button type="button" class="' + (activeItem.status === 'off_court' ? 'active-off-court' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'off_court\',\'' + (activeItem.id || '') + '\')">휴강(코트사유)</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function shiftWeek(deltaWeeks) {
+      const parts = selectedDate.split('-').map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaWeeks * 7);
+      selectedDate = formatDateObj(dt);
+      currentYear = dt.getFullYear();
+      currentMonth = dt.getMonth();
+      renderWeeklyTable();
+    }
+
+    function renderWeeklyTable() {
+      const wrap = document.getElementById('weeklyTableWrap');
+      const rangeTitle = document.getElementById('weekRangeTitle');
+      if (!wrap || !rangeTitle) return;
+
+      const parts = selectedDate.split('-').map(Number);
+      const y = parts[0], m = parts[1], d = parts[2];
+      const baseDt = new Date(y, m - 1, d);
+      const dayOfWeek = baseDt.getDay();
+      const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const mondayDt = new Date(y, m - 1, d + mondayOffset);
+
+      const weekDates = [];
+      const dowsKor = ['월', '화', '수', '목', '금', '토', '일'];
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(mondayDt.getFullYear(), mondayDt.getMonth(), mondayDt.getDate() + i);
+        weekDates.push({ ds: formatDateObj(dt), dow: dowsKor[i] });
+      }
+
+      rangeTitle.textContent = weekDates[0].ds.slice(5) + ' ~ ' + weekDates[6].ds.slice(5) + ' 주간표';
+
+      const timeSet = new Set();
+      for (let h = 6; h <= 22; h++) {
+        timeSet.add(String(h).padStart(2, '0') + ':00');
+      }
+      weekDates.forEach(function(wd) {
+        getEntriesForDate(wd.ds).forEach(function(it) {
+          if (it.time) timeSet.add(it.time.slice(0, 5));
+        });
+      });
+      const sortedTimes = Array.from(timeSet).sort();
+
+      let html = '<table class="weekly-table"><thead><tr><th class="time-col">시간</th>';
+      weekDates.forEach(function(wd) {
+        const isToday = wd.ds === getTodayStr();
+        html += '<th style="' + (isToday ? 'background:#e8f5ee;color:#1b6b43;' : '') + '">' + wd.dow + '<br/><span style="font-size:11px;font-weight:600;">' + wd.ds.slice(5) + '</span></th>';
+      });
+      html += '</tr></thead><tbody>';
+
+      sortedTimes.forEach(function(tKey) {
+        const labelCls = getBandClass(tKey, false);
+        const cellCls = getBandClass(tKey, true);
+        html += '<tr><td class="time-cell ' + labelCls + '">' + tKey + '</td>';
+
+        weekDates.forEach(function(wd) {
+          const matches = getEntriesForDate(wd.ds).filter(function(it) {
+            return (it.time || '').slice(0, 5) === tKey;
+          });
+          const itemsHtml = matches.map(function(it) {
+            const st = state.students.find(function(s) { return s.id === it.studentId; });
+            const col = getStudentColor(st);
+            return '<span class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" onclick="selectedDate=\'' + wd.ds + '\';switchView(\'calendar\');renderAll();">' + (st ? st.name : '삭제') + ' (' + statusShortText(it.status) + ')</span>';
+          }).join('');
+
+          html += '<td class="' + cellCls + '">' + itemsHtml + '</td>';
+        });
+
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function renderCalendar() {
+      const titleEl = document.getElementById('monthTitle');
+      const grid = document.getElementById('calendarGrid');
+      if (!titleEl || !grid) return;
+
+      titleEl.textContent = currentYear + '년 ' + (currentMonth + 1) + '월';
+      grid.innerHTML = '';
+      DOW_NAMES.forEach(function(d, idx) {
+        const el = document.createElement('div');
+        el.className = 'dow' + (idx === 0 ? ' sun' : idx === 6 ? ' sat' : '');
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const todayStr = getTodayStr();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'day empty';
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= lastDate; day++) {
+        const dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        const cell = document.createElement('div');
+        cell.className = 'day';
+        if (dateStr === todayStr) cell.classList.add('today');
+        if (dateStr === selectedDate) cell.classList.add('selected');
+        cell.onclick = (function(ds) {
+          return function() {
+            selectedDate = ds;
+            renderAll();
+          };
+        })(dateStr);
+
+        const num = document.createElement('div');
+        num.className = 'day-num';
+        num.textContent = day;
+        cell.appendChild(num);
+
+        if (state.memos[dateStr] && state.memos[dateStr].trim()) {
+          const dot = document.createElement('span');
+          dot.className = 'memo-dot';
+          cell.appendChild(dot);
+        }
+
+        const list = getEntriesForDate(dateStr);
+        list.slice(0, 2).forEach(function(item) {
+          const st = state.students.find(function(s) { return s.id === item.studentId; });
+          const col = getStudentColor(st);
+          const baseName = st ? st.name : '삭제';
+
+          const line = document.createElement('div');
+          line.className = 'name-line';
+          line.style.background = col.bg;
+          line.style.color = col.fg;
+          line.textContent = baseName;
+          cell.appendChild(line);
+
+          if (item.status && item.status !== 'pending') {
+            const stLine = document.createElement('div');
+            stLine.className = 'status-line st-chip-' + item.status;
+            stLine.textContent = statusLabel(item.status);
+            cell.appendChild(stLine);
+          }
+        });
+        if (list.length > 2) {
+          const more = document.createElement('div');
+          more.className = 'more-line';
+          more.textContent = '+' + (list.length - 2);
+          cell.appendChild(more);
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderAll();
+    }
+
+    function renderSelectedDay() {
+      const titleEl = document.getElementById('selectedDateTitle');
+      const memoEl = document.getElementById('dayMemo');
+      const container = document.getElementById('dayLessonList');
+      if (!titleEl || !memoEl || !container) return;
+
+      titleEl.textContent = selectedDate + ' 레슨 현황';
+      memoEl.value = state.memos[selectedDate] || '';
+      const list = getEntriesForDate(selectedDate);
+
+      if (list.length === 0) {
+        container.innerHTML = '<div style="color:var(--sub);font-size:14px;padding:8px 0;">등록된 레슨 일정이 없습니다. 상단 [+ 이날 일정 추가]로 요일과 무관하게 추가할 수 있습니다.</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      list.forEach(function(item) {
+        const st = state.students.find(function(s) { return s.id === item.studentId; });
+        const col = getStudentColor(st);
+        const row = document.createElement('div');
+        row.className = 'lesson-item';
+        row.innerHTML =
+          '<div class="lesson-top">' +
+            '<div class="lesson-info">' +
+              '<strong>' + item.time + ' · <span class="clickable-name" style="color:' + col.fg + ';" onclick="openPersonalForStudent(\'' + item.studentId + '\')">' + (st ? st.name : '(삭제된 레슨자)') + '</span></strong>' +
+              '<span>잔여 ' + (st ? st.remain + '회' : '-') + ' · ' + statusLabel(item.status) + '</span>' +
+            '</div>' +
+            '<button type="button" class="danger" onclick="removeSchedule(\'' + (item.id || '') + '\',\'' + item.studentId + '\')">삭제</button>' +
+          '</div>' +
+          '<div class="status-btns">' +
+            '<button type="button" class="' + (item.status === 'done' ? 'active-done' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'done\',\'' + (item.id || '') + '\')">출석</button>' +
+            '<button type="button" class="' + (item.status === 'makeup' ? 'active-makeup' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'makeup\',\'' + (item.id || '') + '\')">보강</button>' +
+            '<button type="button" class="' + (item.status === 'absent' ? 'active-absent' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'absent\',\'' + (item.id || '') + '\')">결석</button>' +
+            '<button type="button" class="' + (item.status === 'off_personal' ? 'active-off-personal' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'off_personal\',\'' + (item.id || '') + '\')">휴강(개인사유)</button>' +
+            '<button type="button" class="' + (item.status === 'off_court' ? 'active-off-court' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'off_court\',\'' + (item.id || '') + '\')">휴강(코트사유)</button>' +
+          '</div>';
+        container.appendChild(row);
+      });
+    }
+
+    function removeSchedule(schedId, studentId) {
+      const list = state.schedules[selectedDate] || [];
+      const idx = list.findIndex(function(i) {
+        return (schedId && i.id === schedId) || (!schedId && i.studentId === studentId);
+      });
+      if (idx > -1) {
+        const item = list[idx];
+        const st = state.students.find(function(s) { return s.id === item.studentId; });
+        if (st && isDeductedStatus(item.status)) st.remain += 1;
+        list.splice(idx, 1);
+        if (list.length === 0) delete state.schedules[selectedDate];
+        saveState();
+        renderAll();
+      }
+    }
+
+    function saveDayMemo() {
+      const memoEl = document.getElementById('dayMemo');
+      if (!memoEl) return;
+      const val = memoEl.value;
+      if (val.trim()) state.memos[selectedDate] = val;
+      else delete state.memos[selectedDate];
+      saveState();
+      renderCalendar();
+    }
+
+    function renderStudents() {
+      const countEl = document.getElementById('studentCount');
+      const box = document.getElementById('studentList');
+      if (!countEl || !box) return;
+
+      countEl.textContent = state.students.length + '명';
+      if (state.students.length === 0) {
+        box.innerHTML = '<div style="color:var(--sub);font-size:14px;padding:8px 0;">상단 [+ 레슨자] 버튼을 눌러 회원을 먼저 등록해주세요.</div>';
+        return;
+      }
+      box.innerHTML = '';
+
+      state.students.forEach(function(st) {
+        const col = getStudentColor(st);
+        const renewDates = getStudentRenewalDates(st);
+        const dowText = (st.repeatDows && st.repeatDows.length > 0)
+          ? st.repeatDows.map(function(d) { return DOW_NAMES[d]; }).join(', ')
+          : '미지정';
+
+        const badges = [];
+        if (st.paid) badges.push('<span class="badge paid">결제완료</span>');
+
+        const row = document.createElement('div');
+        row.className = 'student-row';
+        row.innerHTML =
+          '<div class="student-top">' +
+            '<div>' +
+              '<strong style="font-size:16px;"><span class="clickable-name" style="color:' + col.fg + ';background:' + col.bg + ';padding:2px 8px;border-radius:6px;" onclick="openPersonalForStudent(\'' + st.id + '\')">' + st.name + '</span></strong>' +
+              '<span style="font-size:13.5px;color:var(--sub);margin-left:4px;">' + (st.time || '19:00') + ' · ' + dowText + '</span>' +
+              '<div class="badge-row">' + badges.join('') + '</div>' +
+              '<div class="student-meta">' +
+                '시작일: ' + (st.startDate || '-') + '<br/>' +
+                (renewDates.length > 0 ? ('재등록일: ' + renewDates.join(', ') + '<br/>') : '') +
+                (st.lastRenewal ? ('최근 처리: ' + st.lastRenewal + '<br/>') : '') +
+                (st.note ? ('메모: ' + st.note) : '') +
+              '</div>' +
+            '</div>' +
+            '<span class="remain-tag ' + (st.remain <= 1 ? 'low' : '') + '">잔여 ' + st.remain + '회</span>' +
+          '</div>' +
+          '<div class="student-actions">' +
+            '<button type="button" onclick="openPersonalForStudent(\'' + st.id + '\')">개인달력</button>' +
+            '<button type="button" class="renew-btn" onclick="openRenewModal(\'' + st.id + '\')">재등록·결제완료</button>' +
+            '<button type="button" onclick="openStudentModal(\'' + st.id + '\')">수정</button>' +
+            '<button type="button" class="danger" onclick="deleteStudent(\'' + st.id + '\')">삭제</button>' +
+          '</div>';
+        box.appendChild(row);
+      });
+    }
+
+    function openStudentModal(id) {
+      const targetId = id || '';
+      document.getElementById('editStudentId').value = targetId;
+      document.querySelectorAll('#stDowBtns .dow-btn').forEach(function(b) { b.classList.remove('selected'); });
+
+      if (targetId) {
+        const st = state.students.find(function(s) { return s.id === targetId; });
+        if (!st) return;
+        chosenStudentColor = getStudentColor(st);
+        document.getElementById('studentModalTitle').textContent = '레슨자 정보 수정';
+        document.getElementById('stName').value = st.name;
+        document.getElementById('stTime').value = st.time || '19:00';
+        document.getElementById('stTotal').value = st.remain;
+        document.getElementById('stStartDate').value = st.startDate || '';
+        document.getElementById('stNote').value = st.note || '';
+        (st.repeatDows || []).forEach(function(d) {
+          const btn = document.querySelector('#stDowBtns .dow-btn[data-dow="' + d + '"]');
+          if (btn) btn.classList.add('selected');
+        });
+      } else {
+        chosenStudentColor = pickDefaultColorForIndex(state.students.length);
+        document.getElementById('studentModalTitle').textContent = '새 레슨자 등록';
+        document.getElementById('stName').value = '';
+        document.getElementById('stTime').value = '19:00';
+        document.getElementById('stTotal').value = 8;
+        document.getElementById('stStartDate').value = selectedDate || getTodayStr();
+        document.getElementById('stNote').value = '';
+      }
+      renderColorPalette(chosenStudentColor);
+      openModal('studentModal');
+    }
+
+    function saveStudent() {
+      const id = document.getElementById('editStudentId').value;
+      const name = document.getElementById('stName').value.trim();
+      const time = document.getElementById('stTime').value || '19:00';
+      const remain = parseInt(document.getElementById('stTotal').value, 10) || 0;
+      const startDate = document.getElementById('stStartDate').value;
+      const note = document.getElementById('stNote').value.trim();
+      const repeatDows = Array.from(document.querySelectorAll('#stDowBtns .dow-btn.selected')).map(function(b) {
+        return parseInt(b.getAttribute('data-dow'), 10);
+      });
+      if (!name) return;
+
+      if (id) {
+        const st = state.students.find(function(s) { return s.id === id; });
+        if (st) {
+          st.name = name;
+          st.time = time;
+          st.remain = remain;
+          st.repeatDows = repeatDows;
+          st.color = chosenStudentColor;
+          st.startDate = startDate;
+          st.note = note;
+        }
+      } else {
+        state.students.push({
+          id: 'st_' + Date.now(),
+          name: name,
+          time: time,
+          remain: remain,
+          repeatDows: repeatDows,
+          color: chosenStudentColor,
+          startDate: startDate,
+          renewalDates: [],
+          paid: true,
+          lastRenewal: '',
+          note: note
+        });
+      }
+      saveState();
+      closeModal('studentModal');
+      renderAll();
+    }
+
+    function openPeriodModal() {
+      if (state.students.length === 0) return openStudentModal();
+      const sel = document.getElementById('periodStudentSelect');
+      sel.innerHTML = '';
+      state.students.forEach(function(st) {
+        const opt = document.createElement('option');
+        opt.value = st.id;
+        opt.textContent = st.name;
+        sel.appendChild(opt);
+      });
+      if (selectedPersonalId && state.students.some(function(s) { return s.id === selectedPersonalId; })) {
+        sel.value = selectedPersonalId;
+      }
+      loadPeriodForSelected();
+      openModal('periodModal');
+    }
+
+    function loadPeriodForSelected() {
+      const id = document.getElementById('periodStudentSelect').value;
+      const st = state.students.find(function(s) { return s.id === id; });
+      if (!st) return;
+      document.getElementById('customStartDate').value = st.startDate || '';
+      document.getElementById('customRenewDateInput').value = '';
+      document.getElementById('customRenewDatesList').value = getStudentRenewalDates(st).join(', ');
+    }
+
+    function addCustomRenewDate() {
+      const addVal = document.getElementById('customRenewDateInput').value;
+      if (!addVal) return;
+      const listInput = document.getElementById('customRenewDatesList');
+      const existing = listInput.value.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+      if (existing.indexOf(addVal) === -1) {
+        existing.push(addVal);
+      }
+      listInput.value = existing.join(', ');
+      document.getElementById('customRenewDateInput').value = '';
+    }
+
+    function saveCustomPeriod() {
+      const id = document.getElementById('periodStudentSelect').value;
+      const st = state.students.find(function(s) { return s.id === id; });
+      if (!st) return;
+      st.startDate = document.getElementById('customStartDate').value;
+      const rawRenew = document.getElementById('customRenewDatesList').value || '';
+      st.renewalDates = rawRenew.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+      saveState();
+      closeModal('periodModal');
+      renderAll();
+    }
+
+    function openRenewModal(studentId) {
+      const st = state.students.find(function(s) { return s.id === studentId; });
+      if (!st) return;
+
+      document.getElementById('renewStudentId').value = st.id;
+      document.getElementById('renewStudentName').textContent = st.name;
+      document.getElementById('renewActionDate').value = '';
+      document.getElementById('renewAddSessions').value = 8;
+      document.getElementById('renewStartDate').value = st.startDate || '';
+      document.getElementById('renewAmount').value = '';
+      document.getElementById('renewPaidCheck').checked = true;
+      openModal('renewModal');
+    }
+
+    function confirmRenewal() {
+      const id = document.getElementById('renewStudentId').value;
+      const st = state.students.find(function(s) { return s.id === id; });
+      if (!st) return;
+
+      const actionDate = document.getElementById('renewActionDate').value;
+      const addCount = parseInt(document.getElementById('renewAddSessions').value, 10) || 0;
+      const newStart = document.getElementById('renewStartDate').value;
+      const amountVal = parseInt(document.getElementById('renewAmount').value, 10);
+      const isPaid = document.getElementById('renewPaidCheck').checked;
+
+      st.remain = Math.max(0, st.remain) + addCount;
+      if (newStart) st.startDate = newStart;
+      st.paid = isPaid;
+
+      if (actionDate) {
+        const currentRenewals = getStudentRenewalDates(st);
+        if (currentRenewals.indexOf(actionDate) === -1) {
+          currentRenewals.push(actionDate);
+        }
+        st.renewalDates = currentRenewals;
+      }
+
+      const amountText = (!isNaN(amountVal) && amountVal > 0) ? (' · ' + amountVal.toLocaleString() + '원') : '';
+      const paidText = isPaid ? '재등록·결제완료' : '재등록(결제대기)';
+      st.lastRenewal = (actionDate ? (actionDate + ' ') : '') + paidText + ' (+' + addCount + '회' + amountText + ')';
+
+      saveState();
+      closeModal('renewModal');
+      renderAll();
+    }
+
+    function deleteStudent(id) {
+      state.students = state.students.filter(function(s) { return s.id !== id; });
+      saveState();
+      renderAll();
+    }
+
+    function fillStudentSelect(selectId) {
+      const sel = document.getElementById(selectId);
+      sel.innerHTML = '';
+      state.students.forEach(function(st) {
+        const opt = document.createElement('option');
+        opt.value = st.id;
+        opt.textContent = st.name + ' (잔여 ' + st.remain + '회)';
+        sel.appendChild(opt);
+      });
+    }
+
+    function syncSchedTimeWithStudent() {
+      const id = document.getElementById('schedStudent').value;
+      const st = state.students.find(function(s) { return s.id === id; });
+      if (st && st.time) document.getElementById('schedTime').value = st.time;
+    }
+
+    function openScheduleModal() {
+      if (state.students.length === 0) return openStudentModal();
+      document.getElementById('schedDateLabel').textContent = selectedDate;
+      fillStudentSelect('schedStudent');
+      syncSchedTimeWithStudent();
+      openModal('scheduleModal');
+    }
+
+    function addSingleSchedule() {
+      const studentId = document.getElementById('schedStudent').value;
+      const time = document.getElementById('schedTime').value || '19:00';
+      if (!studentId) return;
+      if (!state.schedules[selectedDate]) state.schedules[selectedDate] = [];
+      state.schedules[selectedDate].push({ id: 'sc_' + Date.now(), studentId: studentId, time: time, status: 'pending' });
+      saveState();
+      closeModal('scheduleModal');
+      renderAll();
+    }
+
+    function toggleDowBtn(btn) { btn.classList.toggle('selected'); }
+
+    function syncBatchWithStudent() {
+      const id = document.getElementById('batchStudent').value;
+      const st = state.students.find(function(s) { return s.id === id; });
+      if (!st) return;
+      if (st.time) document.getElementById('batchTime').value = st.time;
+      if (st.startDate) document.getElementById('batchStart').value = st.startDate;
+      document.querySelectorAll('#batchDowBtns .dow-btn').forEach(function(b) {
+        const d = parseInt(b.getAttribute('data-dow'), 10);
+        b.classList.toggle('selected', Array.isArray(st.repeatDows) && st.repeatDows.indexOf(d) !== -1);
+      });
+    }
+
+    function openBatchModal() {
+      if (state.students.length === 0) return openStudentModal();
+      fillStudentSelect('batchStudent');
+      document.getElementById('batchStart').value = selectedDate;
+      syncBatchWithStudent();
+      openModal('batchModal');
+    }
+
+    function addBatchSchedule() {
+      const studentId = document.getElementById('batchStudent').value;
+      const startStr = document.getElementById('batchStart').value;
+      const weeks = parseInt(document.getElementById('batchWeeks').value, 10);
+      const time = document.getElementById('batchTime').value || '19:00';
+      const checkedDows = Array.from(document.querySelectorAll('#batchDowBtns .dow-btn.selected')).map(function(b) {
+        return parseInt(b.getAttribute('data-dow'), 10);
+      });
+
+      if (!studentId || !startStr || checkedDows.length === 0) return;
+
+      const st = state.students.find(function(s) { return s.id === studentId; });
+      if (st) {
+        st.repeatDows = checkedDows.slice();
+        if (!st.startDate) st.startDate = startStr;
+      }
+
+      const parts = startStr.split('-').map(Number);
+      const startDate = new Date(parts[0], parts[1] - 1, parts[2]);
+
+      for (let i = 0; i < weeks * 7; i++) {
+        const cur = new Date(startDate);
+        cur.setDate(startDate.getDate() + i);
+        if (checkedDows.indexOf(cur.getDay()) !== -1) {
+          const ds = formatDateObj(cur);
+          if (!state.schedules[ds]) state.schedules[ds] = [];
+          const exists = state.schedules[ds].some(function(sc) { return sc.studentId === studentId; });
+          if (!exists) {
+            state.schedules[ds].push({ id: 'sc_' + Date.now() + '_' + i, studentId: studentId, time: time, status: 'pending' });
+          }
+        }
+      }
+      saveState();
+      closeModal('batchModal');
+      renderAll();
+    }
+
+    function exportBackup() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '테니스출결백업_' + getTodayStr() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      } catch (e) {}
+    }
+
+    function triggerBackupImport() {
+      const inp = document.getElementById('importFile');
+      if (inp) inp.click();
+    }
+
+    function importBackup(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data && typeof data === 'object') {
+            state = normalizeState(data);
+            saveState();
+            renderAll();
+          }
+        } catch (err) {}
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      try { renderCalendar(); } catch (e) {}
+      try { renderSelectedDay(); } catch (e) {}
+      try { renderStudents(); } catch (e) {}
+      try { if (activeView === 'personal') renderPersonalCalendarView(); } catch (e) {}
+      try { if (activeView === 'timetable') renderWeeklyTable(); } catch (e) {}
+    }
+
+    function startAppOnce() {
+      if (appInitialized) return;
+      appInitialized = true;
+      loadState();
+      renderAll();
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#1b6b43';
+          ctx.fillRect(0, 0, 180, 180);
+          ctx.beginPath();
+          ctx.arc(90, 90, 56, 0, Math.PI * 2);
+          ctx.fillStyle = '#ccff00';
+          ctx.fill();
+          const iconEl = document.getElementById('dynamic-icon');
+          if (iconEl) iconEl.href = c.toDataURL('image/png');
+        }
+      } catch (e) {}
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startAppOnce);
+    } else {
+      startAppOnce();
+    }
+  </script>
+</body>
+</html>
