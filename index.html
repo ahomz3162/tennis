@@ -665,7 +665,6 @@
     function getEntriesForDate(dateStr, includeArchivedBeforeDelete) {
       const savedList = Array.isArray(state.schedules[dateStr]) ? state.schedules[dateStr] : [];
       const result = [];
-      const usedSavedIds = {};
 
       savedList.forEach(item => {
         const st = findAnyStudent(item.studentId);
@@ -679,7 +678,6 @@
           status: normalizeStatusValue(item.status),
           isSaved: true
         });
-        usedSavedIds[item.id] = true;
       });
 
       state.students.forEach(st => {
@@ -1137,7 +1135,12 @@
       const entries = getEntriesForDate(dateStr, false);
       entries.forEach(ent => {
         const st = findAnyStudent(ent.studentId);
-        if (st && isStudentActiveOnDate(st, dateStr)) bars.push(getStudentColor(st));
+        if (!st || !isStudentActiveOnDate(st, dateStr)) return;
+        const isDesignated = isDesignatedDowOnDate(st, dateStr);
+        const hasRecordedStatus = normalizeStatusValue(ent.status) !== 'none';
+        if (isDesignated || hasRecordedStatus) {
+          bars.push(getStudentColor(st));
+        }
       });
       return bars;
     }
