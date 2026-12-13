@@ -2,18 +2,190 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="테니스 출석부" />
   <title>테니스 레슨 출결 관리</title>
-</head>
-<body style="margin:0;padding:16px;font-family:-apple-system,sans-serif;background:#f3f5f7;color:#111827;">
-  <h1 style="margin:0 0 12px;font-size:20px;color:#1b6b43;">🎾 테니스 출결부</h1>
-  <button type="button" id="testBtn" style="padding:10px 14px;font-size:15px;font-weight:700;">+ 레슨자</button>
-  <div id="debugBox" style="margin-top:14px;font-size:15px;">버튼을 눌러 보세요.</div>
-
-  <script>
-    document.getElementById('testBtn').addEventListener('click', function () {
-      document.getElementById('debugBox').textContent = '버튼 클릭 정상 작동!';
-    });
-  </script>
-</body>
-</html> 
+  <link id="dynamic-icon" rel="apple-touch-icon" href="" />
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --primary: #1b6b43;
+      --primary-light: #e8f5ee;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --text: #111827;
+      --sub: #6b7280;
+      --border: #e5e7eb;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+      padding: env(safe-area-inset-top) 8px calc(env(safe-area-inset-bottom) + 34px);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16.5px;
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 4px 10px;
+      width: 100%;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .save-badge {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .toolbar, .sub-toolbar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 8px;
+      width: 100%;
+    }
+    .sub-toolbar { margin-bottom: 10px; }
+    button {
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 4px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    button:active { opacity: 0.75; }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.renew-btn {
+      background: var(--blue-light);
+      color: var(--blue);
+      border-color: #bfdbfe;
+    }
+    button.sub-active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 11px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+    .cal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 4px;
+      width: 100%;
+    }
+    .cal-nav h2 {
+      margin: 0;
+      font-size: 17px;
+      text-align: center;
+      min-width: 0;
+      flex: 1;
+    }
+    .cal-nav button { padding: 8px 9px; font-size: 13px; flex-shrink: 0; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px;
+      text-align: center;
+      width: 100%;
+    }
+    .dow {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sub);
+      padding-bottom: 4px;
+      min-width: 0;
+    }
+    .dow.sun { color: var(--danger); }
+    .dow.sat { color: var(--blue); }
+    .day {
+      min-width: 0;
+      min-height: 78px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      background: #fff;
+      position: relative;
+      gap: 2px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .day.empty { border: none; background: transparent; min-height: 40px; cursor: default; }
+    .day.today { border-color: var(--primary); background: var(--primary-light); }
+    .day.selected { outline: 2px solid var(--primary); background: #f0fdf4; }
+    .day-num {
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .mark-reg {
+      font-size: 10px;
+      line-height: 1.2;
+      padding: 1px 2px;
+      border-radius: 4px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      text-align: center;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mark-renew {
+      font-size: 10px;
+      line-height: 1.2
