@@ -51,14 +51,29 @@
     .day.empty { border:none; background:transparent; min-height:46px; cursor:default; }
     .day.today { border:2px solid var(--primary); }
     .day.selected { outline:3px solid #111827; }
-    #personalCalendarGrid .day.empty { min-height:38px; }
-    #personalCalendarGrid .day.p-compact {
-      min-height:48px; padding:3px 2px; gap:2px; justify-content:center; align-items:center;
+
+    /* 개인달력 전용: 한 주 7칸을 독립된 행으로 배치해 박스 크기 차이를 명확히 반영 */
+    .personal-cal-wrap { display:flex; flex-direction:column; gap:4px; }
+    .personal-dow-row { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center; }
+    .personal-week-row { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; align-items:start; }
+    .personal-week-row .day.empty { min-height:36px; height:36px; padding:0; }
+    .personal-week-row .day.p-compact {
+      height:44px; min-height:44px; max-height:44px;
+      padding:2px 2px; gap:0; justify-content:center; align-items:center;
+      border-radius:8px;
     }
-    #personalCalendarGrid .day.p-compact .day-num { margin-bottom:0; font-size:15px; }
-    #personalCalendarGrid .day.p-active {
-      min-height:112px; padding:6px 3px; gap:4px; justify-content:flex-start; align-items:stretch;
+    .personal-week-row .day.p-compact .day-num {
+      margin:0; font-size:15px; line-height:1.1;
     }
+    .personal-week-row .day.p-active {
+      height:auto; min-height:118px;
+      padding:6px 3px; gap:4px; justify-content:flex-start; align-items:stretch;
+      border-radius:10px;
+    }
+    .personal-week-row .day.p-active .day-num {
+      margin-bottom:2px; font-size:16px;
+    }
+
     .day-num { font-size:15.5px; font-weight:900; text-align:center; line-height:1.25; margin-bottom:2px; }
     .color-bar { height:11px; border-radius:5px; width:100%; border:1px solid rgba(0,0,0,0.14); }
     .mark-start { font-size:12px; line-height:1.25; padding:2px 3px; border-radius:5px; background:#1d4ed8; color:#fff; text-align:center; font-weight:900; }
@@ -222,7 +237,7 @@
       <h2 id="personalMonthTitle"></h2>
       <button type="button" onclick="changeMonth(1)">다음달 ▶</button>
     </div>
-    <div class="cal-grid" id="personalCalendarGrid"></div>
+    <div class="personal-cal-wrap" id="personalCalendarGrid"></div>
     <div id="personalDayDetail" style="margin-top:14px;"></div>
     <div style="margin-top:14px;">
       <label id="personalMemoLabel" style="font-size:16px;font-weight:800;color:var(--sub);display:block;margin-bottom:6px;">개인 일자별 메모 (입력 즉시 저장)</label>
@@ -957,24 +972,37 @@
         (currentMonth + 1) + '월 결제완료: <strong>' + payText + '</strong>';
 
       grid.innerHTML = '';
+
+      const dowRow = document.createElement('div');
+      dowRow.className = 'personal-dow-row';
       DOW_NAMES.forEach((d, idx) => {
         const el = document.createElement('div');
         el.className = 'dow' + (idx === 0 ? ' sun' : idx === 6 ? ' sat' : '');
         el.textContent = d;
-        grid.appendChild(el);
+        dowRow.appendChild(el);
       });
+      grid.appendChild(dowRow);
 
       const firstDay = new Date(currentYear, currentMonth, 1).getDay();
       const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
       const todayStr = getTodayStr();
 
+      let weekRow = document.createElement('div');
+      weekRow.className = 'personal-week-row';
+
       for (let i = 0; i < firstDay; i++) {
         const empty = document.createElement('div');
         empty.className = 'day empty';
-        grid.appendChild(empty);
+        weekRow.appendChild(empty);
       }
 
       for (let day = 1; day <= lastDate; day++) {
+        if (weekRow.children.length === 7) {
+          grid.appendChild(weekRow);
+          weekRow = document.createElement('div');
+          weekRow.className = 'personal-week-row';
+        }
+
         const dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
         const cell = document.createElement('div');
         cell.className = 'day';
@@ -1044,8 +1072,15 @@
           }
         });
 
-        grid.appendChild(cell);
+        weekRow.appendChild(cell);
       }
+
+      while (weekRow.children.length < 7) {
+        const empty = document.createElement('div');
+        empty.className = 'day empty';
+        weekRow.appendChild(empty);
+      }
+      grid.appendChild(weekRow);
 
       const selEntries = getEntriesForDate(selectedDate, false).filter(it => it.studentId === selectedPersonalId);
       const detailList = selEntries.length > 0 ? selEntries : [{ id:'', time:resolveTimeForStudentOnDate(st, selectedDate), status:'none' }];
