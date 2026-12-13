@@ -315,18 +315,21 @@
     table.weekly-table {
       width: 100%;
       min-width: 620px;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       table-layout: fixed;
       font-size: 14.5px;
     }
     table.weekly-table th,
     table.weekly-table td {
-      border: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       padding: 5px;
       vertical-align: top;
       height: 50px;
     }
-    table.weekly-table th {
+    table.weekly-table thead th {
+      border-top: 1px solid var(--border);
       background: #f8fafc;
       font-weight: 900;
       text-align: center;
@@ -336,17 +339,27 @@
     }
     table.weekly-table th.time-col,
     table.weekly-table td.time-cell {
-      width: 66px;
+      width: 64px;
+      min-width: 64px;
+      border-left: 1px solid var(--border);
       text-align: center;
       vertical-align: middle;
       font-weight: 900;
       white-space: nowrap;
       font-size: 14.5px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.06);
     }
-    .band-morning { background: #f0f9ff; color: #0369a1; }
-    .band-afternoon { background: #fefce8; color: #a16207; }
-    .band-evening { background: #f0fdf4; color: #15803d; }
-    .band-night { background: #f5f3ff; color: #6d28d9; }
+    table.weekly-table th.time-col {
+      background: #f8fafc;
+      z-index: 3;
+    }
+    .band-morning { background: #e0f2fe; color: #0369a1; }
+    .band-afternoon { background: #fef9c3; color: #a16207; }
+    .band-evening { background: #dcfce7; color: #15803d; }
+    .band-night { background: #ede9fe; color: #6d28d9; }
     .cell-morning { background: #f8fcff; }
     .cell-afternoon { background: #fffef5; }
     .cell-evening { background: #f7fdf9; }
@@ -573,7 +586,7 @@
 
   <div class="toolbar">
     <button type="button" class="primary" onclick="openStudentModal()">+ 레슨자</button>
-    <button type="button" class="renew-btn" onclick="exportToGoogleSheets()">구글 시트</button>
+    <button type="button" class="renew-btn" onclick="saveReadableScheduleFile()">내보내기</button>
   </div>
 
   <div class="sub-toolbar">
@@ -1956,120 +1969,130 @@
 
     function toggleDowBtn(btn) { btn.classList.toggle('selected'); }
 
-    function escapeCsvCell(val) {
-      const str = String(val == null ? '' : val);
-      return '"' + str.replace(/"/g, '""') + '"';
+    function escapeHtmlText(val) {
+      return String(val == null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    /* 현재까지 보관된 개인 일정·규칙이력·출결·시작일·결제·메모를 정리해 CSV로 내려받고 구글 스프레드시트 새 시트를 엽니다 */
-    function exportToGoogleSheets() {
+    function buildReadableScheduleHtml() {
+      const allDatesSet = new Set();
+      Object.keys(state.schedules || {}).forEach(function(ds) { allDatesSet.add(ds); });
+      Object.keys(state.memos || {}).forEach(function(ds) { allDatesSet.add(ds); });
+      (state.payments || []).forEach(function(p) { if (p.date) allDatesSet.add(p.date); });
+      Object.keys(state.startDates || {}).forEach(function(sid) {
+        const arr = state.startDates[sid];
+        if (Array.isArray(arr)) arr.forEach(function(ds) { allDatesSet.add(ds); });
+      });
+
+      const sortedDates = Array.from(allDatesSet).sort();
+
+      const studentSummaryHtml = state.students.map(function(st) {
+        const col = getStudentColor(st);
+        const dowText = (st.repeatDows && st.repeatDows.length > 0)
+          ? st.repeatDows.map(function(d) { return DOW_NAMES[d]; }).join(', ')
+          : '미지정';
+        const pays = (state.payments || []).filter(function(p) { return p.studentId === st.id; });
+        const paySummary = pays.length > 0
+          ? pays.map(function(p) {
+              return p.date + ' ' + (p.method === 'card' ? '신용카드' : '현금') + (p.amount > 0 ? (' ' + p.amount.toLocaleString() + '원') : '');
+            }).join(' / ')
+          : '결제 기록 없음';
+
+        return '<div style="border:1px solid #d1d5db;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<span style="background:' + col.bg + ';color:' + col.fg + ';padding:4px 10px;border-radius:8px;font-weight:900;font-size:18px;">' + escapeHtmlText(st.name) + '</span>' +
+            '<strong style="font-size:17px;color:#1b6b43;">회차: ' + escapeHtmlText(st.remain) + '회</strong>' +
+          '</div>' +
+          '<div style="margin-top:8px;font-size:15px;color:#374151;line-height:1.5;">' +
+            '시간: <strong>' + escapeHtmlText(st.time || '19:00') + '</strong> · 지정 요일: <strong>' + escapeHtmlText(dowText) + '</strong><br/>' +
+            (st.note ? ('메모: ' + escapeHtmlText(st.note) + '<br/>') : '') +
+            '결제 내역: ' + escapeHtmlText(paySummary) +
+          '</div>' +
+        '</div>';
+      }).join('') || '<p style="color:#4b5563;">등록된 레슨자가 없습니다.</p>';
+
+      const dateCardsHtml = sortedDates.map(function(ds) {
+        const parts = ds.split('-').map(Number);
+        const dowName = parts.length === 3 ? DOW_NAMES[new Date(parts[0], parts[1] - 1, parts[2]).getDay()] : '';
+        const dayMemo = (state.memos && state.memos[ds]) ? state.memos[ds] : '';
+        const entries = getEntriesForDate(ds);
+        const paysOnDate = (state.payments || []).filter(function(p) { return p.date === ds; });
+        const startsOnDate = state.students.filter(function(s) { return isStartDateMarked(s.id, ds); });
+
+        const entryLines = entries.map(function(it) {
+          const st = state.students.find(function(s) { return s.id === it.studentId; });
+          const col = getStudentColor(st);
+          const stName = st ? st.name : '(삭제된 레슨자)';
+          const isStart = isStartDateMarked(it.studentId, ds);
+          const stPays = getPaymentsForStudentOnDate(it.studentId, ds);
+          const payBadge = stPays.map(function(p) {
+            return (p.method === 'card' ? '신용카드 결제' : '현금 결제') + (p.amount > 0 ? (' ' + p.amount.toLocaleString() + '원') : '');
+          }).join(', ');
+
+          return '<div style="padding:8px 10px;border-radius:9px;background:' + col.bg + ';color:' + col.fg + ';margin-bottom:6px;font-size:15.5px;font-weight:800;">' +
+            escapeHtmlText((it.time || '') + ' · ' + stName + ' — ' + statusLabel(it.status)) +
+            (isStart ? ' [시작일]' : '') +
+            (payBadge ? (' (' + escapeHtmlText(payBadge) + ')') : '') +
+          '</div>';
+        }).join('');
+
+        const extraStartHtml = startsOnDate
+          .filter(function(s) { return !entries.some(function(e) { return e.studentId === s.id; }); })
+          .map(function(s) {
+            return '<div style="padding:6px 10px;border-radius:8px;background:#dbeafe;color:#1d4ed8;margin-bottom:6px;font-size:14.5px;font-weight:800;">' +
+              escapeHtmlText(s.name + ' [시작일]') +
+            '</div>';
+          }).join('');
+
+        const extraPayHtml = paysOnDate
+          .filter(function(p) { return !entries.some(function(e) { return e.studentId === p.studentId; }); })
+          .map(function(p) {
+            const st = state.students.find(function(s) { return s.id === p.studentId; });
+            const pText = (p.method === 'card' ? '신용카드 결제' : '현금 결제') + (p.amount > 0 ? (' ' + p.amount.toLocaleString() + '원') : '');
+            return '<div style="padding:6px 10px;border-radius:8px;background:#ecfdf5;color:#047857;margin-bottom:6px;font-size:14.5px;font-weight:800;">' +
+              escapeHtmlText((st ? st.name + ' · ' : '') + pText) +
+            '</div>';
+          }).join('');
+
+        return '<div style="border:1px solid #d1d5db;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;">' +
+          '<div style="font-size:17px;font-weight:900;margin-bottom:8px;color:#111827;">' +
+            escapeHtmlText(ds + ' (' + dowName + ')') +
+          '</div>' +
+          (entryLines || extraStartHtml || extraPayHtml || '<div style="color:#6b7280;font-size:14.5px;">등록된 레슨 항목 없음</div>') +
+          (entryLines ? (extraStartHtml + extraPayHtml) : '') +
+          (dayMemo ? ('<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fffbeb;color:#92400e;font-size:14.5px;font-weight:700;">메모: ' + escapeHtmlText(dayMemo) + '</div>') : '') +
+        '</div>';
+      }).join('') || '<p style="color:#4b5563;">보관된 일정 기록이 없습니다.</p>';
+
+      return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8" />' +
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' +
+        '<title>테니스 레슨 일정표 (' + escapeHtmlText(getTodayStr()) + ')</title>' +
+        '<style>body{margin:0;padding:16px 12px 40px;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:#f3f5f7;color:#111827;font-size:17px;}' +
+        'h1{margin:0 0 6px;font-size:22px;color:#1b6b43;}h2{margin:18px 0 10px;font-size:18px;}' +
+        '.meta{font-size:14px;color:#4b5563;margin-bottom:14px;}</style></head><body>' +
+        '<h1>🎾 테니스 레슨 일정표</h1>' +
+        '<div class="meta">저장 기준일: ' + escapeHtmlText(getTodayStr()) + ' · 총 레슨자 ' + state.students.length + '명</div>' +
+        '<h2>레슨자 요약</h2>' + studentSummaryHtml +
+        '<h2>날짜별 보관 일정</h2>' + dateCardsHtml +
+        '</body></html>';
+    }
+
+    /* 현재까지 보관된 개인 일정을 별도 뷰어 없이 바로 읽을 수 있는 HTML 파일로 저장합니다 */
+    function saveReadableScheduleFile() {
       try {
-        const allDatesSet = new Set();
-        Object.keys(state.schedules || {}).forEach(function(ds) { allDatesSet.add(ds); });
-        Object.keys(state.memos || {}).forEach(function(ds) { allDatesSet.add(ds); });
-        (state.payments || []).forEach(function(p) { if (p.date) allDatesSet.add(p.date); });
-        Object.keys(state.startDates || {}).forEach(function(sid) {
-          const arr = state.startDates[sid];
-          if (Array.isArray(arr)) arr.forEach(function(ds) { allDatesSet.add(ds); });
-        });
-
-        const sortedDates = Array.from(allDatesSet).sort();
-        const csvLines = [];
-
-        csvLines.push([
-          '날짜',
-          '요일',
-          '레슨자',
-          '레슨시간',
-          '지정요일규칙',
-          '출결상태',
-          '회차',
-          '시작일표시',
-          '결제완료(현금/신용카드)',
-          '코트/레슨메모'
-        ].map(escapeCsvCell).join(','));
-
-        sortedDates.forEach(function(ds) {
-          const parts = ds.split('-').map(Number);
-          const dowName = parts.length === 3 ? DOW_NAMES[new Date(parts[0], parts[1] - 1, parts[2]).getDay()] : '';
-          const dayMemo = (state.memos && state.memos[ds]) ? state.memos[ds] : '';
-          const entries = getEntriesForDate(ds);
-
-          if (entries.length === 0) {
-            const paysOnDate = (state.payments || []).filter(function(p) { return p.date === ds; });
-            const startsOnDate = state.students.filter(function(s) { return isStartDateMarked(s.id, ds); }).map(function(s) { return s.name; });
-
-            if (paysOnDate.length > 0) {
-              paysOnDate.forEach(function(p) {
-                const st = state.students.find(function(s) { return s.id === p.studentId; });
-                const rule = st ? getStudentRuleForDate(st, ds) : { time: '', repeatDows: [] };
-                const ruleDow = (rule.repeatDows && rule.repeatDows.length > 0) ? rule.repeatDows.map(function(d) { return DOW_NAMES[d]; }).join(',') : '';
-                const pText = (p.method === 'card' ? '신용카드 결제' : '현금 결제') + (p.amount > 0 ? (' ' + p.amount.toLocaleString() + '원') : '');
-                csvLines.push([
-                  ds,
-                  dowName,
-                  st ? st.name : '',
-                  rule.time || '',
-                  ruleDow,
-                  '',
-                  st ? (st.remain + '회') : '',
-                  startsOnDate.indexOf(st ? st.name : '') !== -1 ? '시작일' : '',
-                  pText,
-                  dayMemo
-                ].map(escapeCsvCell).join(','));
-              });
-            } else {
-              csvLines.push([
-                ds,
-                dowName,
-                startsOnDate.join(', '),
-                '',
-                '',
-                '',
-                '',
-                startsOnDate.length > 0 ? '시작일' : '',
-                '',
-                dayMemo
-              ].map(escapeCsvCell).join(','));
-            }
-          } else {
-            entries.forEach(function(it) {
-              const st = state.students.find(function(s) { return s.id === it.studentId; });
-              const stName = st ? st.name : '(삭제된 레슨자)';
-              const rule = st ? getStudentRuleForDate(st, ds) : { time: it.time || '', repeatDows: [] };
-              const ruleDow = (rule.repeatDows && rule.repeatDows.length > 0) ? rule.repeatDows.map(function(d) { return DOW_NAMES[d]; }).join(',') : '';
-              const isStart = isStartDateMarked(it.studentId, ds) ? '시작일' : '';
-              const pays = getPaymentsForStudentOnDate(it.studentId, ds).map(function(p) {
-                return (p.method === 'card' ? '신용카드 결제' : '현금 결제') + (p.amount > 0 ? (' ' + p.amount.toLocaleString() + '원') : '');
-              }).join(' / ');
-
-              csvLines.push([
-                ds,
-                dowName,
-                stName,
-                it.time || rule.time || '',
-                ruleDow,
-                statusLabel(it.status),
-                st ? (st.remain + '회') : '',
-                isStart,
-                pays,
-                dayMemo
-              ].map(escapeCsvCell).join(','));
-            });
-          }
-        });
-
-        const blob = new Blob(['\ufeff' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const htmlDoc = buildReadableScheduleHtml();
+        const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = '테니스_개인일정_구글시트용_' + getTodayStr() + '.csv';
+        a.download = '테니스_일정표_' + getTodayStr() + '.html';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-
-        window.open('https://docs.google.com/spreadsheets/create', '_blank', 'noopener,noreferrer');
       } catch (e) {}
     }
 
