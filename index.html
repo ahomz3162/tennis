@@ -437,6 +437,33 @@
       font-weight: 600;
     }
     textarea { min-height: 92px; resize: vertical; }
+    .dow-time-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dow-time-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f9fafb;
+    }
+    .dow-time-row span {
+      font-size: 15.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .dow-time-row input[type="time"] {
+      width: auto;
+      min-width: 138px;
+      padding: 8px 10px;
+      font-size: 16px;
+    }
     .student-row {
       display: flex;
       flex-direction: column;
@@ -691,15 +718,15 @@
         <div class="form-hint" id="stEffectiveDateHint">선택한 날짜부터 변경된 시간·요일이 적용되며, 그 이전 날짜의 일정과 기록은 그대로 보존됩니다.</div>
       </div>
       <div class="form-group">
-        <label>레슨 시간</label>
-        <input type="time" id="stTime" value="19:00" />
+        <label>기본 레슨 시간 (요일별 미지정 시 사용)</label>
+        <input type="time" id="stTime" value="19:00" onchange="syncDowTimeInputsWithDefault()" />
       </div>
       <div class="form-group">
         <label>회차 수 (직접 입력)</label>
         <input type="number" id="stTotal" value="8" min="0" />
       </div>
       <div class="form-group">
-        <label>지정 요일 (개인 달력 색상 및 전체 달력 표시)</label>
+        <label>지정 요일 및 요일별 시간</label>
         <div class="dow-btns" id="stDowBtns">
           <button type="button" class="dow-btn" data-dow="1" onclick="toggleDowBtn(this)">월</button>
           <button type="button" class="dow-btn" data-dow="2" onclick="toggleDowBtn(this)">화</button>
@@ -709,6 +736,7 @@
           <button type="button" class="dow-btn" data-dow="6" onclick="toggleDowBtn(this)">토</button>
           <button type="button" class="dow-btn" data-dow="0" onclick="toggleDowBtn(this)">일</button>
         </div>
+        <div id="dowTimeInputs" class="dow-time-list"></div>
       </div>
       <div class="form-group">
         <label>레슨자 표시 색상</label>
@@ -840,6 +868,7 @@
 
     const STATUS_CYCLE = ['none', 'done', 'makeup', 'off_personal', 'off_court'];
     const DOW_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+    const DOW_ORDER_MODAL = [1, 2, 3, 4, 5, 6, 0];
     const TIMELINE_MIN_MINUTES = 8 * 60;  // 08:00
     const TIMELINE_MAX_MINUTES = 21 * 60; // 21:00
 
@@ -901,24 +930,46 @@
       return (state.archivedStudents || []).find(function(s) { return s.id === studentId; }) || null;
     }
 
+    function normalizeDowTimes(rawMap, baseTime, dows) {
+      const out = {};
+      if (rawMap && typeof rawMap === 'object') {
+        Object.keys(rawMap).forEach(function(k) {
+          if (rawMap[k]) out[String(k)] = String(rawMap[k]);
+        });
+      }
+      if (Array.isArray(dows)) {
+        dows.forEach(function(d) {
+          const key = String(d);
+          if (!out[key]) out[key] = baseTime || '19:00';
+        });
+      }
+      return out;
+    }
+
     function normalizeStudentRecord(s, idx) {
       const sid = (s && s.id) || ('st_' + idx + '_' + Date.now());
       const baseTime = (s && s.time) || '19:00';
       const baseDows = Array.isArray(s && s.repeatDows) ? s.repeatDows.map(Number) : [];
+      const baseDowTimes = normalizeDowTimes(s && s.dowTimes, baseTime, baseDows);
+
       let history = [];
       if (Array.isArray(s && s.scheduleHistory) && s.scheduleHistory.length > 0) {
         history = sortScheduleHistory(s.scheduleHistory.map(function(h) {
+          const hDows = Array.isArray(h && h.repeatDows) ? h.repeatDows.map(Number) : baseDows.slice();
+          const hTime = (h && h.time) || baseTime;
           return {
             from: (h && h.from) || '0000-01-01',
-            time: (h && h.time) || baseTime,
-            repeatDows: Array.isArray(h && h.repeatDows) ? h.repeatDows.map(Number) : baseDows.slice()
+            time: hTime,
+            repeatDows: hDows,
+            dowTimes: normalizeDowTimes(h && h.dowTimes, hTime, hDows)
           };
         }));
       } else {
         history = [{
           from: '0000-01-01',
           time: baseTime,
-          repeatDows: baseDows.slice()
+          repeatDows: baseDows.slice(),
+          dowTimes: baseDowTimes
         }];
       }
       const latest = history[history.length - 1];
@@ -928,6 +979,7 @@
         time: latest.time || baseTime,
         remain: Number.isFinite(Number(s && s.remain)) ? Number(s.remain) : 0,
         repeatDows: Array.isArray(latest.repeatDows) ? latest.repeatDows.slice() : baseDows,
+        dowTimes: normalizeDowTimes(latest.dowTimes, latest.time || baseTime, latest.repeatDows || baseDows),
         scheduleHistory: history,
         deletedFrom: (s && s.deletedFrom) || '',
         color: (s && s.color && s.color.bg && s.color.fg) ? s.color : pickDefaultColorForIndex(idx),
@@ -1060,6 +1112,13 @@
       return '빈칸';
     }
 
+    function getDowOfDateStr(dateStr) {
+      const parts = (dateStr || '').split('-').map(Number);
+      if (parts.length !== 3) return -1;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      return dt.getDay();
+    }
+
     function getPersonalMemo(studentId, dateStr) {
       if (!state.personalMemos || !state.personalMemos[studentId]) return '';
       return state.personalMemos[studentId][dateStr] || '';
@@ -1090,10 +1149,15 @@
     }
 
     function getStudentRuleForDate(st, dateStr) {
-      if (!st) return { time: '19:00', repeatDows: [] };
+      if (!st) return { time: '19:00', repeatDows: [], dowTimes: {} };
       const hist = Array.isArray(st.scheduleHistory) && st.scheduleHistory.length > 0
         ? sortScheduleHistory(st.scheduleHistory)
-        : [{ from: '0000-01-01', time: st.time || '19:00', repeatDows: Array.isArray(st.repeatDows) ? st.repeatDows : [] }];
+        : [{
+            from: '0000-01-01',
+            time: st.time || '19:00',
+            repeatDows: Array.isArray(st.repeatDows) ? st.repeatDows : [],
+            dowTimes: normalizeDowTimes(st.dowTimes, st.time || '19:00', st.repeatDows || [])
+          }];
 
       let matched = null;
       for (let i = 0; i < hist.length; i++) {
@@ -1104,22 +1168,47 @@
         }
       }
       if (!matched) {
-        return { time: st.time || '19:00', repeatDows: [] };
+        return {
+          time: st.time || '19:00',
+          repeatDows: [],
+          dowTimes: normalizeDowTimes(st.dowTimes, st.time || '19:00', [])
+        };
       }
+      const rTime = matched.time || st.time || '19:00';
+      const rDows = Array.isArray(matched.repeatDows) ? matched.repeatDows : [];
       return {
-        time: matched.time || st.time || '19:00',
-        repeatDows: Array.isArray(matched.repeatDows) ? matched.repeatDows : []
+        time: rTime,
+        repeatDows: rDows,
+        dowTimes: normalizeDowTimes(matched.dowTimes, rTime, rDows)
       };
+    }
+
+    function resolveTimeForStudentOnDate(st, dateStr) {
+      const rule = getStudentRuleForDate(st, dateStr);
+      const dow = getDowOfDateStr(dateStr);
+      if (dow !== -1 && rule.dowTimes && rule.dowTimes[String(dow)]) {
+        return rule.dowTimes[String(dow)];
+      }
+      return rule.time || (st && st.time) || '19:00';
+    }
+
+    function formatStudentScheduleSummary(st, refDateStr) {
+      if (!st) return '19:00 · 미지정';
+      const rule = getStudentRuleForDate(st, refDateStr || selectedDate || getTodayStr());
+      const dows = Array.isArray(rule.repeatDows) ? rule.repeatDows : [];
+      if (dows.length === 0) return (rule.time || st.time || '19:00') + ' · 미지정';
+      return dows.map(function(d) {
+        const t = (rule.dowTimes && rule.dowTimes[String(d)]) || rule.time || st.time || '19:00';
+        return DOW_NAMES[d] + ' ' + t;
+      }).join(', ');
     }
 
     function isDesignatedDowOnDate(st, dateStr) {
       if (!st || !isStudentActiveOnDate(st, dateStr)) return false;
       const rule = getStudentRuleForDate(st, dateStr);
       if (!Array.isArray(rule.repeatDows) || rule.repeatDows.length === 0) return false;
-      const parts = dateStr.split('-').map(Number);
-      if (parts.length !== 3) return false;
-      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
-      return rule.repeatDows.indexOf(dt.getDay()) !== -1;
+      const dow = getDowOfDateStr(dateStr);
+      return dow !== -1 && rule.repeatDows.indexOf(dow) !== -1;
     }
 
     function isStartDateMarked(studentId, dateStr) {
@@ -1140,7 +1229,7 @@
       renderAll();
     }
 
-    function getEntriesForDate(dateStr) {
+    function getEntriesForDate(dateStr, includeArchivedBeforeDelete) {
       const savedList = Array.isArray(state.schedules[dateStr]) ? state.schedules[dateStr] : [];
       const result = [];
       const seenStudentIds = {};
@@ -1148,11 +1237,12 @@
       savedList.forEach(function(item) {
         const st = findAnyStudent(item.studentId);
         if (st && !isStudentActiveOnDate(st, dateStr)) return;
-        const rule = getStudentRuleForDate(st, dateStr);
+        const isActiveStudent = state.students.some(function(s) { return s.id === item.studentId; });
+        if (!isActiveStudent && !includeArchivedBeforeDelete) return;
         result.push({
           id: item.id,
           studentId: item.studentId,
-          time: item.time || rule.time || '19:00',
+          time: item.time || resolveTimeForStudentOnDate(st, dateStr),
           status: normalizeStatusValue(item.status),
           isSaved: true
         });
@@ -1161,11 +1251,10 @@
 
       state.students.forEach(function(st) {
         if (!seenStudentIds[st.id] && isDesignatedDowOnDate(st, dateStr)) {
-          const rule = getStudentRuleForDate(st, dateStr);
           result.push({
             id: '',
             studentId: st.id,
-            time: rule.time || st.time || '19:00',
+            time: resolveTimeForStudentOnDate(st, dateStr),
             status: 'none',
             isSaved: false
           });
@@ -1189,11 +1278,10 @@
       }
       if (!item) {
         const st = findAnyStudent(studentId);
-        const rule = getStudentRuleForDate(st, dateStr);
         item = {
           id: 'sc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           studentId: studentId,
-          time: rule.time || (st && st.time) || '19:00',
+          time: resolveTimeForStudentOnDate(st, dateStr),
           status: 'none'
         };
         state.schedules[dateStr].push(item);
@@ -1288,6 +1376,58 @@
       });
     }
 
+    function renderDowTimeInputs(selectedDows, dowTimesMap) {
+      const box = document.getElementById('dowTimeInputs');
+      const defaultTime = (document.getElementById('stTime') && document.getElementById('stTime').value) || '19:00';
+      if (!box) return;
+
+      const activeList = DOW_ORDER_MODAL.filter(function(d) {
+        return selectedDows.indexOf(d) !== -1;
+      });
+
+      if (activeList.length === 0) {
+        box.innerHTML = '';
+        return;
+      }
+
+      box.innerHTML = '';
+      activeList.forEach(function(d) {
+        const row = document.createElement('div');
+        row.className = 'dow-time-row';
+        row.setAttribute('data-dow', String(d));
+
+        const lbl = document.createElement('span');
+        lbl.textContent = DOW_NAMES[d] + '요일 시간';
+
+        const inp = document.createElement('input');
+        inp.type = 'time';
+        inp.setAttribute('data-dow-time', String(d));
+        inp.value = (dowTimesMap && dowTimesMap[String(d)]) ? dowTimesMap[String(d)] : defaultTime;
+
+        row.appendChild(lbl);
+        row.appendChild(inp);
+        box.appendChild(row);
+      });
+    }
+
+    function collectDowTimesFromModal(repeatDows, fallbackTime) {
+      const map = {};
+      repeatDows.forEach(function(d) {
+        const inp = document.querySelector('#dowTimeInputs input[data-dow-time="' + d + '"]');
+        map[String(d)] = (inp && inp.value) ? inp.value : fallbackTime;
+      });
+      return map;
+    }
+
+    function syncDowTimeInputsWithDefault() {
+      const defTime = (document.getElementById('stTime') && document.getElementById('stTime').value) || '19:00';
+      const selectedDows = Array.from(document.querySelectorAll('#stDowBtns .dow-btn.selected')).map(function(b) {
+        return parseInt(b.getAttribute('data-dow'), 10);
+      });
+      const currentMap = collectDowTimesFromModal(selectedDows, defTime);
+      renderDowTimeInputs(selectedDows, currentMap);
+    }
+
     function getPaymentsForStudentOnDate(studentId, dateStr) {
       return (state.payments || []).filter(function(p) {
         return p.studentId === studentId && p.date === dateStr;
@@ -1331,9 +1471,7 @@
 
       const st = state.students.find(function(s) { return s.id === selectedPersonalId; });
       const col = getStudentColor(st);
-      const dowText = (st.repeatDows && st.repeatDows.length > 0)
-        ? st.repeatDows.map(function(d) { return DOW_NAMES[d]; }).join(', ')
-        : '미지정';
+      const schedSummary = formatStudentScheduleSummary(st, selectedDate);
       const monthPays = getPaymentsForStudentInMonth(st.id, monthKey);
       const payText = monthPays.length > 0
         ? monthPays.map(function(p) {
@@ -1349,7 +1487,7 @@
         ? (' · 변경 적용일: <strong>' + latestRule.from + '</strong>부터')
         : '';
 
-      badgeEl.textContent = st.name + ' 님 (' + (st.time || '19:00') + ')';
+      badgeEl.textContent = st.name + ' 님 (' + resolveTimeForStudentOnDate(st, selectedDate) + ')';
       badgeEl.style.color = col.fg;
 
       chipsBox.innerHTML = '';
@@ -1369,8 +1507,7 @@
       });
 
       summaryBox.innerHTML =
-        '<strong>' + st.name + '</strong> · 현재 시간: ' + (st.time || '19:00') + ' · 회차: <strong>' + st.remain + '회</strong><br/>' +
-        '현재 지정 요일: <strong>' + dowText + '</strong>' + effectiveNote + '<br/>' +
+        '<strong>' + st.name + '</strong> · 지정 시간: <strong>' + schedSummary + '</strong> · 회차: <strong>' + st.remain + '회</strong>' + effectiveNote + '<br/>' +
         (currentMonth + 1) + '월 결제완료: <strong>' + payText + '</strong>';
 
       grid.innerHTML = '';
@@ -1461,8 +1598,7 @@
       }
 
       const selEntries = getEntriesForDate(selectedDate).filter(function(it) { return it.studentId === selectedPersonalId; });
-      const dateRule = getStudentRuleForDate(st, selectedDate);
-      const activeItem = selEntries[0] || { id: '', time: dateRule.time || st.time || '19:00', status: 'none' };
+      const activeItem = selEntries[0] || { id: '', time: resolveTimeForStudentOnDate(st, selectedDate), status: 'none' };
       const activeStatus = normalizeStatusValue(activeItem.status);
       const startMarked = isStartDateMarked(st.id, selectedDate);
 
@@ -1471,7 +1607,7 @@
         '<div class="lesson-item">' +
           '<div class="lesson-top">' +
             '<div class="lesson-info">' +
-              '<strong>' + (activeItem.time || dateRule.time || '19:00') + ' · ' + st.name + '</strong>' +
+              '<strong>' + (activeItem.time || resolveTimeForStudentOnDate(st, selectedDate)) + ' · ' + st.name + '</strong>' +
               '<span>현재: ' + statusLabel(activeStatus) + ' · 회차 ' + st.remain + '회</span>' +
             '</div>' +
             '<button type="button" class="cycle-btn st-' + activeStatus + '" onclick="cycleStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'' + (activeItem.id || '') + '\')">클릭 전환: ' + statusLabel(activeStatus) + '</button>' +
@@ -1671,7 +1807,7 @@
     }
 
     function getSelectableLessonsForDate(dateStr) {
-      const baseEntries = getEntriesForDate(dateStr);
+      const baseEntries = getEntriesForDate(dateStr, false);
       const mapByStudent = {};
       baseEntries.forEach(function(it) {
         mapByStudent[it.studentId] = {
@@ -1684,11 +1820,10 @@
 
       state.students.forEach(function(st) {
         if (isStudentActiveOnDate(st, dateStr) && !mapByStudent[st.id]) {
-          const rule = getStudentRuleForDate(st, dateStr);
           mapByStudent[st.id] = {
             id: '',
             studentId: st.id,
-            time: rule.time || st.time || '19:00',
+            time: resolveTimeForStudentOnDate(st, dateStr),
             status: 'none'
           };
         }
@@ -1791,9 +1926,7 @@
 
       state.students.forEach(function(st) {
         const col = getStudentColor(st);
-        const dowText = (st.repeatDows && st.repeatDows.length > 0)
-          ? st.repeatDows.map(function(d) { return DOW_NAMES[d]; }).join(', ')
-          : '미지정';
+        const schedSummary = formatStudentScheduleSummary(st, selectedDate);
         const starts = (state.startDates && Array.isArray(state.startDates[st.id])) ? state.startDates[st.id] : [];
         const hist = Array.isArray(st.scheduleHistory) ? sortScheduleHistory(st.scheduleHistory) : [];
         const latestHist = hist[hist.length - 1];
@@ -1805,7 +1938,7 @@
           '<div class="student-top">' +
             '<div>' +
               '<strong style="font-size:18.5px;"><span class="clickable-name" style="color:' + col.fg + ';background:' + col.bg + ';padding:3px 9px;border-radius:7px;" onclick="openPersonalForStudent(\'' + st.id + '\')">' + st.name + '</span></strong>' +
-              '<span style="font-size:15.5px;color:var(--sub);margin-left:6px;font-weight:800;">' + (st.time || '19:00') + ' · ' + dowText + '</span>' +
+              '<span style="font-size:15.5px;color:var(--sub);margin-left:6px;font-weight:800;">' + schedSummary + '</span>' +
               '<div class="student-meta">' +
                 (effText ? ('적용 시작일: <strong>' + effText + '</strong>부터<br/>') : '') +
                 (starts.length > 0 ? ('시작일 표시: <strong>' + starts.join(', ') + '</strong><br/>') : '') +
@@ -1836,19 +1969,23 @@
       if (targetId) {
         const st = state.students.find(function(s) { return s.id === targetId; });
         if (!st) return;
+        const refDate = selectedDate || getTodayStr();
+        const rule = getStudentRuleForDate(st, refDate);
         chosenStudentColor = getStudentColor(st);
         document.getElementById('studentModalTitle').textContent = '레슨자 정보 수정';
         if (effLabel) effLabel.textContent = '수정 적용 시작일 (이 날짜 이전 일정·기록은 그대로 유지)';
         if (effHint) effHint.textContent = '선택한 날짜부터 변경된 시간·요일이 적용되며, 그 이전 날짜의 일정과 기록은 그대로 보존됩니다.';
-        if (effInput) effInput.value = selectedDate || getTodayStr();
+        if (effInput) effInput.value = refDate;
         document.getElementById('stName').value = st.name;
-        document.getElementById('stTime').value = st.time || '19:00';
+        document.getElementById('stTime').value = rule.time || st.time || '19:00';
         document.getElementById('stTotal').value = st.remain;
         document.getElementById('stNote').value = st.note || '';
-        (st.repeatDows || []).forEach(function(d) {
+        const dows = rule.repeatDows || st.repeatDows || [];
+        dows.forEach(function(d) {
           const btn = document.querySelector('#stDowBtns .dow-btn[data-dow="' + d + '"]');
           if (btn) btn.classList.add('selected');
         });
+        renderDowTimeInputs(dows, rule.dowTimes || st.dowTimes || {});
       } else {
         chosenStudentColor = pickDefaultColorForIndex(state.students.length);
         document.getElementById('studentModalTitle').textContent = '새 레슨자 등록';
@@ -1859,6 +1996,7 @@
         document.getElementById('stTime').value = '19:00';
         document.getElementById('stTotal').value = 8;
         document.getElementById('stNote').value = '';
+        renderDowTimeInputs([], {});
       }
       renderColorPalette(chosenStudentColor);
       openModal('studentModal');
@@ -1876,6 +2014,7 @@
       const repeatDows = Array.from(document.querySelectorAll('#stDowBtns .dow-btn.selected')).map(function(b) {
         return parseInt(b.getAttribute('data-dow'), 10);
       });
+      const dowTimes = collectDowTimesFromModal(repeatDows, time);
       if (!name) return;
 
       if (id) {
@@ -1885,9 +2024,11 @@
 
           Object.keys(state.schedules || {}).forEach(function(ds) {
             if (ds >= fromDate && Array.isArray(state.schedules[ds])) {
+              const dow = getDowOfDateStr(ds);
+              const nextTimeForDay = (dow !== -1 && dowTimes[String(dow)]) ? dowTimes[String(dow)] : time;
               state.schedules[ds].forEach(function(sc) {
                 if (sc.studentId === st.id && normalizeStatusValue(sc.status) === 'none') {
-                  sc.time = time;
+                  sc.time = nextTimeForDay;
                 }
               });
             }
@@ -1897,7 +2038,8 @@
             st.scheduleHistory = [{
               from: '0000-01-01',
               time: st.time || '19:00',
-              repeatDows: Array.isArray(st.repeatDows) ? st.repeatDows.slice() : []
+              repeatDows: Array.isArray(st.repeatDows) ? st.repeatDows.slice() : [],
+              dowTimes: normalizeDowTimes(st.dowTimes, st.time || '19:00', st.repeatDows || [])
             }];
           }
 
@@ -1907,7 +2049,8 @@
           keptHistory.push({
             from: fromDate,
             time: time,
-            repeatDows: repeatDows.slice()
+            repeatDows: repeatDows.slice(),
+            dowTimes: dowTimes
           });
           st.scheduleHistory = sortScheduleHistory(keptHistory);
 
@@ -1915,6 +2058,7 @@
           st.time = time;
           st.remain = remain;
           st.repeatDows = repeatDows;
+          st.dowTimes = dowTimes;
           st.color = chosenStudentColor;
           st.note = note;
         }
@@ -1926,10 +2070,12 @@
           time: time,
           remain: remain,
           repeatDows: repeatDows,
+          dowTimes: dowTimes,
           scheduleHistory: [{
             from: initFrom,
             time: time,
-            repeatDows: repeatDows.slice()
+            repeatDows: repeatDows.slice(),
+            dowTimes: dowTimes
           }],
           deletedFrom: '',
           color: chosenStudentColor,
@@ -2043,8 +2189,7 @@
       const id = document.getElementById('schedStudent').value;
       const st = state.students.find(function(s) { return s.id === id; });
       if (st) {
-        const rule = getStudentRuleForDate(st, selectedDate);
-        document.getElementById('schedTime').value = rule.time || st.time || '19:00';
+        document.getElementById('schedTime').value = resolveTimeForStudentOnDate(st, selectedDate);
       }
     }
 
@@ -2067,7 +2212,10 @@
       renderAll();
     }
 
-    function toggleDowBtn(btn) { btn.classList.toggle('selected'); }
+    function toggleDowBtn(btn) {
+      btn.classList.toggle('selected');
+      syncDowTimeInputsWithDefault();
+    }
 
     function escapeHtmlText(val) {
       return String(val == null ? '' : val)
@@ -2077,8 +2225,28 @@
         .replace(/"/g, '&quot;');
     }
 
+    function getAllStudentsForExport() {
+      const seen = {};
+      const list = [];
+      (state.students || []).forEach(function(s) {
+        if (!seen[s.id]) {
+          list.push(s);
+          seen[s.id] = true;
+        }
+      });
+      (state.archivedStudents || []).forEach(function(s) {
+        if (!seen[s.id]) {
+          list.push(s);
+          seen[s.id] = true;
+        }
+      });
+      return list;
+    }
+
     function buildReadableScheduleHtml() {
+      const allStudents = getAllStudentsForExport();
       const allDatesSet = new Set();
+
       Object.keys(state.schedules || {}).forEach(function(ds) { allDatesSet.add(ds); });
       Object.keys(state.memos || {}).forEach(function(ds) { allDatesSet.add(ds); });
       Object.keys(state.personalMemos || {}).forEach(function(sid) {
@@ -2093,27 +2261,42 @@
         if (Array.isArray(arr)) arr.forEach(function(ds) { allDatesSet.add(ds); });
       });
 
+      allStudents.forEach(function(st) {
+        if (!st.deletedFrom) return;
+        const cutParts = st.deletedFrom.split('-').map(Number);
+        if (cutParts.length !== 3) return;
+        const cutDt = new Date(cutParts[0], cutParts[1] - 1, cutParts[2]);
+        const lookbackDt = new Date(cutDt.getFullYear(), cutDt.getMonth() - 3, cutDt.getDate());
+        for (let d = new Date(lookbackDt); d < cutDt; d.setDate(d.getDate() + 1)) {
+          const ds = formatDateObj(d);
+          if (isDesignatedDowOnDate(st, ds)) {
+            allDatesSet.add(ds);
+          }
+        }
+      });
+
       const sortedDates = Array.from(allDatesSet).sort();
 
-      const studentSummaryHtml = state.students.map(function(st) {
+      const studentSummaryHtml = allStudents.map(function(st) {
         const col = getStudentColor(st);
-        const dowText = (st.repeatDows && st.repeatDows.length > 0)
-          ? st.repeatDows.map(function(d) { return DOW_NAMES[d]; }).join(', ')
-          : '미지정';
+        const schedSummary = formatStudentScheduleSummary(st, st.deletedFrom || getTodayStr());
         const pays = (state.payments || []).filter(function(p) { return p.studentId === st.id; });
         const paySummary = pays.length > 0
           ? pays.map(function(p) {
               return p.date + ' ' + (p.method === 'card' ? '신용카드' : '현금') + (p.amount > 0 ? (' ' + p.amount.toLocaleString() + '원') : '');
             }).join(' / ')
           : '결제 기록 없음';
+        const delBadge = st.deletedFrom
+          ? ('<span style="background:#fee2e2;color:#991b1b;padding:3px 8px;border-radius:6px;font-size:13.5px;font-weight:900;">' + escapeHtmlText(st.deletedFrom) + ' 이후 삭제됨</span>')
+          : '<strong style="font-size:17px;color:#1b6b43;">회차: ' + escapeHtmlText(st.remain) + '회</strong>';
 
         return '<div style="border:1px solid #d1d5db;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
             '<span style="background:' + col.bg + ';color:' + col.fg + ';padding:4px 10px;border-radius:8px;font-weight:900;font-size:18px;">' + escapeHtmlText(st.name) + '</span>' +
-            '<strong style="font-size:17px;color:#1b6b43;">회차: ' + escapeHtmlText(st.remain) + '회</strong>' +
+            delBadge +
           '</div>' +
           '<div style="margin-top:8px;font-size:15px;color:#374151;line-height:1.5;">' +
-            '시간: <strong>' + escapeHtmlText(st.time || '19:00') + '</strong> · 지정 요일: <strong>' + escapeHtmlText(dowText) + '</strong><br/>' +
+            '시간·요일: <strong>' + escapeHtmlText(schedSummary) + '</strong> · 잔여 회차: <strong>' + escapeHtmlText(st.remain) + '회</strong><br/>' +
             (st.note ? ('메모: ' + escapeHtmlText(st.note) + '<br/>') : '') +
             '결제 내역: ' + escapeHtmlText(paySummary) +
           '</div>' +
@@ -2124,10 +2307,38 @@
         const parts = ds.split('-').map(Number);
         const dowName = parts.length === 3 ? DOW_NAMES[new Date(parts[0], parts[1] - 1, parts[2]).getDay()] : '';
         const dayMemo = (state.memos && state.memos[ds]) ? state.memos[ds] : '';
-        const entries = getEntriesForDate(ds);
+
+        const savedArr = Array.isArray(state.schedules[ds]) ? state.schedules[ds] : [];
+        const seenIds = {};
+        const entries = [];
+
+        savedArr.forEach(function(sc) {
+          const st = findAnyStudent(sc.studentId);
+          if (st && !isStudentActiveOnDate(st, ds)) return;
+          entries.push({
+            studentId: sc.studentId,
+            time: sc.time || resolveTimeForStudentOnDate(st, ds),
+            status: normalizeStatusValue(sc.status)
+          });
+          seenIds[sc.studentId] = true;
+        });
+
+        allStudents.forEach(function(st) {
+          if (!seenIds[st.id] && isDesignatedDowOnDate(st, ds)) {
+            entries.push({
+              studentId: st.id,
+              time: resolveTimeForStudentOnDate(st, ds),
+              status: 'none'
+            });
+            seenIds[st.id] = true;
+          }
+        });
+
+        entries.sort(function(a, b) { return (a.time || '').localeCompare(b.time || ''); });
+
         const paysOnDate = (state.payments || []).filter(function(p) { return p.date === ds; });
-        const startsOnDate = state.students.filter(function(s) { return isStartDateMarked(s.id, ds); });
-        const personalMemosOnDate = state.students
+        const startsOnDate = allStudents.filter(function(s) { return isStartDateMarked(s.id, ds); });
+        const personalMemosOnDate = allStudents
           .map(function(s) {
             const pm = getPersonalMemo(s.id, ds).trim();
             return pm ? ('<strong>' + escapeHtmlText(s.name) + ':</strong> ' + escapeHtmlText(pm)) : '';
@@ -2192,8 +2403,8 @@
         'h1{margin:0 0 6px;font-size:22px;color:#1b6b43;}h2{margin:18px 0 10px;font-size:18px;}' +
         '.meta{font-size:14px;color:#4b5563;margin-bottom:14px;}</style></head><body>' +
         '<h1>🎾 테니스 레슨 일정표</h1>' +
-        '<div class="meta">저장 기준일: ' + escapeHtmlText(getTodayStr()) + ' · 총 레슨자 ' + state.students.length + '명</div>' +
-        '<h2>레슨자 요약</h2>' + studentSummaryHtml +
+        '<div class="meta">저장 기준일: ' + escapeHtmlText(getTodayStr()) + ' · 현재 레슨자 ' + state.students.length + '명 (이력 포함 ' + allStudents.length + '명)</div>' +
+        '<h2>레슨자 요약 (삭제 이전 이력 포함)</h2>' + studentSummaryHtml +
         '<h2>날짜별 보관 일정</h2>' + dateCardsHtml +
         '</body></html>';
     }
