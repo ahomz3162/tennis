@@ -376,6 +376,7 @@
     .lesson-info span { font-size: 13.5px; color: var(--sub); }
     .status-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-start; }
     .status-btns button { padding: 7px 10px; font-size: 12.5px; }
+    .status-btns button.active-none { background: #374151; color: #fff; border-color: #374151; }
     .status-btns button.active-done { background: #16a34a; color: #fff; border-color: #16a34a; }
     .status-btns button.active-makeup { background: #2563eb; color: #fff; border-color: #2563eb; }
     .status-btns button.active-absent { background: #dc2626; color: #fff; border-color: #dc2626; }
@@ -388,7 +389,7 @@
       font-weight: 800;
       border-radius: 8px;
     }
-    .cycle-btn.st-pending { background: #f3f4f6; color: #111827; }
+    .cycle-btn.st-none { background: #f9fafb; color: #374151; border-color: #d1d5db; }
     .cycle-btn.st-done { background: #dcfce7; color: #166534; border-color: #86efac; }
     .cycle-btn.st-makeup { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
     .cycle-btn.st-absent { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
@@ -525,21 +526,25 @@
 
   <header>
     <h1>🎾 테니스 출결부</h1>
-    <span id="saveStatus" class="save-badge">자동 저장됨</span>
+    <span id="saveStatus" class="save-badge">빈 상태 준비됨</span>
   </header>
 
   <div class="toolbar">
     <button type="button" class="primary" onclick="openStudentModal()">+ 레슨자</button>
     <button type="button" onclick="openBatchModal()">반복 일정</button>
     <button type="button" onclick="openPeriodModal()">시작일·재등록</button>
-    <button type="button" onclick="exportBackup()">백업 저장</button>
+    <button type="button" class="danger" onclick="clearAllData()">전체 초기화</button>
   </div>
 
   <div class="sub-toolbar">
     <button type="button" id="menuCalendarBtn" class="sub-active" onclick="switchView('calendar')">전체달력</button>
     <button type="button" id="menuPersonalBtn" onclick="switchView('personal')">개인달력</button>
     <button type="button" id="menuTimetableBtn" onclick="switchView('timetable')">타임라인</button>
-    <button type="button" onclick="triggerBackupImport()">백업 복원</button>
+    <button type="button" onclick="exportBackup()">백업 저장</button>
+  </div>
+
+  <div style="margin-bottom:8px;display:flex;justify-content:flex-end;">
+    <button type="button" style="padding:7px 12px;font-size:12.5px;" onclick="triggerBackupImport()">백업 파일 불러오기(복원)</button>
     <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
   </div>
 
@@ -575,7 +580,7 @@
     <div class="legend-row">
       <span class="mark-reg">등록 = 시작일</span>
       <span class="mark-renew">재등록 = 재등록일</span>
-      <span style="font-size:12.5px;color:var(--sub);">· 날짜·버튼 클릭으로 상태 저장</span>
+      <span style="font-size:12.5px;color:var(--sub);">· 날짜·버튼 클릭으로 상태 저장 (빈칸=미반영)</span>
     </div>
     <div id="personalSummary" class="student-meta" style="margin-bottom:10px;padding:9px 11px;background:#f9fafb;border-radius:10px;"></div>
     <div class="cal-nav">
@@ -781,8 +786,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tennis_lesson_data_v1';
-    const BACKUP_KEY = 'tennis_lesson_data_backup';
+    const STORAGE_KEY = 'tennis_lesson_data_clean_v2';
+    const BACKUP_KEY = 'tennis_lesson_data_clean_backup_v2';
     let memoryFallbackStore = '';
 
     const COLOR_SWATCHES = [
@@ -798,7 +803,8 @@
       { bg: '#ffedd5', fg: '#9a3412' }
     ];
 
-    const STATUS_CYCLE = ['pending', 'done', 'makeup', 'absent', 'off_personal', 'off_court'];
+    /* none = 아무것도 반영하지 않고 빈칸/미반영 상태로 남김 */
+    const STATUS_CYCLE = ['none', 'done', 'makeup', 'absent', 'off_personal', 'off_court'];
     const DOW_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 
     function formatDateObj(d) {
@@ -808,7 +814,11 @@
       return formatDateObj(new Date());
     }
 
-    let state = { students: [], schedules: {}, memos: {} };
+    function createEmptyState() {
+      return { students: [], schedules: {}, memos: {} };
+    }
+
+    let state = createEmptyState();
     let currentYear = new Date().getFullYear();
     let currentMonth = new Date().getMonth();
     let selectedDate = getTodayStr();
@@ -833,6 +843,14 @@
       } catch (e) {}
     }
 
+    function clearStorageRaw() {
+      memoryFallbackStore = '';
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(BACKUP_KEY);
+      } catch (e) {}
+    }
+
     function pickDefaultColorForIndex(idx) {
       return COLOR_SWATCHES[idx % COLOR_SWATCHES.length];
     }
@@ -840,6 +858,12 @@
     function getStudentColor(st) {
       if (st && st.color && st.color.bg && st.color.fg) return st.color;
       return COLOR_SWATCHES[0];
+    }
+
+    function normalizeStatusValue(val) {
+      if (!val || val === 'pending') return 'none';
+      if (STATUS_CYCLE.indexOf(val) !== -1) return val;
+      return 'none';
     }
 
     function normalizeState(rawObj) {
@@ -859,7 +883,20 @@
           note: (s && s.note) || ''
         };
       }) : [];
-      const schedules = src.schedules && typeof src.schedules === 'object' ? src.schedules : {};
+      const rawSchedules = src.schedules && typeof src.schedules === 'object' ? src.schedules : {};
+      const schedules = {};
+      Object.keys(rawSchedules).forEach(function(ds) {
+        if (Array.isArray(rawSchedules[ds])) {
+          schedules[ds] = rawSchedules[ds].map(function(item) {
+            return {
+              id: item.id || ('sc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              studentId: item.studentId,
+              time: item.time || '19:00',
+              status: normalizeStatusValue(item.status)
+            };
+          });
+        }
+      });
       const memos = src.memos && typeof src.memos === 'object' ? src.memos : {};
       return { students: students, schedules: schedules, memos: memos };
     }
@@ -878,9 +915,11 @@
         const raw = readStorageRaw();
         if (raw) {
           state = normalizeState(JSON.parse(raw));
+        } else {
+          state = createEmptyState();
         }
       } catch (e) {
-        state = { students: [], schedules: {}, memos: {} };
+        state = createEmptyState();
       }
     }
 
@@ -894,6 +933,16 @@
           badge.textContent = '저장됨 ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
         }
       } catch (e) {}
+    }
+
+    function clearAllData() {
+      if (!confirm('등록된 레슨자, 일정, 메모 등 현재 데이터를 모두 지우고 빈 상태로 만들까요?')) return;
+      state = createEmptyState();
+      selectedPersonalId = '';
+      clearStorageRaw();
+      const badge = document.getElementById('saveStatus');
+      if (badge) badge.textContent = '초기화 완료(빈 상태)';
+      renderAll();
     }
 
     window.addEventListener('pagehide', saveState);
@@ -916,7 +965,7 @@
       if (st === 'absent') return '결석';
       if (st === 'off_personal') return '휴강(개인사유)';
       if (st === 'off_court') return '휴강(코트사유)';
-      return '예정';
+      return '미반영(빈칸)';
     }
 
     function statusShortText(st) {
@@ -925,13 +974,14 @@
       if (st === 'absent') return '결석(-1)';
       if (st === 'off_personal') return '휴강·개인';
       if (st === 'off_court') return '휴강·코트';
-      return '예정';
+      return '빈칸';
     }
 
     function isDeductedStatus(st) {
       return st === 'done' || st === 'absent';
     }
 
+    /* 지정된 반복요일 여부 확인 (표시·자동매칭용, 클릭 자체는 지정요일 외 날짜에서도 가능) */
     function isStudentActiveOnDate(st, dateStr) {
       if (!st) return false;
       if (st.startDate && dateStr < st.startDate) return false;
@@ -952,7 +1002,7 @@
           id: item.id,
           studentId: item.studentId,
           time: item.time || '19:00',
-          status: item.status || 'pending',
+          status: normalizeStatusValue(item.status),
           isSaved: true
         });
         seenStudentIds[item.studentId] = true;
@@ -964,7 +1014,7 @@
             id: '',
             studentId: st.id,
             time: st.time || '19:00',
-            status: 'pending',
+            status: 'none',
             isSaved: false
           });
         }
@@ -976,6 +1026,7 @@
       return result;
     }
 
+    /* 지정 요일 외의 날짜를 클릭해도 해당 레슨자 항목을 만들어 상태를 반영할 수 있도록 처리 */
     function ensureSavedScheduleItem(dateStr, studentId, existingSchedId) {
       if (!state.schedules[dateStr]) state.schedules[dateStr] = [];
       let item = null;
@@ -991,7 +1042,7 @@
           id: 'sc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           studentId: studentId,
           time: (st && st.time) || '19:00',
-          status: 'pending'
+          status: 'none'
         };
         state.schedules[dateStr].push(item);
       }
@@ -999,19 +1050,22 @@
     }
 
     function applyStatusChange(st, item, finalStatus) {
-      const wasDeducted = isDeductedStatus(item.status);
-      const willDeduct = isDeductedStatus(finalStatus);
+      const curStatus = normalizeStatusValue(item.status);
+      const nextStatus = normalizeStatusValue(finalStatus);
+      const wasDeducted = isDeductedStatus(curStatus);
+      const willDeduct = isDeductedStatus(nextStatus);
       if (st) {
         if (!wasDeducted && willDeduct) st.remain = Math.max(0, st.remain - 1);
         if (wasDeducted && !willDeduct) st.remain += 1;
       }
-      item.status = finalStatus;
+      item.status = nextStatus;
     }
 
     function cycleStatusOnDate(dateStr, studentId, existingSchedId) {
       const item = ensureSavedScheduleItem(dateStr, studentId, existingSchedId);
       const st = state.students.find(function(s) { return s.id === item.studentId; });
-      const curIdx = STATUS_CYCLE.indexOf(item.status || 'pending');
+      const curNorm = normalizeStatusValue(item.status);
+      const curIdx = STATUS_CYCLE.indexOf(curNorm);
       const nextStatus = STATUS_CYCLE[(curIdx + 1) % STATUS_CYCLE.length];
 
       applyStatusChange(st, item, nextStatus);
@@ -1019,10 +1073,13 @@
       renderAll();
     }
 
+    /* nextStatus === 'none' 이면 아무것도 반영되지 않은 빈칸 상태로 남김 */
     function setExplicitStatusOnDate(dateStr, studentId, nextStatus, existingSchedId) {
       const item = ensureSavedScheduleItem(dateStr, studentId, existingSchedId);
       const st = state.students.find(function(s) { return s.id === item.studentId; });
-      const finalStatus = (item.status === nextStatus) ? 'pending' : nextStatus;
+      const curNorm = normalizeStatusValue(item.status);
+      const targetNorm = normalizeStatusValue(nextStatus);
+      const finalStatus = (curNorm === targetNorm) ? 'none' : targetNorm;
 
       applyStatusChange(st, item, finalStatus);
       saveState();
@@ -1154,6 +1211,7 @@
         grid.appendChild(empty);
       }
 
+      /* 개인달력에서는 지정 요일이 아닌 날짜라도 클릭 시 상태 반영 가능 */
       for (let day = 1; day <= lastDate; day++) {
         const dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
         const cell = document.createElement('div');
@@ -1163,7 +1221,7 @@
 
         const dayEntries = getEntriesForDate(dateStr).filter(function(it) { return it.studentId === selectedPersonalId; });
         const hasEntry = dayEntries.length > 0;
-        const currentStatus = hasEntry ? dayEntries[0].status : 'pending';
+        const currentStatus = hasEntry ? normalizeStatusValue(dayEntries[0].status) : 'none';
         const schedId = hasEntry ? dayEntries[0].id : '';
 
         cell.onclick = (function(ds, sid, scid) {
@@ -1192,7 +1250,7 @@
           cell.appendChild(renMark);
         }
 
-        if (hasEntry || currentStatus !== 'pending') {
+        if (currentStatus !== 'none') {
           const line = document.createElement('div');
           line.className = 'name-line';
           line.style.background = col.bg;
@@ -1200,19 +1258,18 @@
           line.textContent = st.name;
           cell.appendChild(line);
 
-          if (currentStatus && currentStatus !== 'pending') {
-            const stLine = document.createElement('div');
-            stLine.className = 'status-line st-chip-' + currentStatus;
-            stLine.textContent = statusLabel(currentStatus);
-            cell.appendChild(stLine);
-          }
+          const stLine = document.createElement('div');
+          stLine.className = 'status-line st-chip-' + currentStatus;
+          stLine.textContent = statusLabel(currentStatus);
+          cell.appendChild(stLine);
         }
 
         grid.appendChild(cell);
       }
 
       const selEntries = getEntriesForDate(selectedDate).filter(function(it) { return it.studentId === selectedPersonalId; });
-      const activeItem = selEntries[0] || { id: '', time: st.time || '19:00', status: 'pending' };
+      const activeItem = selEntries[0] || { id: '', time: st.time || '19:00', status: 'none' };
+      const activeStatus = normalizeStatusValue(activeItem.status);
 
       const dateTags = [];
       if (st.startDate === selectedDate) dateTags.push('등록일');
@@ -1220,21 +1277,22 @@
       const tagSuffix = dateTags.length > 0 ? ' [' + dateTags.join(' · ') + ']' : '';
 
       detailBox.innerHTML =
-        '<div style="font-size:14px;font-weight:800;margin-bottom:6px;">' + selectedDate + tagSuffix + ' · ' + st.name + ' 님</div>' +
+        '<div style="font-size:14px;font-weight:800;margin-bottom:6px;">' + selectedDate + tagSuffix + ' · ' + st.name + ' 님 (지정요일 외 날짜도 클릭 가능)</div>' +
         '<div class="lesson-item">' +
           '<div class="lesson-top">' +
             '<div class="lesson-info">' +
               '<strong>' + (activeItem.time || st.time || '19:00') + ' · ' + st.name + '</strong>' +
-              '<span>현재: ' + statusLabel(activeItem.status) + ' · 잔여 ' + st.remain + '회</span>' +
+              '<span>현재: ' + statusLabel(activeStatus) + ' · 잔여 ' + st.remain + '회</span>' +
             '</div>' +
-            '<button type="button" class="cycle-btn st-' + (activeItem.status || 'pending') + '" onclick="cycleStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'' + (activeItem.id || '') + '\')">클릭 전환: ' + statusLabel(activeItem.status) + '</button>' +
+            '<button type="button" class="cycle-btn st-' + activeStatus + '" onclick="cycleStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'' + (activeItem.id || '') + '\')">클릭 전환: ' + statusLabel(activeStatus) + '</button>' +
           '</div>' +
           '<div class="status-btns">' +
-            '<button type="button" class="' + (activeItem.status === 'done' ? 'active-done' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'done\',\'' + (activeItem.id || '') + '\')">출석</button>' +
-            '<button type="button" class="' + (activeItem.status === 'makeup' ? 'active-makeup' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'makeup\',\'' + (activeItem.id || '') + '\')">보강</button>' +
-            '<button type="button" class="' + (activeItem.status === 'absent' ? 'active-absent' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'absent\',\'' + (activeItem.id || '') + '\')">결석</button>' +
-            '<button type="button" class="' + (activeItem.status === 'off_personal' ? 'active-off-personal' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'off_personal\',\'' + (activeItem.id || '') + '\')">휴강(개인사유)</button>' +
-            '<button type="button" class="' + (activeItem.status === 'off_court' ? 'active-off-court' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'off_court\',\'' + (activeItem.id || '') + '\')">휴강(코트사유)</button>' +
+            '<button type="button" class="' + (activeStatus === 'none' ? 'active-none' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'none\',\'' + (activeItem.id || '') + '\')">빈칸(미반영)</button>' +
+            '<button type="button" class="' + (activeStatus === 'done' ? 'active-done' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'done\',\'' + (activeItem.id || '') + '\')">출석</button>' +
+            '<button type="button" class="' + (activeStatus === 'makeup' ? 'active-makeup' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'makeup\',\'' + (activeItem.id || '') + '\')">보강</button>' +
+            '<button type="button" class="' + (activeStatus === 'absent' ? 'active-absent' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'absent\',\'' + (activeItem.id || '') + '\')">결석</button>' +
+            '<button type="button" class="' + (activeStatus === 'off_personal' ? 'active-off-personal' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'off_personal\',\'' + (activeItem.id || '') + '\')">휴강(개인사유)</button>' +
+            '<button type="button" class="' + (activeStatus === 'off_court' ? 'active-off-court' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'off_court\',\'' + (activeItem.id || '') + '\')">휴강(코트사유)</button>' +
           '</div>' +
         '</div>';
     }
@@ -1360,8 +1418,12 @@
           cell.appendChild(dot);
         }
 
-        const list = getEntriesForDate(dateStr);
-        list.slice(0, 2).forEach(function(item) {
+        /* 반영된 상태가 있는 항목만 달력 칸에 표시 ('none'이면 빈칸으로 남김) */
+        const reflectedList = getEntriesForDate(dateStr).filter(function(item) {
+          return normalizeStatusValue(item.status) !== 'none';
+        });
+
+        reflectedList.slice(0, 2).forEach(function(item) {
           const st = state.students.find(function(s) { return s.id === item.studentId; });
           const col = getStudentColor(st);
           const baseName = st ? st.name : '삭제';
@@ -1373,17 +1435,15 @@
           line.textContent = baseName;
           cell.appendChild(line);
 
-          if (item.status && item.status !== 'pending') {
-            const stLine = document.createElement('div');
-            stLine.className = 'status-line st-chip-' + item.status;
-            stLine.textContent = statusLabel(item.status);
-            cell.appendChild(stLine);
-          }
+          const stLine = document.createElement('div');
+          stLine.className = 'status-line st-chip-' + item.status;
+          stLine.textContent = statusLabel(item.status);
+          cell.appendChild(stLine);
         });
-        if (list.length > 2) {
+        if (reflectedList.length > 2) {
           const more = document.createElement('div');
           more.className = 'more-line';
-          more.textContent = '+' + (list.length - 2);
+          more.textContent = '+' + (reflectedList.length - 2);
           cell.appendChild(more);
         }
         grid.appendChild(cell);
@@ -1397,6 +1457,39 @@
       renderAll();
     }
 
+    /* 지정된 요일이 아니어도 레슨자가 있으면 클릭해서 출석/보강/결석/휴강/빈칸 선택 가능 */
+    function getSelectableLessonsForDate(dateStr) {
+      const baseEntries = getEntriesForDate(dateStr);
+      const mapByStudent = {};
+      baseEntries.forEach(function(it) {
+        mapByStudent[it.studentId] = {
+          id: it.id,
+          studentId: it.studentId,
+          time: it.time || '19:00',
+          status: normalizeStatusValue(it.status)
+        };
+      });
+
+      state.students.forEach(function(st) {
+        if (!mapByStudent[st.id]) {
+          mapByStudent[st.id] = {
+            id: '',
+            studentId: st.id,
+            time: st.time || '19:00',
+            status: 'none'
+          };
+        }
+      });
+
+      const list = Object.keys(mapByStudent).map(function(sid) {
+        return mapByStudent[sid];
+      });
+      list.sort(function(a, b) {
+        return (a.time || '').localeCompare(b.time || '');
+      });
+      return list;
+    }
+
     function renderSelectedDay() {
       const titleEl = document.getElementById('selectedDateTitle');
       const memoEl = document.getElementById('dayMemo');
@@ -1405,33 +1498,38 @@
 
       titleEl.textContent = selectedDate + ' 레슨 현황';
       memoEl.value = state.memos[selectedDate] || '';
-      const list = getEntriesForDate(selectedDate);
 
-      if (list.length === 0) {
-        container.innerHTML = '<div style="color:var(--sub);font-size:14px;padding:8px 0;">등록된 레슨 일정이 없습니다. 상단 [+ 이날 일정 추가]로 요일과 무관하게 추가할 수 있습니다.</div>';
+      if (state.students.length === 0) {
+        container.innerHTML = '<div style="color:var(--sub);font-size:14px;padding:8px 0;">현재 빈 상태입니다. 상단 [+ 레슨자]를 눌러 회원을 등록하면 지정 요일 외 날짜에서도 출결을 클릭할 수 있습니다.</div>';
         return;
       }
 
+      const list = getSelectableLessonsForDate(selectedDate);
       container.innerHTML = '';
+
       list.forEach(function(item) {
         const st = state.students.find(function(s) { return s.id === item.studentId; });
         const col = getStudentColor(st);
+        const curStatus = normalizeStatusValue(item.status);
+        const isDesignated = st ? isStudentActiveOnDate(st, selectedDate) : false;
+
         const row = document.createElement('div');
         row.className = 'lesson-item';
         row.innerHTML =
           '<div class="lesson-top">' +
             '<div class="lesson-info">' +
-              '<strong>' + item.time + ' · <span class="clickable-name" style="color:' + col.fg + ';" onclick="openPersonalForStudent(\'' + item.studentId + '\')">' + (st ? st.name : '(삭제된 레슨자)') + '</span></strong>' +
-              '<span>잔여 ' + (st ? st.remain + '회' : '-') + ' · ' + statusLabel(item.status) + '</span>' +
+              '<strong>' + item.time + ' · <span class="clickable-name" style="color:' + col.fg + ';" onclick="openPersonalForStudent(\'' + item.studentId + '\')">' + (st ? st.name : '(삭제된 레슨자)') + '</span>' + (!isDesignated ? ' <span style="font-size:11.5px;color:var(--sub);font-weight:600;">(지정요일 외)</span>' : '') + '</strong>' +
+              '<span>잔여 ' + (st ? st.remain + '회' : '-') + ' · ' + statusLabel(curStatus) + '</span>' +
             '</div>' +
             '<button type="button" class="danger" onclick="removeSchedule(\'' + (item.id || '') + '\',\'' + item.studentId + '\')">삭제</button>' +
           '</div>' +
           '<div class="status-btns">' +
-            '<button type="button" class="' + (item.status === 'done' ? 'active-done' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'done\',\'' + (item.id || '') + '\')">출석</button>' +
-            '<button type="button" class="' + (item.status === 'makeup' ? 'active-makeup' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'makeup\',\'' + (item.id || '') + '\')">보강</button>' +
-            '<button type="button" class="' + (item.status === 'absent' ? 'active-absent' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'absent\',\'' + (item.id || '') + '\')">결석</button>' +
-            '<button type="button" class="' + (item.status === 'off_personal' ? 'active-off-personal' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'off_personal\',\'' + (item.id || '') + '\')">휴강(개인사유)</button>' +
-            '<button type="button" class="' + (item.status === 'off_court' ? 'active-off-court' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'off_court\',\'' + (item.id || '') + '\')">휴강(코트사유)</button>' +
+            '<button type="button" class="' + (curStatus === 'none' ? 'active-none' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'none\',\'' + (item.id || '') + '\')">빈칸(미반영)</button>' +
+            '<button type="button" class="' + (curStatus === 'done' ? 'active-done' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'done\',\'' + (item.id || '') + '\')">출석</button>' +
+            '<button type="button" class="' + (curStatus === 'makeup' ? 'active-makeup' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'makeup\',\'' + (item.id || '') + '\')">보강</button>' +
+            '<button type="button" class="' + (curStatus === 'absent' ? 'active-absent' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'absent\',\'' + (item.id || '') + '\')">결석</button>' +
+            '<button type="button" class="' + (curStatus === 'off_personal' ? 'active-off-personal' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'off_personal\',\'' + (item.id || '') + '\')">휴강(개인사유)</button>' +
+            '<button type="button" class="' + (curStatus === 'off_court' ? 'active-off-court' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'off_court\',\'' + (item.id || '') + '\')">휴강(코트사유)</button>' +
           '</div>';
         container.appendChild(row);
       });
@@ -1470,7 +1568,7 @@
 
       countEl.textContent = state.students.length + '명';
       if (state.students.length === 0) {
-        box.innerHTML = '<div style="color:var(--sub);font-size:14px;padding:8px 0;">상단 [+ 레슨자] 버튼을 눌러 회원을 먼저 등록해주세요.</div>';
+        box.innerHTML = '<div style="color:var(--sub);font-size:14px;padding:8px 0;">등록된 레슨자가 없습니다. 상단 [+ 레슨자] 버튼을 눌러 회원을 등록해주세요.</div>';
         return;
       }
       box.innerHTML = '';
@@ -1719,7 +1817,7 @@
       const time = document.getElementById('schedTime').value || '19:00';
       if (!studentId) return;
       if (!state.schedules[selectedDate]) state.schedules[selectedDate] = [];
-      state.schedules[selectedDate].push({ id: 'sc_' + Date.now(), studentId: studentId, time: time, status: 'pending' });
+      state.schedules[selectedDate].push({ id: 'sc_' + Date.now(), studentId: studentId, time: time, status: 'none' });
       saveState();
       closeModal('scheduleModal');
       renderAll();
@@ -1775,7 +1873,7 @@
           if (!state.schedules[ds]) state.schedules[ds] = [];
           const exists = state.schedules[ds].some(function(sc) { return sc.studentId === studentId; });
           if (!exists) {
-            state.schedules[ds].push({ id: 'sc_' + Date.now() + '_' + i, studentId: studentId, time: time, status: 'pending' });
+            state.schedules[ds].push({ id: 'sc_' + Date.now() + '_' + i, studentId: studentId, time: time, status: 'none' });
           }
         }
       }
