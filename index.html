@@ -136,8 +136,16 @@
     .cell-afternoon { background:#fffef5; }
     .cell-evening { background:#f7fdf9; }
     .cell-night { background:#faf8ff; }
-    .tbl-item { display:block; margin-bottom:3px; padding:3px 5px; border-radius:6px; font-size:13px; font-weight:900; line-height:1.25; cursor:pointer; word-break:break-all; }
+    .tbl-item {
+      display:block; margin-bottom:3px; padding:3px 5px; border-radius:6px; font-size:13px; font-weight:900;
+      line-height:1.25; cursor:pointer; word-break:break-all; border:1px solid rgba(0,0,0,0.12);
+    }
+    .tbl-item:active { opacity:0.75; }
     .tbl-item:last-child { margin-bottom:0; }
+    .tbl-status-badge {
+      display:inline-block; margin-left:3px; padding:1px 4px; border-radius:4px;
+      font-size:11.5px; font-weight:900; background:rgba(255,255,255,0.82); color:#111827;
+    }
     .color-legend { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; font-size:14px; font-weight:800; }
     .legend-pill { padding:5px 10px; border-radius:7px; border:1px solid var(--border); }
     .lesson-item { display:flex; flex-direction:column; padding:13px 0; border-bottom:1px solid var(--border); gap:10px; }
@@ -212,9 +220,9 @@
   </div>
 
   <div class="sub-toolbar">
-    <button type="button" id="menuCalendarBtn" class="sub-active" onclick="switchView('calendar')">전체달력</button>
+    <button type="button" id="menuTimetableBtn" class="sub-active" onclick="switchView('timetable')">타임라인</button>
+    <button type="button" id="menuCalendarBtn" onclick="switchView('calendar')">전체달력</button>
     <button type="button" id="menuPersonalBtn" onclick="switchView('personal')">개인달력</button>
-    <button type="button" id="menuTimetableBtn" onclick="switchView('timetable')">타임라인</button>
     <button type="button" onclick="exportBackup()">백업 저장</button>
   </div>
 
@@ -223,7 +231,22 @@
     <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
   </div>
 
-  <div id="calendarSection">
+  <div id="timetableSection" class="card">
+    <div class="cal-nav">
+      <button type="button" onclick="shiftWeek(-1)">◀ 이전주</button>
+      <h2 id="weekRangeTitle"></h2>
+      <button type="button" onclick="shiftWeek(1)">다음주 ▶</button>
+    </div>
+    <div class="color-legend">
+      <span class="legend-pill band-morning">오전 (08~11시)</span>
+      <span class="legend-pill band-afternoon">오후 (12~17시)</span>
+      <span class="legend-pill band-evening">저녁 (18~20시)</span>
+      <span class="legend-pill band-night">야간 (21시)</span>
+    </div>
+    <div id="weeklyTableWrap" class="table-wrap"></div>
+  </div>
+
+  <div id="calendarSection" style="display:none;">
     <div id="allCalendarSwipeCard" class="card">
       <div class="cal-nav">
         <button type="button" onclick="changeMonth(-1)">◀ 이전달</button>
@@ -283,21 +306,6 @@
         <textarea id="personalDayMemo" placeholder="선택한 날짜·레슨자 메모를 바로 입력하세요" oninput="savePersonalDayMemo()"></textarea>
       </div>
     </div>
-  </div>
-
-  <div id="timetableSection" class="card" style="display:none;">
-    <div class="cal-nav">
-      <button type="button" onclick="shiftWeek(-1)">◀ 이전주</button>
-      <h2 id="weekRangeTitle"></h2>
-      <button type="button" onclick="shiftWeek(1)">다음주 ▶</button>
-    </div>
-    <div class="color-legend">
-      <span class="legend-pill band-morning">오전 (08~11시)</span>
-      <span class="legend-pill band-afternoon">오후 (12~17시)</span>
-      <span class="legend-pill band-evening">저녁 (18~20시)</span>
-      <span class="legend-pill band-night">야간 (21시)</span>
-    </div>
-    <div id="weeklyTableWrap" class="table-wrap"></div>
   </div>
 
   <div class="card">
@@ -458,7 +466,7 @@
     let currentYear = new Date().getFullYear();
     let currentMonth = new Date().getMonth();
     let selectedDate = getTodayStr();
-    let activeView = 'calendar';
+    let activeView = 'timetable';
     let selectedPersonalId = '';
     let chosenStudentColor = COLOR_SWATCHES[0];
     let modalDowTimesState = {};
@@ -756,8 +764,7 @@
         if (!isActiveStudent && !includeArchivedBeforeDelete) return;
         const normStatus = normalizeStatusValue(item.status);
         const isDesignated = st ? isDesignatedDowOnDate(st, dateStr) : false;
-        if (strictDesignatedOnly && !isDesignated) return;
-        if (!isDesignated && normStatus === 'none') return;
+        if (strictDesignatedOnly && !isDesignated && normStatus === 'none') return;
         result.push({
           id: item.id,
           studentId: item.studentId,
@@ -819,6 +826,12 @@
     }
 
     function cycleStatusOnDate(dateStr, studentId, existingSchedId, slotTime) {
+      selectedDate = dateStr;
+      const p = dateStr.split('-').map(Number);
+      if (p.length === 3) {
+        currentYear = p[0];
+        currentMonth = p[1] - 1;
+      }
       const item = ensureSavedScheduleItem(dateStr, studentId, existingSchedId, slotTime);
       const curIdx = STATUS_CYCLE.indexOf(normalizeStatusValue(item.status));
       item.status = STATUS_CYCLE[(curIdx + 1) % STATUS_CYCLE.length];
@@ -1050,7 +1063,7 @@
         const hasMemo = Boolean(getPersonalMemo(st.id, dateStr).trim());
         const hasStart = isStartDateMarked(st.id, dateStr);
         const datePays = getPaymentsForStudentOnDate(st.id, dateStr);
-        const dayEntries = getEntriesForDate(dateStr, false).filter(it => it.studentId === selectedPersonalId);
+        const dayEntries = getEntriesForDate(dateStr, false, false).filter(it => it.studentId === selectedPersonalId);
         const hasActiveStatus = dayEntries.some(ent => normalizeStatusValue(ent.status) !== 'none');
         const hasActivity = isAssignedDow || hasMemo || hasStart || datePays.length > 0 || hasActiveStatus;
 
@@ -1165,7 +1178,7 @@
       }
       grid.appendChild(weekRow);
 
-      const selEntries = getEntriesForDate(selectedDate, false).filter(it => it.studentId === selectedPersonalId);
+      const selEntries = getEntriesForDate(selectedDate, false, false).filter(it => it.studentId === selectedPersonalId);
       const detailList = selEntries.length > 0 ? selEntries : [{ id:'', time:resolveTimeForStudentOnDate(st, selectedDate), status:'none' }];
       const startMarked = isStartDateMarked(st.id, selectedDate);
 
@@ -1233,7 +1246,7 @@
 
       const weekEntriesByDate = {};
       weekDates.forEach(wd => {
-        weekEntriesByDate[wd.ds] = getEntriesForDate(wd.ds, false, true).filter(it => {
+        weekEntriesByDate[wd.ds] = getEntriesForDate(wd.ds, false, false).filter(it => {
           const normTime = normalizeTimeString(it.time, '19:00');
           const m = toMinutesFromSlot(toHalfHourSlot(normTime));
           return m >= TIMELINE_MIN_MINUTES && m <= TIMELINE_MAX_MINUTES;
@@ -1261,7 +1274,11 @@
             const normTime = normalizeTimeString(it.time, '19:00');
             const timeLabel = normTime !== tKey ? (' [' + normTime + ']') : '';
             const safeName = escapeHtmlText(st ? st.name : '삭제');
-            return '<span class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" onclick="selectedDate=\'' + wd.ds + '\';switchView(\'calendar\');renderAll();">' + safeName + timeLabel + ' (' + statusShortText(it.status) + ')</span>';
+            const stNorm = normalizeStatusValue(it.status);
+            const stBadge = stNorm !== 'none'
+              ? ('<span class="tbl-status-badge st-chip-' + stNorm + '">' + escapeHtmlText(statusShortText(stNorm)) + '</span>')
+              : '';
+            return '<span class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" title="클릭하여 출결 상태 변경" onclick="cycleStatusOnDate(\'' + wd.ds + '\',\'' + it.studentId + '\',\'' + (it.id || '') + '\',\'' + normTime + '\');">' + safeName + timeLabel + stBadge + '</span>';
           }).join('');
           html += '<td class="' + getBandClass(tKey, true) + '">' + itemsHtml + '</td>';
         });
@@ -1273,7 +1290,7 @@
 
     function getColorBarsForDate(dateStr) {
       const bars = [];
-      const entries = getEntriesForDate(dateStr, false);
+      const entries = getEntriesForDate(dateStr, false, false);
       entries.forEach(ent => {
         const st = findAnyStudent(ent.studentId);
         if (!st || !isStudentActiveOnDate(st, dateStr)) return;
@@ -1422,7 +1439,7 @@
     }
 
     function getSelectableLessonsForDate(dateStr) {
-      const list = getEntriesForDate(dateStr, false);
+      const list = getEntriesForDate(dateStr, false, false);
       const presentStudentIds = {};
       list.forEach(it => { presentStudentIds[it.studentId] = true; });
 
@@ -1926,7 +1943,7 @@
       loadState();
       attachMonthSwipe(document.getElementById('allCalendarSwipeCard'));
       attachMonthSwipe(document.getElementById('personalCalendarSwipeCard'));
-      renderAll();
+      switchView(activeView);
       try {
         const c = document.createElement('canvas'); c.width = 180; c.height = 180;
         const ctx = c.getContext('2d');
