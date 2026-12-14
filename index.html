@@ -487,23 +487,36 @@
       return (state.students || []).find(s => s.id === studentId) || (state.archivedStudents || []).find(s => s.id === studentId) || null;
     }
 
+    function normalizeTimeString(rawTime, fallback) {
+      const fb = fallback || '19:00';
+      if (!rawTime) return fb;
+      const m = String(rawTime).trim().match(/^(\d{1,2}):(\d{1,2})/);
+      if (!m) return fb;
+      const hh = parseInt(m[1], 10);
+      const mm = parseInt(m[2], 10);
+      if (!Number.isFinite(hh) || !Number.isFinite(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) return fb;
+      return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+    }
+
     function normalizeDowTimesMap(rawMap, baseTime, dows) {
       const out = {};
+      const safeBase = normalizeTimeString(baseTime, '19:00');
       if (rawMap && typeof rawMap === 'object') {
         Object.keys(rawMap).forEach(function(k) {
           const val = rawMap[k];
           if (Array.isArray(val)) {
-            const arr = val.map(v => String(v || '').trim()).filter(Boolean);
+            const arr = val.map(v => normalizeTimeString(v, '')).filter(Boolean);
             if (arr.length > 0) out[String(k)] = arr;
           } else if (typeof val === 'string' && val.trim()) {
-            out[String(k)] = [val.trim()];
+            const norm = normalizeTimeString(val, '');
+            if (norm) out[String(k)] = [norm];
           }
         });
       }
       if (Array.isArray(dows)) {
         dows.forEach(function(d) {
           const key = String(d);
-          if (!Array.isArray(out[key]) || out[key].length === 0) out[key] = [baseTime || '19:00'];
+          if (!Array.isArray(out[key]) || out[key].length === 0) out[key] = [safeBase];
         });
       }
       return out;
@@ -515,15 +528,15 @@
 
     function normalizeStudentRecord(s, idx) {
       const sid = (s && s.id) || ('st_' + idx + '_' + Date.now());
-      const baseTime = (s && s.time) || '19:00';
-      const baseDows = Array.isArray(s && s.repeatDows) ? s.repeatDows.map(Number) : [];
+      const baseTime = normalizeTimeString(s && s.time, '19:00');
+      const baseDows = Array.isArray(s && s.repeatDows) ? s.repeatDows.map(Number).filter(n => Number.isFinite(n) && n >= 0 && n <= 6) : [];
       const baseDowTimes = normalizeDowTimesMap(s && s.dowTimes, baseTime, baseDows);
 
       let history = [];
       if (Array.isArray(s && s.scheduleHistory) && s.scheduleHistory.length > 0) {
         history = sortScheduleHistory(s.scheduleHistory.map(function(h) {
-          const hDows = Array.isArray(h && h.repeatDows) ? h.repeatDows.map(Number) : baseDows.slice();
-          const hTime = (h && h.time) || baseTime;
+          const hDows = Array.isArray(h && h.repeatDows) ? h.repeatDows.map(Number).filter(n => Number.isFinite(n) && n >= 0 && n <= 6) : baseDows.slice();
+          const hTime = normalizeTimeString(h && h.time, baseTime);
           return {
             from: (h && h.from) || '0000-01-01',
             time: hTime,
@@ -574,7 +587,7 @@
           schedules[ds] = rawSchedules[ds].map(item => ({
             id: item.id || ('sc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
             studentId: item.studentId,
-            time: item.time || '19:00',
+            time: normalizeTimeString(item.time, '19:00'),
             status: normalizeStatusValue(item.status)
           }));
         }
@@ -674,8 +687,13 @@
         if ((hist[i].from || '0000-01-01') <= dateStr) matched = hist[i];
         else break;
       }
-      if (!matched) return { time:st.time || '19:00', repeatDows:[], dowTimes:{} };
-      const rTime = matched.time || st.time || '19:00';
+      if (!matched) {
+        const firstHist = hist[0];
+        const fTime = normalizeTimeString(firstHist && firstHist.time, st.time || '19:00');
+        const fDows = Array.isArray(firstHist && firstHist.repeatDows) ? firstHist.repeatDows : [];
+        return { time:fTime, repeatDows:fDows, dowTimes:normalizeDowTimesMap(firstHist && firstHist.dowTimes, fTime, fDows) };
+      }
+      const rTime = normalizeTimeString(matched.time, st.time || '19:00');
       const rDows = Array.isArray(matched.repeatDows) ? matched.repeatDows : [];
       return { time:rTime, repeatDows:rDows, dowTimes:normalizeDowTimesMap(matched.dowTimes, rTime, rDows) };
     }
@@ -684,9 +702,9 @@
       const rule = getStudentRuleForDate(st, dateStr);
       const dow = getDowOfDateStr(dateStr);
       if (dow !== -1 && rule.dowTimes && Array.isArray(rule.dowTimes[String(dow)]) && rule.dowTimes[String(dow)].length > 0) {
-        return rule.dowTimes[String(dow)].slice();
+        return rule.dowTimes[String(dow)].map(t => normalizeTimeString(t, rule.time || '19:00'));
       }
-      return [rule.time || (st && st.time) || '19:00'];
+      return [normalizeTimeString(rule.time || (st && st.time), '19:00')];
     }
     function resolveTimeForStudentOnDate(st, dateStr) {
       return resolveTimesForStudentOnDate(st, dateStr)[0] || '19:00';
@@ -696,11 +714,11 @@
       if (!st) return '19:00 · 미지정';
       const rule = getStudentRuleForDate(st, refDateStr || selectedDate || getTodayStr());
       const dows = Array.isArray(rule.repeatDows) ? rule.repeatDows : [];
-      if (dows.length === 0) return (rule.time || st.time || '19:00') + ' · 미지정';
+      if (dows.length === 0) return normalizeTimeString(rule.time || st.time, '19:00') + ' · 미지정';
       return dows.map(d => {
         const arr = (rule.dowTimes && Array.isArray(rule.dowTimes[String(d)]) && rule.dowTimes[String(d)].length > 0)
           ? rule.dowTimes[String(d)]
-          : [rule.time || st.time || '19:00'];
+          : [normalizeTimeString(rule.time || st.time, '19:00')];
         return DOW_NAMES[d] + ' ' + arr.join('/');
       }).join(', ');
     }
@@ -739,7 +757,7 @@
         result.push({
           id: item.id,
           studentId: item.studentId,
-          time: item.time || resolveTimeForStudentOnDate(st, dateStr),
+          time: normalizeTimeString(item.time, resolveTimeForStudentOnDate(st, dateStr)),
           status: normalizeStatusValue(item.status),
           isSaved: true
         });
@@ -752,7 +770,7 @@
         const matchedSavedIdx = {};
 
         times.forEach(t => {
-          const exactIdx = savedForSt.findIndex((s, idx) => !matchedSavedIdx[idx] && s.time === t);
+          const exactIdx = savedForSt.findIndex((s, idx) => !matchedSavedIdx[idx] && normalizeTimeString(s.time, t) === t);
           if (exactIdx !== -1) {
             matchedSavedIdx[exactIdx] = true;
           } else {
@@ -772,14 +790,15 @@
 
     function ensureSavedScheduleItem(dateStr, studentId, existingSchedId, slotTime) {
       if (!state.schedules[dateStr]) state.schedules[dateStr] = [];
+      const normSlotTime = slotTime ? normalizeTimeString(slotTime, '') : '';
       let item = null;
       if (existingSchedId) {
         item = state.schedules[dateStr].find(i => i.id === existingSchedId) || null;
       }
-      if (!item && slotTime) {
-        item = state.schedules[dateStr].find(i => i.studentId === studentId && i.time === slotTime) || null;
+      if (!item && normSlotTime) {
+        item = state.schedules[dateStr].find(i => i.studentId === studentId && normalizeTimeString(i.time, '') === normSlotTime) || null;
       }
-      if (!item && !slotTime) {
+      if (!item && !normSlotTime) {
         item = state.schedules[dateStr].find(i => i.studentId === studentId) || null;
       }
       if (!item) {
@@ -787,7 +806,7 @@
         item = {
           id: 'sc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           studentId: studentId,
-          time: slotTime || resolveTimeForStudentOnDate(st, dateStr),
+          time: normSlotTime || resolveTimeForStudentOnDate(st, dateStr),
           status: 'none'
         };
         state.schedules[dateStr].push(item);
@@ -838,7 +857,8 @@
       return isCell ? 'cell-night' : 'band-night';
     }
     function toHalfHourSlot(timeStr) {
-      const p = (timeStr || '00:00').split(':');
+      const norm = normalizeTimeString(timeStr, '19:00');
+      const p = norm.split(':');
       const h = parseInt(p[0], 10), m = parseInt(p[1] || '0', 10);
       if (!Number.isFinite(h) || !Number.isFinite(m)) return '19:00';
       return String(h).padStart(2, '0') + ':' + String(m >= 30 ? 30 : 0).padStart(2, '0');
@@ -868,7 +888,7 @@
       const map = Object.assign({}, modalDowTimesState);
       document.querySelectorAll('#dowTimeInputs .dow-time-card').forEach(card => {
         const d = card.getAttribute('data-dow');
-        const vals = Array.from(card.querySelectorAll('input[type="time"]')).map(inp => inp.value).filter(Boolean);
+        const vals = Array.from(card.querySelectorAll('input[type="time"]')).map(inp => normalizeTimeString(inp.value, '')).filter(Boolean);
         if (vals.length > 0) map[d] = vals;
       });
       modalDowTimesState = map;
@@ -877,7 +897,7 @@
 
     function renderDowTimeInputs() {
       const box = document.getElementById('dowTimeInputs');
-      const defaultTime = (document.getElementById('stTime') && document.getElementById('stTime').value) || '19:00';
+      const defaultTime = normalizeTimeString((document.getElementById('stTime') && document.getElementById('stTime').value) || '19:00', '19:00');
       if (!box) return;
 
       const selectedDows = Array.from(document.querySelectorAll('#stDowBtns .dow-btn.selected')).map(b => parseInt(b.getAttribute('data-dow'), 10));
@@ -920,7 +940,7 @@
           row.className = 'dow-slot-item';
           const inp = document.createElement('input');
           inp.type = 'time';
-          inp.value = tVal || defaultTime;
+          inp.value = normalizeTimeString(tVal, defaultTime);
           inp.onchange = () => readCurrentModalDowTimes();
           row.appendChild(inp);
 
@@ -1181,7 +1201,7 @@
       selectedDate = formatDateObj(dt);
       currentYear = dt.getFullYear();
       currentMonth = dt.getMonth();
-      renderWeeklyTable();
+      renderAll();
     }
 
     function renderWeeklyTable() {
@@ -1189,7 +1209,7 @@
       const rangeTitle = document.getElementById('weekRangeTitle');
       if (!wrap || !rangeTitle) return;
 
-      const p = selectedDate.split('-').map(Number);
+      const p = (selectedDate || getTodayStr()).split('-').map(Number);
       const baseDt = new Date(p[0], p[1] - 1, p[2]);
       const dow = baseDt.getDay();
       const mondayDt = new Date(p[0], p[1] - 1, p[2] + (dow === 0 ? -6 : 1 - dow));
@@ -1210,7 +1230,8 @@
       const weekEntriesByDate = {};
       weekDates.forEach(wd => {
         weekEntriesByDate[wd.ds] = getEntriesForDate(wd.ds, false).filter(it => {
-          const m = toMinutesFromSlot(toHalfHourSlot((it.time || '').slice(0, 5)));
+          const normTime = normalizeTimeString(it.time, '19:00');
+          const m = toMinutesFromSlot(toHalfHourSlot(normTime));
           return m >= TIMELINE_MIN_MINUTES && m <= TIMELINE_MAX_MINUTES;
         });
       });
@@ -1218,19 +1239,25 @@
       let html = '<table class="weekly-table"><thead><tr><th class="time-col">시간</th>';
       weekDates.forEach(wd => {
         const isToday = wd.ds === getTodayStr();
-        html += '<th style="' + (isToday ? 'background:#e8f5ee;color:#1b6b43;' : '') + '">' + wd.dow + '<br/><span style="font-size:12.5px;font-weight:700;">' + wd.ds.slice(5) + '</span></th>';
+        const isSelected = wd.ds === selectedDate;
+        const thStyle = isToday
+          ? 'background:#e8f5ee;color:#1b6b43;'
+          : (isSelected ? 'background:#eff6ff;color:#1d4ed8;' : '');
+        html += '<th style="' + thStyle + '">' + wd.dow + '<br/><span style="font-size:12.5px;font-weight:700;">' + wd.ds.slice(5) + '</span></th>';
       });
       html += '</tr></thead><tbody>';
 
       slots.forEach(tKey => {
         html += '<tr><td class="time-cell ' + getBandClass(tKey, false) + '">' + tKey + '</td>';
         weekDates.forEach(wd => {
-          const matches = (weekEntriesByDate[wd.ds] || []).filter(it => toHalfHourSlot((it.time || '').slice(0, 5)) === tKey);
+          const matches = (weekEntriesByDate[wd.ds] || []).filter(it => toHalfHourSlot(normalizeTimeString(it.time, '19:00')) === tKey);
           const itemsHtml = matches.map(it => {
             const st = findAnyStudent(it.studentId);
             const col = getStudentColor(st);
-            const timeLabel = (it.time && toHalfHourSlot(it.time.slice(0, 5)) !== tKey) ? (' [' + it.time.slice(0, 5) + ']') : '';
-            return '<span class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" onclick="selectedDate=\'' + wd.ds + '\';switchView(\'calendar\');renderAll();">' + (st ? st.name : '삭제') + timeLabel + ' (' + statusShortText(it.status) + ')</span>';
+            const normTime = normalizeTimeString(it.time, '19:00');
+            const timeLabel = normTime !== tKey ? (' [' + normTime + ']') : '';
+            const safeName = escapeHtmlText(st ? st.name : '삭제');
+            return '<span class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" onclick="selectedDate=\'' + wd.ds + '\';switchView(\'calendar\');renderAll();">' + safeName + timeLabel + ' (' + statusShortText(it.status) + ')</span>';
           }).join('');
           html += '<td class="' + getBandClass(tKey, true) + '">' + itemsHtml + '</td>';
         });
@@ -1543,7 +1570,7 @@
         effHint.textContent = '선택한 날짜부터 변경된 시간·요일이 적용되며, 그 이전 날짜의 일정과 기록은 그대로 보존됩니다.';
         effInput.value = refDate;
         document.getElementById('stName').value = st.name;
-        document.getElementById('stTime').value = rule.time || st.time || '19:00';
+        document.getElementById('stTime').value = normalizeTimeString(rule.time || st.time, '19:00');
         document.getElementById('stTotal').value = st.remain;
         document.getElementById('stNote').value = st.note || '';
         const dows = rule.repeatDows || st.repeatDows || [];
@@ -1574,7 +1601,7 @@
     function saveStudent() {
       const id = document.getElementById('editStudentId').value;
       const name = document.getElementById('stName').value.trim();
-      const time = document.getElementById('stTime').value || '19:00';
+      const time = normalizeTimeString(document.getElementById('stTime').value, '19:00');
       const remain = parseInt(document.getElementById('stTotal').value, 10) || 0;
       const note = document.getElementById('stNote').value.trim();
       const effectiveDate = (document.getElementById('stEffectiveDate').value || '').trim();
@@ -1582,7 +1609,7 @@
       const latestMap = readCurrentModalDowTimes();
       const dowTimes = {};
       repeatDows.forEach(d => {
-        const arr = Array.isArray(latestMap[String(d)]) ? latestMap[String(d)].filter(Boolean) : [];
+        const arr = Array.isArray(latestMap[String(d)]) ? latestMap[String(d)].map(t => normalizeTimeString(t, '')).filter(Boolean) : [];
         dowTimes[String(d)] = arr.length > 0 ? arr : [time];
       });
       if (!name) return;
@@ -1710,7 +1737,7 @@
     }
     function addSingleSchedule() {
       const studentId = document.getElementById('schedStudent').value;
-      const time = document.getElementById('schedTime').value || '19:00';
+      const time = normalizeTimeString(document.getElementById('schedTime').value, '19:00');
       if (!studentId) return;
       if (!state.schedules[selectedDate]) state.schedules[selectedDate] = [];
       state.schedules[selectedDate].push({ id:'sc_' + Date.now(), studentId, time, status:'none' });
@@ -1790,7 +1817,7 @@
         savedArr.forEach(sc => {
           const st = findAnyStudent(sc.studentId);
           if (st && !isStudentActiveOnDate(st, ds)) return;
-          entries.push({ studentId:sc.studentId, time:sc.time || resolveTimeForStudentOnDate(st, ds), status:normalizeStatusValue(sc.status) });
+          entries.push({ studentId:sc.studentId, time:normalizeTimeString(sc.time, resolveTimeForStudentOnDate(st, ds)), status:normalizeStatusValue(sc.status) });
         });
 
         allStudents.forEach(st => {
