@@ -745,7 +745,7 @@
       renderAll();
     }
 
-    function getEntriesForDate(dateStr, includeArchivedBeforeDelete) {
+    function getEntriesForDate(dateStr, includeArchivedBeforeDelete, strictDesignatedOnly) {
       const savedList = Array.isArray(state.schedules[dateStr]) ? state.schedules[dateStr] : [];
       const result = [];
 
@@ -754,11 +754,15 @@
         if (st && !isStudentActiveOnDate(st, dateStr)) return;
         const isActiveStudent = state.students.some(s => s.id === item.studentId);
         if (!isActiveStudent && !includeArchivedBeforeDelete) return;
+        const normStatus = normalizeStatusValue(item.status);
+        const isDesignated = st ? isDesignatedDowOnDate(st, dateStr) : false;
+        if (strictDesignatedOnly && !isDesignated) return;
+        if (!isDesignated && normStatus === 'none') return;
         result.push({
           id: item.id,
           studentId: item.studentId,
           time: normalizeTimeString(item.time, resolveTimeForStudentOnDate(st, dateStr)),
-          status: normalizeStatusValue(item.status),
+          status: normStatus,
           isSaved: true
         });
       });
@@ -1229,7 +1233,7 @@
 
       const weekEntriesByDate = {};
       weekDates.forEach(wd => {
-        weekEntriesByDate[wd.ds] = getEntriesForDate(wd.ds, false).filter(it => {
+        weekEntriesByDate[wd.ds] = getEntriesForDate(wd.ds, false, true).filter(it => {
           const normTime = normalizeTimeString(it.time, '19:00');
           const m = toMinutesFromSlot(toHalfHourSlot(normTime));
           return m >= TIMELINE_MIN_MINUTES && m <= TIMELINE_MAX_MINUTES;
