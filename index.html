@@ -686,7 +686,7 @@
     }
 
     function getStudentRuleForDate(st, dateStr) {
-      if (!st) return { time:'19:00', repeatDows:[], dowTimes:{} };
+      if (!st) return { from:'', time:'19:00', repeatDows:[], dowTimes:{}, beforeStart:false };
       const hist = Array.isArray(st.scheduleHistory) && st.scheduleHistory.length > 0
         ? sortScheduleHistory(st.scheduleHistory)
         : [{ from:'0000-01-01', time:st.time || '19:00', repeatDows:st.repeatDows || [], dowTimes:normalizeDowTimesMap(st.dowTimes, st.time || '19:00', st.repeatDows || []) }];
@@ -699,11 +699,23 @@
         const firstHist = hist[0];
         const fTime = normalizeTimeString(firstHist && firstHist.time, st.time || '19:00');
         const fDows = Array.isArray(firstHist && firstHist.repeatDows) ? firstHist.repeatDows : [];
-        return { time:fTime, repeatDows:fDows, dowTimes:normalizeDowTimesMap(firstHist && firstHist.dowTimes, fTime, fDows) };
+        return {
+          from:(firstHist && firstHist.from) || '',
+          time:fTime,
+          repeatDows:fDows,
+          dowTimes:normalizeDowTimesMap(firstHist && firstHist.dowTimes, fTime, fDows),
+          beforeStart:true
+        };
       }
       const rTime = normalizeTimeString(matched.time, st.time || '19:00');
       const rDows = Array.isArray(matched.repeatDows) ? matched.repeatDows : [];
-      return { time:rTime, repeatDows:rDows, dowTimes:normalizeDowTimesMap(matched.dowTimes, rTime, rDows) };
+      return {
+        from:matched.from || '0000-01-01',
+        time:rTime,
+        repeatDows:rDows,
+        dowTimes:normalizeDowTimesMap(matched.dowTimes, rTime, rDows),
+        beforeStart:false
+      };
     }
 
     function resolveTimesForStudentOnDate(st, dateStr) {
@@ -734,6 +746,7 @@
     function isDesignatedDowOnDate(st, dateStr) {
       if (!st || !isStudentActiveOnDate(st, dateStr)) return false;
       const rule = getStudentRuleForDate(st, dateStr);
+      if (rule.beforeStart) return false;
       if (!Array.isArray(rule.repeatDows) || rule.repeatDows.length === 0) return false;
       const dow = getDowOfDateStr(dateStr);
       return dow !== -1 && rule.repeatDows.indexOf(dow) !== -1;
@@ -848,8 +861,21 @@
       renderAll();
     }
 
+    function syncDateToToday() {
+      const todayStr = getTodayStr();
+      selectedDate = todayStr;
+      const p = todayStr.split('-').map(Number);
+      if (p.length === 3) {
+        currentYear = p[0];
+        currentMonth = p[1] - 1;
+      }
+    }
+
     function switchView(viewName) {
       activeView = viewName;
+      if (viewName === 'timetable') {
+        syncDateToToday();
+      }
       document.getElementById('calendarSection').style.display = viewName === 'calendar' ? 'block' : 'none';
       document.getElementById('personalSection').style.display = viewName === 'personal' ? 'block' : 'none';
       document.getElementById('timetableSection').style.display = viewName === 'timetable' ? 'block' : 'none';
@@ -1027,7 +1053,7 @@
 
       const histList = Array.isArray(st.scheduleHistory) ? sortScheduleHistory(st.scheduleHistory) : [];
       const latestRule = histList[histList.length - 1];
-      const effectiveNote = (latestRule && latestRule.from && latestRule.from !== '0000-01-01') ? (' · 변경 적용일: <strong>' + latestRule.from + '</strong>부터') : '';
+      const effectiveNote = (latestRule && latestRule.from && latestRule.from !== '0000-01-01') ? (' · 시작·적용일: <strong>' + latestRule.from + '</strong>부터') : '';
 
       badgeEl.textContent = st.name + ' 님 (' + resolveTimesForStudentOnDate(st, selectedDate).join(', ') + ')';
       badgeEl.style.color = col.fg;
@@ -1554,7 +1580,7 @@
               '<strong style="font-size:18.5px;"><span class="clickable-name" style="color:' + col.fg + ';background:' + col.bg + ';padding:3px 9px;border-radius:7px;" onclick="openPersonalForStudent(\'' + st.id + '\')">' + st.name + '</span></strong>' +
               '<span style="font-size:15.5px;color:var(--sub);margin-left:6px;font-weight:800;">' + schedSummary + '</span>' +
               '<div class="student-meta">' +
-                (effText ? ('적용 시작일: <strong>' + effText + '</strong>부터<br/>') : '') +
+                (effText ? ('시작·적용일: <strong>' + effText + '</strong>부터<br/>') : '') +
                 (starts.length > 0 ? ('시작일 표시: <strong>' + starts.join(', ') + '</strong><br/>') : '') +
                 (st.note ? ('메모: ' + st.note) : '') +
               '</div>' +
