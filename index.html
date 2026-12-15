@@ -144,8 +144,7 @@
     .cell-evening { background:#f7fdf9; }
     .cell-night { background:#faf8ff; }
 
-    /* 가로 세 글자씩 들어가도록 폭·여백·글자 크기 맞춤 */
-    .tbl-slot-box { display:flex; flex-wrap:wrap; gap:2px; align-items:stretch; }
+    .tbl-slot-box { display:flex; flex-wrap:wrap; gap:3px; align-items:stretch; }
     .tbl-item {
       position:relative; display:inline-flex; flex-direction:column; justify-content:center;
       flex:1 1 38px; min-width:38px; max-width:100%; min-height:34px;
@@ -154,9 +153,30 @@
       border:1px solid rgba(0,0,0,0.14);
       -webkit-user-select:none; user-select:none;
     }
-    .tbl-item.daily-item {
-      flex:0 0 42px; min-width:42px; max-width:48px;
+
+    /* 일별 타임라인: 모바일 창에 맞춰 박스와 텍스트 크게 확장 */
+    table.daily-table th.time-col, table.daily-table td.time-cell {
+      width:52px; min-width:52px; max-width:52px;
+      font-size:12px; letter-spacing:-0.3px;
     }
+    table.daily-table thead th { font-size:14px; padding:7px 4px; }
+    table.daily-table td { padding:4px; min-height:48px; }
+    .daily-slot-box { gap:5px; }
+    .tbl-item.daily-item {
+      flex:1 1 82px; min-width:82px; max-width:132px; min-height:46px;
+      padding:5px 14px 5px 7px; border-radius:8px;
+    }
+    .tbl-item.daily-item .tbl-three-char {
+      width:auto; min-width:48px; font-size:15px; line-height:1.25; letter-spacing:0;
+    }
+    .tbl-item.daily-item .tbl-status-three {
+      width:auto; min-width:46px; margin-top:3px; padding:2px 5px;
+      font-size:12.5px; line-height:1.2; letter-spacing:0; border-radius:5px;
+    }
+    .tbl-item.daily-item .tbl-start-dot {
+      top:5px; right:4px; width:8px; height:8px;
+    }
+
     .tbl-item:active { opacity:0.8; }
     .tbl-three-char {
       display:block; width:30px; font-size:10px; font-weight:900;
@@ -203,6 +223,12 @@
 
     .color-legend { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px; font-size:11px; font-weight:800; align-items:center; }
     .legend-pill { padding:2px 6px; border-radius:6px; border:1px solid var(--border); line-height:1.25; }
+
+    .detail-mark-group { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+    .detail-pay-btns { display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end; }
+    .mark-toggle-btn { padding:7px 11px; font-size:13.5px; font-weight:900; border-radius:9px; }
+    .mark-toggle-btn.active-cash { background:#047857; color:#fff; border-color:#047857; }
+    .mark-toggle-btn.active-card { background:#7c3aed; color:#fff; border-color:#7c3aed; }
 
     .lesson-item { display:flex; flex-direction:column; padding:12px 0; border-bottom:1px solid var(--border); gap:9px; }
     .lesson-item:last-child { border-bottom:none; }
@@ -343,7 +369,6 @@
     <div id="personalCalendarSwipeCard" class="card">
       <div class="section-title">
         <span>개인 달력 일정표</span>
-        <button type="button" class="renew-btn" style="padding:8px 12px;font-size:14px;" onclick="openMonthlyPaymentModal()">월별 결제 완료 입력</button>
       </div>
       <div style="margin-bottom:8px;"><span id="personalSelectedBadge" style="font-size:16.5px;font-weight:900;"></span></div>
       <div id="personalStudentChips" class="student-chip-bar"></div>
@@ -437,34 +462,6 @@
       <div class="modal-actions">
         <button type="button" onclick="closeModal('studentModal')">취소</button>
         <button type="button" class="primary" onclick="saveStudent()">저장하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 월별 결제 완료 입력 모달 -->
-  <div id="paymentModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header-bar">
-        <h3>월별 결제 완료 (<span id="payStudentName"></span>)</h3>
-        <div class="modal-top-actions">
-          <button type="button" onclick="closeModal('paymentModal')">취소</button>
-          <button type="button" class="primary" onclick="saveMonthlyPayment()">저장</button>
-        </div>
-      </div>
-      <input type="hidden" id="payStudentId" />
-      <div class="form-group"><label>대상 월</label><input type="month" id="payMonthInput" /></div>
-      <div class="form-group"><label>결제일 (달력에 표시될 날짜)</label><input type="date" id="payDateInput" /></div>
-      <div class="form-group">
-        <label>결제 수단 구분</label>
-        <select id="payMethodSelect">
-          <option value="cash">현금 결제</option>
-          <option value="card">신용카드 결제</option>
-        </select>
-      </div>
-      <div class="form-group"><label>결제 금액 (원, 선택)</label><input type="number" id="payAmountInput" placeholder="예: 320000" step="1000" /></div>
-      <div class="modal-actions">
-        <button type="button" onclick="closeModal('paymentModal')">취소</button>
-        <button type="button" class="primary" onclick="saveMonthlyPayment()">결제 완료 저장</button>
       </div>
     </div>
   </div>
@@ -1011,6 +1008,30 @@
       renderAll();
     }
 
+    function hasPaymentMethodOnDate(studentId, dateStr, method) {
+      return (state.payments || []).some(p => p.studentId === studentId && p.date === dateStr && (p.method === 'card' ? 'card' : 'cash') === method);
+    }
+    function togglePaymentOnDate(studentId, dateStr, method) {
+      if (!studentId || !dateStr) return;
+      const targetMethod = method === 'card' ? 'card' : 'cash';
+      if (!Array.isArray(state.payments)) state.payments = [];
+      const exists = state.payments.some(p => p.studentId === studentId && p.date === dateStr && (p.method === 'card' ? 'card' : 'cash') === targetMethod);
+      if (exists) {
+        state.payments = state.payments.filter(p => !(p.studentId === studentId && p.date === dateStr && (p.method === 'card' ? 'card' : 'cash') === targetMethod));
+      } else {
+        state.payments.push({
+          id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          studentId: studentId,
+          month: dateStr.slice(0, 7),
+          date: dateStr,
+          method: targetMethod,
+          amount: 0
+        });
+      }
+      saveState();
+      renderAll();
+    }
+
     function getEntriesForDate(dateStr, includeArchivedBeforeDelete, strictDesignatedOnly) {
       const savedList = Array.isArray(state.schedules[dateStr]) ? state.schedules[dateStr] : [];
       const result = [];
@@ -1479,11 +1500,19 @@
       const selEntries = getEntriesForDate(selectedDate, false, false).filter(it => it.studentId === selectedPersonalId);
       const detailList = selEntries.length > 0 ? selEntries : [{ id:'', time:resolveTimeForStudentOnDate(st, selectedDate), status:'none' }];
       const startMarked = isStartDateMarked(st.id, selectedDate);
+      const cashMarked = hasPaymentMethodOnDate(st.id, selectedDate, 'cash');
+      const cardMarked = hasPaymentMethodOnDate(st.id, selectedDate, 'card');
 
       detailBox.innerHTML =
-        '<div style="font-size:16.5px;font-weight:900;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          '<span>' + selectedDate + (startMarked ? ' [시작일]' : '') + ' · ' + st.name + ' 님</span>' +
-          '<button type="button" class="' + (startMarked ? 'active-start-date' : '') + '" style="padding:7px 11px;font-size:14px;" onclick="toggleStartDateOnDate(\'' + st.id + '\',\'' + selectedDate + '\')">시작일 표시</button>' +
+        '<div style="font-size:16.5px;font-weight:900;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+          '<span>' + selectedDate + (startMarked ? ' [시작일]' : '') + (cashMarked ? ' [현금 결제]' : '') + (cardMarked ? ' [신용카드 결제]' : '') + ' · ' + st.name + ' 님</span>' +
+          '<div class="detail-mark-group">' +
+            '<button type="button" class="mark-toggle-btn ' + (startMarked ? 'active-start-date' : '') + '" onclick="toggleStartDateOnDate(\'' + st.id + '\',\'' + selectedDate + '\')">시작일 표시</button>' +
+            '<div class="detail-pay-btns">' +
+              '<button type="button" class="mark-toggle-btn ' + (cashMarked ? 'active-cash' : '') + '" onclick="togglePaymentOnDate(\'' + st.id + '\',\'' + selectedDate + '\',\'cash\')">현금결제</button>' +
+              '<button type="button" class="mark-toggle-btn ' + (cardMarked ? 'active-card' : '') + '" onclick="togglePaymentOnDate(\'' + st.id + '\',\'' + selectedDate + '\',\'card\')">신용카드결제</button>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
         detailList.map((activeItem, idx) => {
           const activeStatus = normalizeStatusValue(activeItem.status);
@@ -1716,7 +1745,7 @@
         return m >= TIMELINE_MIN_MINUTES && m <= TIMELINE_MAX_MINUTES;
       });
 
-      let html = '<table class="weekly-table"><thead><tr><th class="time-col">시간</th><th>' + escapeHtmlText(ds.slice(5) + (dowLabel ? (' ' + dowLabel) : '')) + ' 레슨</th></tr></thead><tbody>';
+      let html = '<table class="weekly-table daily-table"><thead><tr><th class="time-col">시간</th><th>' + escapeHtmlText(ds.slice(5) + (dowLabel ? (' ' + dowLabel) : '')) + ' 레슨</th></tr></thead><tbody>';
 
       slots.forEach(tKey => {
         const matches = dayEntries.filter(it => toHalfHourSlot(normalizeTimeString(it.time, '19:00')) === tKey);
@@ -1737,7 +1766,7 @@
             '<span class="tbl-status-three st-chip-' + stNorm + '">' + escapeHtmlText(statusThree) + '</span>' +
           '</div>';
         }).join('');
-        html += '<tr><td class="time-cell ' + getBandClass(tKey, false) + '">' + tKey + '</td><td class="' + getBandClass(tKey, true) + '"><div class="tbl-slot-box">' + itemsHtml + '</div></td></tr>';
+        html += '<tr><td class="time-cell ' + getBandClass(tKey, false) + '">' + tKey + '</td><td class="' + getBandClass(tKey, true) + '"><div class="tbl-slot-box daily-slot-box">' + itemsHtml + '</div></td></tr>';
       });
       html += '</tbody></table>';
       wrap.innerHTML = html;
@@ -2029,31 +2058,6 @@
       saveState(); closeModal('sessionModal'); renderAll();
     }
 
-    function openMonthlyPaymentModal() {
-      if (state.students.length === 0) return openStudentModal();
-      const st = state.students.find(s => s.id === selectedPersonalId) || state.students[0];
-      document.getElementById('payStudentId').value = st.id;
-      document.getElementById('payStudentName').textContent = st.name;
-      document.getElementById('payMonthInput').value = getMonthKey(currentYear, currentMonth);
-      document.getElementById('payDateInput').value = selectedDate || getTodayStr();
-      document.getElementById('payMethodSelect').value = 'cash';
-      document.getElementById('payAmountInput').value = '';
-      openModal('paymentModal');
-    }
-    function saveMonthlyPayment() {
-      const studentId = document.getElementById('payStudentId').value;
-      const payDate = document.getElementById('payDateInput').value;
-      const payMonth = document.getElementById('payMonthInput').value || (payDate ? payDate.slice(0, 7) : getMonthKey(currentYear, currentMonth));
-      const method = document.getElementById('payMethodSelect').value === 'card' ? 'card' : 'cash';
-      const amount = parseInt(document.getElementById('payAmountInput').value, 10) || 0;
-      if (!studentId || !payDate) return;
-      if (!Array.isArray(state.payments)) state.payments = [];
-      state.payments.push({ id:'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), studentId, month:payMonth, date:payDate, method, amount });
-      const p = payDate.split('-').map(Number);
-      if (p.length === 3) { currentYear = p[0]; currentMonth = p[1] - 1; selectedDate = payDate; }
-      saveState(); closeModal('paymentModal'); renderAll();
-    }
-
     function deleteStudent(id) {
       const cutDate = selectedDate || getTodayStr();
       const target = state.students.find(s => s.id === id);
@@ -2124,7 +2128,7 @@
         const col = getStudentColor(st);
         const schedSummary = formatStudentScheduleSummary(st, st.deletedFrom || getTodayStr());
         const pays = (state.payments || []).filter(p => p.studentId === st.id);
-        const paySummary = pays.length > 0 ? pays.map(p => p.date + ' ' + (p.method === 'card' ? '신용카드' : '현금') + (p.amount > 0 ? (' ' + p.amount.toLocaleString() + '원') : '')).join(' / ') : '결제 기록 없음';
+        const paySummary = pays.length > 0 ? pays.map(p => p.date + ' ' + (p.method === 'card' ? '신용카드 결제' : '현금 결제') + (p.amount > 0 ? (' ' + p.amount.toLocaleString() + '원') : '')).join(' / ') : '결제 기록 없음';
         const delBadge = st.deletedFrom
           ? ('<span style="background:#fee2e2;color:#991b1b;padding:3px 8px;border-radius:6px;font-size:13.5px;font-weight:900;">' + escapeHtmlText(st.deletedFrom) + ' 이후 삭제됨</span>')
           : '<strong style="font-size:17px;color:#1b6b43;">회차: ' + escapeHtmlText(st.remain) + '회</strong>';
