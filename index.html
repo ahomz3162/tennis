@@ -25,10 +25,10 @@
     header h1 { margin:0; font-size:22px; font-weight:900; color:var(--primary); }
     .save-badge { font-size:13px; font-weight:800; padding:5px 10px; border-radius:999px; background:var(--primary-light); color:var(--primary); white-space:nowrap; }
     .toolbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:7px; }
-    .sub-toolbar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-bottom:8px; }
+    .sub-toolbar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin-bottom:8px; }
     button {
       min-width:0; border:1px solid var(--border); background:var(--card); color:var(--text);
-      padding:10px 6px; border-radius:10px; font-size:14.5px; font-weight:800; cursor:pointer;
+      padding:10px 5px; border-radius:10px; font-size:13.5px; font-weight:800; cursor:pointer;
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
     button:active { opacity:0.75; }
@@ -38,10 +38,10 @@
     button.danger { color:var(--danger); border-color:#fca5a5; background:#fef2f2; }
     .card { width:100%; background:var(--card); border-radius:14px; padding:9px; margin-bottom:10px; box-shadow:0 1px 4px rgba(0,0,0,0.06); overflow:hidden; }
     .cal-nav { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; gap:5px; }
-    .cal-nav h2 { margin:0; font-size:18px; font-weight:900; text-align:center; flex:1; }
+    .cal-nav h2 { margin:0; font-size:17.5px; font-weight:900; text-align:center; flex:1; }
     .cal-nav button { padding:8px 9px; font-size:13.5px; flex-shrink:0; }
 
-    /* 가로 슬라이드 애니메이션 (월별·주별 공용) */
+    /* 가로 슬라이드 애니메이션 (월별·주별·일별 공용) */
     .cal-slide-stage { overflow:hidden; width:100%; }
     .cal-slide-inner {
       will-change:transform, opacity;
@@ -115,26 +115,26 @@
     .student-chip.active { outline:3px solid #111827; }
     .legend-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:13.5px; font-weight:800; align-items:center; }
 
-    /* 타임라인 주간표: 이름·출결 현황 표시 확장 및 30분 단위 컴팩트 레이아웃 */
+    /* 타임라인(주별·일별): 가로 세 글자 단위 배치 및 시작일 파란 점 */
     .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--border); border-radius:9px; background:#fff; }
-    table.weekly-table { width:100%; min-width:0; border-collapse:separate; border-spacing:0; table-layout:fixed; font-size:11.5px; }
+    table.weekly-table { width:100%; min-width:0; border-collapse:separate; border-spacing:0; table-layout:fixed; font-size:11px; }
     table.weekly-table th, table.weekly-table td {
       border-right:1px solid #e5e7eb; border-bottom:1px solid #e5e7eb;
-      padding:2px; vertical-align:middle; min-height:36px;
+      padding:2px 1.5px; vertical-align:middle; min-height:36px;
     }
     table.weekly-table th:last-child, table.weekly-table td:last-child { border-right:none; }
     table.weekly-table tbody tr:last-child td { border-bottom:none; }
     table.weekly-table thead th {
       background:#f8fafc; font-weight:900; text-align:center;
-      height:auto; padding:4px 1px; font-size:12px; line-height:1.15;
+      height:auto; padding:4px 1px; font-size:11.5px; line-height:1.15;
     }
     table.weekly-table th.time-col, table.weekly-table td.time-cell {
-      width:44px; min-width:44px; max-width:44px;
+      width:42px; min-width:42px; max-width:42px;
       border-right:1px solid #cbd5e1; text-align:center; vertical-align:middle;
-      font-weight:900; white-space:nowrap; font-size:10.5px; letter-spacing:-0.4px;
+      font-weight:900; white-space:nowrap; font-size:10px; letter-spacing:-0.5px;
       padding:0 1px;
     }
-    table.weekly-table th.time-col { background:#f1f5f9; font-size:10.5px; }
+    table.weekly-table th.time-col { background:#f1f5f9; font-size:10px; }
     .band-morning { background:#e0f2fe; color:#0369a1; }
     .band-afternoon { background:#fef9c3; color:#a16207; }
     .band-evening { background:#dcfce7; color:#15803d; }
@@ -144,25 +144,34 @@
     .cell-evening { background:#f7fdf9; }
     .cell-night { background:#faf8ff; }
 
+    /* 가로 세 글자씩 들어가도록 폭·여백·글자 크기 맞춤 */
+    .tbl-slot-box { display:flex; flex-wrap:wrap; gap:2px; align-items:stretch; }
     .tbl-item {
-      position:relative; display:flex; flex-direction:column; justify-content:center;
-      min-height:34px; margin:1px 0; padding:3px 9px 3px 4px; border-radius:6px;
-      font-size:11px; font-weight:900; line-height:1.2; cursor:pointer;
-      word-break:break-all; border:1px solid rgba(0,0,0,0.14);
+      position:relative; display:inline-flex; flex-direction:column; justify-content:center;
+      flex:1 1 38px; min-width:38px; max-width:100%; min-height:34px;
+      padding:3px 8px 3px 3px; border-radius:6px;
+      font-size:10.5px; font-weight:900; line-height:1.18; cursor:pointer;
+      border:1px solid rgba(0,0,0,0.14);
       -webkit-user-select:none; user-select:none;
     }
+    .tbl-item.daily-item {
+      flex:0 0 42px; min-width:42px; max-width:48px;
+    }
     .tbl-item:active { opacity:0.8; }
-    .tbl-item:last-child { margin-bottom:0; }
-    .tbl-name-row { display:block; font-size:11px; font-weight:900; line-height:1.2; }
-    .tbl-status-row {
-      display:inline-block; margin-top:2px; padding:1px 4px; border-radius:4px;
-      font-size:10px; font-weight:900; line-height:1.15;
-      background:rgba(255,255,255,0.88); color:#111827; align-self:flex-start;
+    .tbl-three-char {
+      display:block; width:30px; font-size:10px; font-weight:900;
+      line-height:1.15; letter-spacing:-0.4px; white-space:nowrap; overflow:hidden;
+    }
+    .tbl-status-three {
+      display:inline-block; margin-top:2px; padding:1px 2px; border-radius:3px;
+      width:30px; font-size:9.5px; font-weight:900; line-height:1.1;
+      letter-spacing:-0.5px; white-space:nowrap; overflow:hidden; text-align:center;
+      background:rgba(255,255,255,0.88); color:#111827;
     }
     .tbl-start-dot {
-      position:absolute; top:3px; right:3px;
-      width:7px; height:7px; border-radius:50%;
-      background:#1d4ed8; box-shadow:0 0 0 1px rgba(255,255,255,0.9);
+      position:absolute; top:3px; right:2px;
+      width:6px; height:6px; border-radius:50%;
+      background:#1d4ed8; box-shadow:0 0 0 1px rgba(255,255,255,0.92);
     }
 
     /* 2초 길게 누르기 잠금 해제 / 재잠금 상태 시각 표시 */
@@ -178,7 +187,7 @@
     .lock-banner {
       display:flex; justify-content:space-between; align-items:center; gap:6px;
       margin-bottom:7px; padding:6px 10px; border-radius:9px;
-      font-size:12.5px; font-weight:800; background:#f8fafc; color:#374151;
+      font-size:12px; font-weight:800; background:#f8fafc; color:#374151;
       border:1px solid #cbd5e1;
     }
     .lock-banner.unlocked {
@@ -192,8 +201,8 @@
       background:#1d4ed8; vertical-align:middle; margin-right:3px;
     }
 
-    .color-legend { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px; font-size:11.5px; font-weight:800; align-items:center; }
-    .legend-pill { padding:2px 7px; border-radius:6px; border:1px solid var(--border); line-height:1.25; }
+    .color-legend { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px; font-size:11px; font-weight:800; align-items:center; }
+    .legend-pill { padding:2px 6px; border-radius:6px; border:1px solid var(--border); line-height:1.25; }
 
     .lesson-item { display:flex; flex-direction:column; padding:12px 0; border-bottom:1px solid var(--border); gap:9px; }
     .lesson-item:last-child { border-bottom:none; }
@@ -270,7 +279,8 @@
   </div>
 
   <div class="sub-toolbar">
-    <button type="button" id="menuTimetableBtn" class="sub-active" onclick="switchView('timetable')">타임라인</button>
+    <button type="button" id="menuWeeklyBtn" class="sub-active" onclick="switchView('weekly')">주별</button>
+    <button type="button" id="menuDailyBtn" onclick="switchView('daily')">일별</button>
     <button type="button" id="menuPersonalBtn" onclick="switchView('personal')">개인달력</button>
     <button type="button" onclick="exportBackup()">백업 저장</button>
   </div>
@@ -280,14 +290,15 @@
     <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
   </div>
 
-  <div id="timetableSwipeCard" class="card">
+  <!-- 주별 타임라인 -->
+  <div id="weeklySwipeCard" class="card">
     <div class="cal-nav">
       <button type="button" onclick="shiftWeek(-1)">◀ 이전주</button>
       <h2 id="weekRangeTitle"></h2>
       <button type="button" onclick="shiftWeek(1)">다음주 ▶</button>
     </div>
-    <div id="timetableLockBanner" class="lock-banner">
-      <span id="timetableLockText">🔒 출결 변경 잠금됨 · 박스를 2초간 길게 누르면 해제</span>
+    <div id="weeklyLockBanner" class="lock-banner">
+      <span id="weeklyLockText">🔒 출결 변경 잠금됨 · 박스를 2초간 길게 누르면 해제</span>
     </div>
     <div class="color-legend">
       <span class="legend-pill band-morning">오전 08~11:30</span>
@@ -303,6 +314,31 @@
     </div>
   </div>
 
+  <!-- 일별 타임라인 -->
+  <div id="dailySwipeCard" class="card" style="display:none;">
+    <div class="cal-nav">
+      <button type="button" onclick="shiftDay(-1)">◀ 이전일</button>
+      <h2 id="dailyRangeTitle"></h2>
+      <button type="button" onclick="shiftDay(1)">다음일 ▶</button>
+    </div>
+    <div id="dailyLockBanner" class="lock-banner">
+      <span id="dailyLockText">🔒 출결 변경 잠금됨 · 박스를 2초간 길게 누르면 해제</span>
+    </div>
+    <div class="color-legend">
+      <span class="legend-pill band-morning">오전 08~11:30</span>
+      <span class="legend-pill band-afternoon">오후 12~17:30</span>
+      <span class="legend-pill band-evening">저녁 18~20:30</span>
+      <span class="legend-pill band-night">야간 21~21:30</span>
+      <span class="legend-pill"><span class="legend-dot-start"></span>시작일</span>
+    </div>
+    <div class="cal-slide-stage">
+      <div id="dailySlideInner" class="cal-slide-inner">
+        <div id="dailyTableWrap" class="table-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 개인달력 -->
   <div id="personalSection" style="display:none;">
     <div id="personalCalendarSwipeCard" class="card">
       <div class="section-title">
@@ -482,13 +518,14 @@
     let currentYear = new Date().getFullYear();
     let currentMonth = new Date().getMonth();
     let selectedDate = getTodayStr();
-    let activeView = 'timetable';
+    let activeView = 'weekly';
     let selectedPersonalId = '';
     let chosenStudentColor = COLOR_SWATCHES[0];
     let modalDowTimesState = {};
     let appInitialized = false;
     let monthSlideTimer = null;
     let weekSlideTimer = null;
+    let daySlideTimer = null;
 
     /* 2초 길게 누르기 잠금 해제 & 2초 무조작 시 재잠금 상태 */
     let attendanceUnlocked = false;
@@ -505,10 +542,15 @@
         ? '🔓 출결 변경 가능 (2초간 조작 없으면 다시 잠김)'
         : (activePressKey ? '⏳ 2초간 꾹 누르는 중... 잠금 해제 대기' : '🔒 출결 변경 잠금됨 · 박스를 2초간 길게 누르면 해제');
 
-      const tBanner = document.getElementById('timetableLockBanner');
-      const tText = document.getElementById('timetableLockText');
-      if (tBanner) tBanner.className = cls;
-      if (tText) tText.textContent = msg;
+      const wBanner = document.getElementById('weeklyLockBanner');
+      const wText = document.getElementById('weeklyLockText');
+      if (wBanner) wBanner.className = cls;
+      if (wText) wText.textContent = msg;
+
+      const dBanner = document.getElementById('dailyLockBanner');
+      const dText = document.getElementById('dailyLockText');
+      if (dBanner) dBanner.className = cls;
+      if (dText) dText.textContent = msg;
 
       const pBanner = document.getElementById('personalLockBanner');
       const pText = document.getElementById('personalLockText');
@@ -563,7 +605,7 @@
       }
     }
 
-    function beginAttendancePress(el, lockKey, clientX, clientY, actionFn) {
+    function beginAttendancePress(el, lockKey, clientX, clientY, actionFn, onTapWhenLockedFn) {
       cancelHoldUnlock();
       activePressKey = lockKey || 'default';
       pressStartX = clientX || 0;
@@ -584,6 +626,9 @@
         activePressKey = '';
         suppressNextClick = true;
         unlockAttendanceFor2Sec();
+        if (typeof onTapWhenLockedFn === 'function') {
+          onTapWhenLockedFn();
+        }
         setTimeout(() => { suppressNextClick = false; }, 180);
       }, HOLD_UNLOCK_MS);
     }
@@ -597,20 +642,26 @@
       }
     }
 
-    function endAttendancePress() {
+    function endAttendancePress(onShortReleaseFn) {
+      const wasHolding = Boolean(holdUnlockTimer);
       if (holdUnlockTimer) {
         cancelHoldUnlock();
       }
+      if (wasHolding && !attendanceUnlocked && typeof onShortReleaseFn === 'function') {
+        suppressNextClick = true;
+        onShortReleaseFn();
+        setTimeout(() => { suppressNextClick = false; }, 120);
+      }
     }
 
-    function attachAttendanceLockHandlers(el, lockKey, actionFn) {
+    function attachAttendanceLockHandlers(el, lockKey, actionFn, onShortReleaseFn) {
       if (!el) return;
       el.setAttribute('data-attendance-target', '1');
       if (lockKey) el.setAttribute('data-lock-key', lockKey);
 
       el.addEventListener('touchstart', e => {
         if (!e.touches || e.touches.length !== 1) return;
-        beginAttendancePress(el, lockKey, e.touches[0].clientX, e.touches[0].clientY, actionFn);
+        beginAttendancePress(el, lockKey, e.touches[0].clientX, e.touches[0].clientY, actionFn, onShortReleaseFn);
       }, { passive:true });
 
       el.addEventListener('touchmove', e => {
@@ -620,16 +671,16 @@
 
       el.addEventListener('touchend', e => {
         if (suppressNextClick && e.cancelable) e.preventDefault();
-        endAttendancePress();
+        endAttendancePress(onShortReleaseFn);
       }, { passive:false });
 
       el.addEventListener('touchcancel', () => {
-        endAttendancePress();
+        cancelHoldUnlock();
       }, { passive:true });
 
       el.addEventListener('mousedown', e => {
         if (e.button !== 0) return;
-        beginAttendancePress(el, lockKey, e.clientX, e.clientY, actionFn);
+        beginAttendancePress(el, lockKey, e.clientX, e.clientY, actionFn, onShortReleaseFn);
       });
 
       el.addEventListener('mousemove', e => {
@@ -638,11 +689,11 @@
       });
 
       el.addEventListener('mouseup', () => {
-        endAttendancePress();
+        endAttendancePress(onShortReleaseFn);
       });
 
       el.addEventListener('mouseleave', () => {
-        endAttendancePress();
+        cancelHoldUnlock();
       });
 
       el.addEventListener('click', e => {
@@ -654,6 +705,7 @@
         if (!attendanceUnlocked) {
           e.preventDefault();
           e.stopPropagation();
+          if (typeof onShortReleaseFn === 'function') onShortReleaseFn();
           refreshLockBanners();
           return;
         }
@@ -843,7 +895,12 @@
       if (st === 'makeup') return '보강';
       if (st === 'off_personal') return '휴강·개인';
       if (st === 'off_court') return '휴강·코트';
-      return '빈칸';
+      return '대기';
+    }
+    function threeCharText(str, fallback) {
+      const clean = String(str == null ? '' : str).replace(/\s+/g, '').trim();
+      const base = clean || String(fallback || '');
+      return Array.from(base).slice(0, 3).join('');
     }
     function getDowOfDateStr(dateStr) {
       const p = (dateStr || '').split('-').map(Number);
@@ -1041,11 +1098,27 @@
     }
 
     function setExplicitStatusOnDate(dateStr, studentId, nextStatus, existingSchedId, slotTime) {
+      selectedDate = dateStr;
+      const p = dateStr.split('-').map(Number);
+      if (p.length === 3) {
+        currentYear = p[0];
+        currentMonth = p[1] - 1;
+      }
       const item = ensureSavedScheduleItem(dateStr, studentId, existingSchedId, slotTime);
       const curNorm = normalizeStatusValue(item.status);
       const targetNorm = normalizeStatusValue(nextStatus);
       item.status = (curNorm === targetNorm) ? 'none' : targetNorm;
       saveState();
+      renderAll();
+    }
+
+    function selectPersonalDate(dateStr) {
+      selectedDate = dateStr;
+      const p = dateStr.split('-').map(Number);
+      if (p.length === 3) {
+        currentYear = p[0];
+        currentMonth = p[1] - 1;
+      }
       renderAll();
     }
 
@@ -1060,13 +1133,19 @@
     }
 
     function switchView(viewName) {
-      activeView = viewName === 'personal' ? 'personal' : 'timetable';
-      if (activeView === 'timetable') {
+      if (viewName === 'daily') activeView = 'daily';
+      else if (viewName === 'personal') activeView = 'personal';
+      else activeView = 'weekly';
+
+      if (activeView === 'weekly' || activeView === 'daily') {
         syncDateToToday();
       }
-      document.getElementById('timetableSwipeCard').style.display = activeView === 'timetable' ? 'block' : 'none';
+      document.getElementById('weeklySwipeCard').style.display = activeView === 'weekly' ? 'block' : 'none';
+      document.getElementById('dailySwipeCard').style.display = activeView === 'daily' ? 'block' : 'none';
       document.getElementById('personalSection').style.display = activeView === 'personal' ? 'block' : 'none';
-      document.getElementById('menuTimetableBtn').classList.toggle('sub-active', activeView === 'timetable');
+
+      document.getElementById('menuWeeklyBtn').classList.toggle('sub-active', activeView === 'weekly');
+      document.getElementById('menuDailyBtn').classList.toggle('sub-active', activeView === 'daily');
       document.getElementById('menuPersonalBtn').classList.toggle('sub-active', activeView === 'personal');
       renderAll();
     }
@@ -1372,6 +1451,12 @@
           }
         });
 
+        const selectThisDay = () => {
+          if (selectedDate !== dateStr) {
+            selectPersonalDate(dateStr);
+          }
+        };
+
         attachAttendanceLockHandlers(cell, cellLockKey, () => {
           selectedDate = dateStr;
           if (dayEntries.length <= 1) {
@@ -1379,7 +1464,7 @@
           } else {
             renderAll();
           }
-        });
+        }, selectThisDay);
 
         weekRow.appendChild(cell);
       });
@@ -1454,7 +1539,7 @@
         weekSlideTimer = null;
       }
 
-      if (!slideEl || activeView !== 'timetable') {
+      if (!slideEl || activeView !== 'weekly') {
         applyWeekDelta(deltaWeeks);
         renderAll();
         return;
@@ -1482,6 +1567,50 @@
       }, 135);
     }
 
+    function applyDayDelta(deltaDays) {
+      const p = selectedDate.split('-').map(Number);
+      const dt = new Date(p[0], p[1] - 1, p[2] + deltaDays);
+      selectedDate = formatDateObj(dt);
+      currentYear = dt.getFullYear();
+      currentMonth = dt.getMonth();
+    }
+
+    function shiftDay(deltaDays) {
+      cancelHoldUnlock();
+      const slideEl = document.getElementById('dailySlideInner');
+      if (daySlideTimer) {
+        clearTimeout(daySlideTimer);
+        daySlideTimer = null;
+      }
+
+      if (!slideEl || activeView !== 'daily') {
+        applyDayDelta(deltaDays);
+        renderAll();
+        return;
+      }
+
+      const outClass = deltaDays > 0 ? 'slide-out-left' : 'slide-out-right';
+      const prepClass = deltaDays > 0 ? 'slide-prep-right' : 'slide-prep-left';
+
+      slideEl.classList.remove('slide-out-left', 'slide-out-right', 'slide-prep-left', 'slide-prep-right');
+      void slideEl.offsetWidth;
+      slideEl.classList.add(outClass);
+
+      daySlideTimer = setTimeout(() => {
+        applyDayDelta(deltaDays);
+        renderAll();
+
+        slideEl.classList.remove('slide-out-left', 'slide-out-right');
+        slideEl.classList.add(prepClass);
+        void slideEl.offsetWidth;
+
+        requestAnimationFrame(() => {
+          slideEl.classList.remove('slide-prep-left', 'slide-prep-right');
+        });
+        daySlideTimer = null;
+      }, 135);
+    }
+
     function renderWeeklyTable() {
       const wrap = document.getElementById('weeklyTableWrap');
       const rangeTitle = document.getElementById('weekRangeTitle');
@@ -1498,7 +1627,7 @@
         const dt = new Date(mondayDt.getFullYear(), mondayDt.getMonth(), mondayDt.getDate() + i);
         weekDates.push({ ds:formatDateObj(dt), dow:dowsKor[i] });
       }
-      rangeTitle.textContent = weekDates[0].ds.slice(5) + ' ~ ' + weekDates[6].ds.slice(5) + ' (30분 단위)';
+      rangeTitle.textContent = weekDates[0].ds.slice(5) + ' ~ ' + weekDates[6].ds.slice(5) + ' (30분·주별)';
 
       const slots = [];
       for (let mins = TIMELINE_MIN_MINUTES; mins <= TIMELINE_MAX_MINUTES; mins += 30) {
@@ -1521,7 +1650,7 @@
         const thStyle = isToday
           ? 'background:#e8f5ee;color:#1b6b43;'
           : (isSelected ? 'background:#eff6ff;color:#1d4ed8;' : '');
-        html += '<th style="' + thStyle + '">' + wd.dow + '<br/><span style="font-size:10px;font-weight:700;">' + wd.ds.slice(5) + '</span></th>';
+        html += '<th style="' + thStyle + '">' + wd.dow + '<br/><span style="font-size:9.5px;font-weight:700;">' + wd.ds.slice(5) + '</span></th>';
       });
       html += '</tr></thead><tbody>';
 
@@ -1533,21 +1662,20 @@
             const st = findAnyStudent(it.studentId);
             const col = getStudentColor(st);
             const normTime = normalizeTimeString(it.time, '19:00');
-            const timeLabel = normTime !== tKey ? (' ' + normTime) : '';
-            const safeName = escapeHtmlText(st ? st.name : '삭제');
             const stNorm = normalizeStatusValue(it.status);
-            const statusText = stNorm !== 'none' ? statusShortText(stNorm) : '대기';
+            const nameThree = threeCharText(st ? st.name : '삭제', '삭제');
+            const statusThree = threeCharText(statusShortText(stNorm), '대기');
             const startDot = isStartDateMarked(it.studentId, wd.ds)
               ? '<span class="tbl-start-dot" title="시작일"></span>'
               : '';
-            const itemKey = 'tbl_' + wd.ds + '_' + tKey + '_' + it.studentId + '_' + normTime + '_' + mIdx;
+            const itemKey = 'wtbl_' + wd.ds + '_' + tKey + '_' + it.studentId + '_' + normTime + '_' + mIdx;
             return '<div class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" data-tbl-item="1" data-tbl-key="' + itemKey + '" data-date="' + wd.ds + '" data-sid="' + it.studentId + '" data-schedid="' + (it.id || '') + '" data-time="' + normTime + '">' +
               startDot +
-              '<span class="tbl-name-row">' + safeName + timeLabel + '</span>' +
-              '<span class="tbl-status-row st-chip-' + stNorm + '">' + escapeHtmlText(statusText) + '</span>' +
+              '<span class="tbl-three-char">' + escapeHtmlText(nameThree) + '</span>' +
+              '<span class="tbl-status-three st-chip-' + stNorm + '">' + escapeHtmlText(statusThree) + '</span>' +
             '</div>';
           }).join('');
-          html += '<td class="' + getBandClass(tKey, true) + '">' + itemsHtml + '</td>';
+          html += '<td class="' + getBandClass(tKey, true) + '"><div class="tbl-slot-box">' + itemsHtml + '</div></td>';
         });
         html += '</tr>';
       });
@@ -1567,8 +1695,69 @@
       applyLockVisualsToDom();
     }
 
+    function renderDailyTable() {
+      const wrap = document.getElementById('dailyTableWrap');
+      const rangeTitle = document.getElementById('dailyRangeTitle');
+      if (!wrap || !rangeTitle) return;
+
+      const ds = selectedDate || getTodayStr();
+      const dowIdx = getDowOfDateStr(ds);
+      const dowLabel = dowIdx >= 0 ? DOW_NAMES[dowIdx] : '';
+      rangeTitle.textContent = ds + (dowLabel ? (' (' + dowLabel + ')') : '') + ' · 30분·일별';
+
+      const slots = [];
+      for (let mins = TIMELINE_MIN_MINUTES; mins <= TIMELINE_MAX_MINUTES; mins += 30) {
+        slots.push(String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0'));
+      }
+
+      const dayEntries = getEntriesForDate(ds, false, false).filter(it => {
+        const normTime = normalizeTimeString(it.time, '19:00');
+        const m = toMinutesFromSlot(toHalfHourSlot(normTime));
+        return m >= TIMELINE_MIN_MINUTES && m <= TIMELINE_MAX_MINUTES;
+      });
+
+      let html = '<table class="weekly-table"><thead><tr><th class="time-col">시간</th><th>' + escapeHtmlText(ds.slice(5) + (dowLabel ? (' ' + dowLabel) : '')) + ' 레슨</th></tr></thead><tbody>';
+
+      slots.forEach(tKey => {
+        const matches = dayEntries.filter(it => toHalfHourSlot(normalizeTimeString(it.time, '19:00')) === tKey);
+        const itemsHtml = matches.map((it, mIdx) => {
+          const st = findAnyStudent(it.studentId);
+          const col = getStudentColor(st);
+          const normTime = normalizeTimeString(it.time, '19:00');
+          const stNorm = normalizeStatusValue(it.status);
+          const nameThree = threeCharText(st ? st.name : '삭제', '삭제');
+          const statusThree = threeCharText(statusShortText(stNorm), '대기');
+          const startDot = isStartDateMarked(it.studentId, ds)
+            ? '<span class="tbl-start-dot" title="시작일"></span>'
+            : '';
+          const itemKey = 'dtbl_' + ds + '_' + tKey + '_' + it.studentId + '_' + normTime + '_' + mIdx;
+          return '<div class="tbl-item daily-item" style="background:' + col.bg + ';color:' + col.fg + ';" data-tbl-item="1" data-tbl-key="' + itemKey + '" data-date="' + ds + '" data-sid="' + it.studentId + '" data-schedid="' + (it.id || '') + '" data-time="' + normTime + '">' +
+            startDot +
+            '<span class="tbl-three-char">' + escapeHtmlText(nameThree) + '</span>' +
+            '<span class="tbl-status-three st-chip-' + stNorm + '">' + escapeHtmlText(statusThree) + '</span>' +
+          '</div>';
+        }).join('');
+        html += '<tr><td class="time-cell ' + getBandClass(tKey, false) + '">' + tKey + '</td><td class="' + getBandClass(tKey, true) + '"><div class="tbl-slot-box">' + itemsHtml + '</div></td></tr>';
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+
+      wrap.querySelectorAll('[data-tbl-item="1"]').forEach(boxEl => {
+        const key = boxEl.getAttribute('data-tbl-key');
+        const dateVal = boxEl.getAttribute('data-date');
+        const sid = boxEl.getAttribute('data-sid');
+        const scid = boxEl.getAttribute('data-schedid');
+        const tVal = boxEl.getAttribute('data-time');
+        attachAttendanceLockHandlers(boxEl, key, () => {
+          cycleStatusOnDate(dateVal, sid, scid, tVal);
+        });
+      });
+      applyLockVisualsToDom();
+    }
+
     function getActiveSlideInner() {
       if (activeView === 'personal') return document.getElementById('personalCalSlideInner');
+      if (activeView === 'daily') return document.getElementById('dailySlideInner');
       return document.getElementById('weekSlideInner');
     }
 
@@ -2053,7 +2242,8 @@
     function renderAll() {
       try { renderStudents(); } catch (e) {}
       try { if (activeView === 'personal') renderPersonalCalendarView(); } catch (e) {}
-      try { if (activeView === 'timetable') renderWeeklyTable(); } catch (e) {}
+      try { if (activeView === 'weekly') renderWeeklyTable(); } catch (e) {}
+      try { if (activeView === 'daily') renderDailyTable(); } catch (e) {}
       try { applyLockVisualsToDom(); } catch (e) {}
     }
 
@@ -2061,7 +2251,8 @@
       if (appInitialized) return;
       appInitialized = true;
       loadState();
-      attachHorizontalSwipe(document.getElementById('timetableSwipeCard'), shiftWeek);
+      attachHorizontalSwipe(document.getElementById('weeklySwipeCard'), shiftWeek);
+      attachHorizontalSwipe(document.getElementById('dailySwipeCard'), shiftDay);
       attachHorizontalSwipe(document.getElementById('personalCalendarSwipeCard'), changeMonth);
       switchView(activeView);
       try {
