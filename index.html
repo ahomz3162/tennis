@@ -25,7 +25,7 @@
     header h1 { margin:0; font-size:24px; font-weight:900; color:var(--primary); }
     .save-badge { font-size:14px; font-weight:800; padding:6px 11px; border-radius:999px; background:var(--primary-light); color:var(--primary); white-space:nowrap; }
     .toolbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:8px; }
-    .sub-toolbar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-bottom:10px; }
+    .sub-toolbar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-bottom:10px; }
     button {
       min-width:0; border:1px solid var(--border); background:var(--card); color:var(--text);
       padding:12px 6px; border-radius:11px; font-size:15.5px; font-weight:800; cursor:pointer;
@@ -41,7 +41,7 @@
     .cal-nav h2 { margin:0; font-size:21px; font-weight:900; text-align:center; flex:1; }
     .cal-nav button { padding:10px; font-size:15px; flex-shrink:0; }
 
-    /* 월별 가로 슬라이드 애니메이션 */
+    /* 가로 슬라이드 애니메이션 (월별·주별 공용) */
     .cal-slide-stage { overflow:hidden; width:100%; }
     .cal-slide-inner {
       will-change:transform, opacity;
@@ -66,7 +66,6 @@
       opacity:0.08;
     }
 
-    .cal-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center; }
     .dow { font-size:15.5px; font-weight:900; color:var(--sub); padding-bottom:5px; }
     .dow.sun { color:var(--danger); }
     .dow.sat { color:var(--blue); }
@@ -102,7 +101,6 @@
     }
 
     .day-num { font-size:15.5px; font-weight:900; text-align:center; line-height:1.25; margin-bottom:2px; }
-    .color-bar { height:11px; border-radius:5px; width:100%; border:1px solid rgba(0,0,0,0.14); }
     .mark-start { font-size:12px; line-height:1.25; padding:2px 4px; border-radius:5px; background:#1d4ed8; color:#fff; text-align:center; font-weight:900; }
     .mark-pay-cash { font-size:12px; line-height:1.25; padding:2px 4px; border-radius:5px; background:#047857; color:#fff; text-align:center; font-weight:900; }
     .mark-pay-card { font-size:12px; line-height:1.25; padding:2px 4px; border-radius:5px; background:#7c3aed; color:#fff; text-align:center; font-weight:900; }
@@ -146,8 +144,13 @@
       display:inline-block; margin-left:3px; padding:1px 4px; border-radius:4px;
       font-size:11.5px; font-weight:900; background:rgba(255,255,255,0.82); color:#111827;
     }
-    .color-legend { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; font-size:14px; font-weight:800; }
+    .tbl-start-badge {
+      display:inline-block; margin-left:3px; padding:1px 4px; border-radius:4px;
+      font-size:11px; font-weight:900; background:#1d4ed8; color:#fff;
+    }
+    .color-legend { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; font-size:14px; font-weight:800; align-items:center; }
     .legend-pill { padding:5px 10px; border-radius:7px; border:1px solid var(--border); }
+    .legend-pill.mark-start { border-color:#1d4ed8; background:#1d4ed8; color:#fff; }
     .lesson-item { display:flex; flex-direction:column; padding:13px 0; border-bottom:1px solid var(--border); gap:10px; }
     .lesson-item:last-child { border-bottom:none; }
     .lesson-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
@@ -221,7 +224,6 @@
 
   <div class="sub-toolbar">
     <button type="button" id="menuTimetableBtn" class="sub-active" onclick="switchView('timetable')">타임라인</button>
-    <button type="button" id="menuCalendarBtn" onclick="switchView('calendar')">전체달력</button>
     <button type="button" id="menuPersonalBtn" onclick="switchView('personal')">개인달력</button>
     <button type="button" onclick="exportBackup()">백업 저장</button>
   </div>
@@ -231,7 +233,7 @@
     <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
   </div>
 
-  <div id="timetableSection" class="card">
+  <div id="timetableSwipeCard" class="card">
     <div class="cal-nav">
       <button type="button" onclick="shiftWeek(-1)">◀ 이전주</button>
       <h2 id="weekRangeTitle"></h2>
@@ -242,33 +244,11 @@
       <span class="legend-pill band-afternoon">오후 (12~17시)</span>
       <span class="legend-pill band-evening">저녁 (18~20시)</span>
       <span class="legend-pill band-night">야간 (21시)</span>
+      <span class="legend-pill mark-start">시작일</span>
     </div>
-    <div id="weeklyTableWrap" class="table-wrap"></div>
-  </div>
-
-  <div id="calendarSection" style="display:none;">
-    <div id="allCalendarSwipeCard" class="card">
-      <div class="cal-nav">
-        <button type="button" onclick="changeMonth(-1)">◀ 이전달</button>
-        <h2 id="monthTitle"></h2>
-        <button type="button" onclick="changeMonth(1)">다음달 ▶</button>
-      </div>
-      <div class="cal-slide-stage">
-        <div id="allCalSlideInner" class="cal-slide-inner">
-          <div class="cal-grid" id="calendarGrid"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="section-title">
-        <span id="selectedDateTitle">오늘 레슨 현황</span>
-        <button type="button" class="primary" style="padding:9px 13px;font-size:14.5px;" onclick="openScheduleModal()">+ 이날 일정 추가</button>
-      </div>
-      <div id="dayLessonList"></div>
-      <div style="margin-top:14px;">
-        <label style="font-size:16px;font-weight:800;color:var(--sub);display:block;margin-bottom:6px;">코트 · 레슨 메모 (입력 즉시 저장)</label>
-        <textarea id="dayMemo" placeholder="예: 코트 2번 배정, 포핸드 스윙 교정, 우천 순연 등" oninput="saveDayMemo()"></textarea>
+    <div class="cal-slide-stage">
+      <div id="weekSlideInner" class="cal-slide-inner">
+        <div id="weeklyTableWrap" class="table-wrap"></div>
       </div>
     </div>
   </div>
@@ -419,25 +399,6 @@
     </div>
   </div>
 
-  <!-- 이날 일정 추가 모달 -->
-  <div id="scheduleModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header-bar">
-        <h3>일정 추가 (<span id="schedDateLabel"></span>)</h3>
-        <div class="modal-top-actions">
-          <button type="button" onclick="closeModal('scheduleModal')">취소</button>
-          <button type="button" class="primary" onclick="addSingleSchedule()">추가</button>
-        </div>
-      </div>
-      <div class="form-group"><label>레슨자 선택</label><select id="schedStudent" onchange="syncSchedTimeWithStudent()"></select></div>
-      <div class="form-group"><label>시간</label><input type="time" id="schedTime" value="19:00" /></div>
-      <div class="modal-actions">
-        <button type="button" onclick="closeModal('scheduleModal')">취소</button>
-        <button type="button" class="primary" onclick="addSingleSchedule()">추가</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const STORAGE_KEY = 'tennis_lesson_data_v6';
     const BACKUP_KEY = 'tennis_lesson_data_backup_v6';
@@ -472,6 +433,7 @@
     let modalDowTimesState = {};
     let appInitialized = false;
     let monthSlideTimer = null;
+    let weekSlideTimer = null;
 
     function readStorageRaw() {
       try {
@@ -676,7 +638,6 @@
         if (Object.keys(state.personalMemos[selectedPersonalId]).length === 0) delete state.personalMemos[selectedPersonalId];
       }
       saveState();
-      renderCalendar();
       if (activeView === 'personal') renderPersonalCalendarView();
     }
 
@@ -872,16 +833,14 @@
     }
 
     function switchView(viewName) {
-      activeView = viewName;
-      if (viewName === 'timetable') {
+      activeView = viewName === 'personal' ? 'personal' : 'timetable';
+      if (activeView === 'timetable') {
         syncDateToToday();
       }
-      document.getElementById('calendarSection').style.display = viewName === 'calendar' ? 'block' : 'none';
-      document.getElementById('personalSection').style.display = viewName === 'personal' ? 'block' : 'none';
-      document.getElementById('timetableSection').style.display = viewName === 'timetable' ? 'block' : 'none';
-      document.getElementById('menuCalendarBtn').classList.toggle('sub-active', viewName === 'calendar');
-      document.getElementById('menuPersonalBtn').classList.toggle('sub-active', viewName === 'personal');
-      document.getElementById('menuTimetableBtn').classList.toggle('sub-active', viewName === 'timetable');
+      document.getElementById('timetableSwipeCard').style.display = activeView === 'timetable' ? 'block' : 'none';
+      document.getElementById('personalSection').style.display = activeView === 'personal' ? 'block' : 'none';
+      document.getElementById('menuTimetableBtn').classList.toggle('sub-active', activeView === 'timetable');
+      document.getElementById('menuPersonalBtn').classList.toggle('sub-active', activeView === 'personal');
       renderAll();
     }
 
@@ -1238,13 +1197,47 @@
       if (memoInput) memoInput.value = getPersonalMemo(st.id, selectedDate);
     }
 
-    function shiftWeek(deltaWeeks) {
+    function applyWeekDelta(deltaWeeks) {
       const p = selectedDate.split('-').map(Number);
       const dt = new Date(p[0], p[1] - 1, p[2] + deltaWeeks * 7);
       selectedDate = formatDateObj(dt);
       currentYear = dt.getFullYear();
       currentMonth = dt.getMonth();
-      renderAll();
+    }
+
+    function shiftWeek(deltaWeeks) {
+      const slideEl = document.getElementById('weekSlideInner');
+      if (weekSlideTimer) {
+        clearTimeout(weekSlideTimer);
+        weekSlideTimer = null;
+      }
+
+      if (!slideEl || activeView !== 'timetable') {
+        applyWeekDelta(deltaWeeks);
+        renderAll();
+        return;
+      }
+
+      const outClass = deltaWeeks > 0 ? 'slide-out-left' : 'slide-out-right';
+      const prepClass = deltaWeeks > 0 ? 'slide-prep-right' : 'slide-prep-left';
+
+      slideEl.classList.remove('slide-out-left', 'slide-out-right', 'slide-prep-left', 'slide-prep-right');
+      void slideEl.offsetWidth;
+      slideEl.classList.add(outClass);
+
+      weekSlideTimer = setTimeout(() => {
+        applyWeekDelta(deltaWeeks);
+        renderAll();
+
+        slideEl.classList.remove('slide-out-left', 'slide-out-right');
+        slideEl.classList.add(prepClass);
+        void slideEl.offsetWidth;
+
+        requestAnimationFrame(() => {
+          slideEl.classList.remove('slide-prep-left', 'slide-prep-right');
+        });
+        weekSlideTimer = null;
+      }, 135);
     }
 
     function renderWeeklyTable() {
@@ -1304,7 +1297,10 @@
             const stBadge = stNorm !== 'none'
               ? ('<span class="tbl-status-badge st-chip-' + stNorm + '">' + escapeHtmlText(statusShortText(stNorm)) + '</span>')
               : '';
-            return '<span class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" title="클릭하여 출결 상태 변경" onclick="cycleStatusOnDate(\'' + wd.ds + '\',\'' + it.studentId + '\',\'' + (it.id || '') + '\',\'' + normTime + '\');">' + safeName + timeLabel + stBadge + '</span>';
+            const startBadge = isStartDateMarked(it.studentId, wd.ds)
+              ? '<span class="tbl-start-badge">시작일</span>'
+              : '';
+            return '<span class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" title="클릭하여 출결 상태 변경" onclick="cycleStatusOnDate(\'' + wd.ds + '\',\'' + it.studentId + '\',\'' + (it.id || '') + '\',\'' + normTime + '\');">' + safeName + timeLabel + startBadge + stBadge + '</span>';
           }).join('');
           html += '<td class="' + getBandClass(tKey, true) + '">' + itemsHtml + '</td>';
         });
@@ -1314,80 +1310,9 @@
       wrap.innerHTML = html;
     }
 
-    function getColorBarsForDate(dateStr) {
-      const bars = [];
-      const entries = getEntriesForDate(dateStr, false, false);
-      entries.forEach(ent => {
-        const st = findAnyStudent(ent.studentId);
-        if (!st || !isStudentActiveOnDate(st, dateStr)) return;
-        const isDesignated = isDesignatedDowOnDate(st, dateStr);
-        const hasRecordedStatus = normalizeStatusValue(ent.status) !== 'none';
-        if (isDesignated || hasRecordedStatus) {
-          bars.push(getStudentColor(st));
-        }
-      });
-      return bars;
-    }
-
-    function renderCalendar() {
-      const titleEl = document.getElementById('monthTitle');
-      const grid = document.getElementById('calendarGrid');
-      if (!titleEl || !grid) return;
-
-      titleEl.textContent = currentYear + '년 ' + (currentMonth + 1) + '월';
-      grid.innerHTML = '';
-      DOW_NAMES.forEach((d, idx) => {
-        const el = document.createElement('div');
-        el.className = 'dow' + (idx === 0 ? ' sun' : idx === 6 ? ' sat' : '');
-        el.textContent = d;
-        grid.appendChild(el);
-      });
-
-      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
-      const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
-      const todayStr = getTodayStr();
-
-      for (let i = 0; i < firstDay; i++) {
-        const empty = document.createElement('div');
-        empty.className = 'day empty';
-        grid.appendChild(empty);
-      }
-
-      for (let day = 1; day <= lastDate; day++) {
-        const dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-        const cell = document.createElement('div');
-        cell.className = 'day';
-        if (dateStr === todayStr) cell.classList.add('today');
-        if (dateStr === selectedDate) cell.classList.add('selected');
-        cell.onclick = () => { selectedDate = dateStr; renderAll(); };
-
-        const num = document.createElement('div');
-        num.className = 'day-num';
-        num.textContent = day;
-        cell.appendChild(num);
-
-        const hasMemo = (state.memos[dateStr] && state.memos[dateStr].trim()) || state.students.some(s => getPersonalMemo(s.id, dateStr).trim());
-        if (hasMemo) {
-          const dot = document.createElement('span');
-          dot.className = 'memo-dot';
-          cell.appendChild(dot);
-        }
-
-        getColorBarsForDate(dateStr).forEach(col => {
-          const bar = document.createElement('div');
-          bar.className = 'color-bar';
-          bar.style.background = col.bg;
-          bar.style.borderColor = col.fg;
-          cell.appendChild(bar);
-        });
-
-        grid.appendChild(cell);
-      }
-    }
-
     function getActiveSlideInner() {
       if (activeView === 'personal') return document.getElementById('personalCalSlideInner');
-      return document.getElementById('allCalSlideInner');
+      return document.getElementById('weekSlideInner');
     }
 
     function applyMonthDelta() {
@@ -1431,8 +1356,8 @@
       }, 135);
     }
 
-    function attachMonthSwipe(el) {
-      if (!el) return;
+    function attachHorizontalSwipe(el, onSwipeDir) {
+      if (!el || typeof onSwipeDir !== 'function') return;
       let startX = 0;
       let startY = 0;
       let tracking = false;
@@ -1440,7 +1365,7 @@
       el.addEventListener('touchstart', e => {
         if (!e.touches || e.touches.length !== 1) return;
         const target = e.target;
-        if (target && target.closest && target.closest('button, input, textarea, select')) {
+        if (target && target.closest && target.closest('button, input, textarea, select, .tbl-item')) {
           tracking = false;
           return;
         }
@@ -1457,99 +1382,11 @@
         const dx = endX - startX;
         const dy = endY - startY;
         if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx) * 1.2) return;
-        if (dx < 0) changeMonth(1);
-        else changeMonth(-1);
+        if (dx < 0) onSwipeDir(1);
+        else onSwipeDir(-1);
       }, { passive:true });
 
       el.addEventListener('touchcancel', () => { tracking = false; }, { passive:true });
-    }
-
-    function getSelectableLessonsForDate(dateStr) {
-      const list = getEntriesForDate(dateStr, false, false);
-      const presentStudentIds = {};
-      list.forEach(it => { presentStudentIds[it.studentId] = true; });
-
-      state.students.forEach(st => {
-        if (isStudentActiveOnDate(st, dateStr) && !presentStudentIds[st.id]) {
-          list.push({ id:'', studentId:st.id, time:resolveTimeForStudentOnDate(st, dateStr), status:'none' });
-        }
-      });
-
-      list.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-      return list;
-    }
-
-    function renderSelectedDay() {
-      const titleEl = document.getElementById('selectedDateTitle');
-      const memoEl = document.getElementById('dayMemo');
-      const container = document.getElementById('dayLessonList');
-      if (!titleEl || !memoEl || !container) return;
-
-      titleEl.textContent = selectedDate + ' 레슨 현황';
-      memoEl.value = state.memos[selectedDate] || '';
-
-      if (state.students.length === 0) {
-        container.innerHTML = '<div style="color:var(--sub);font-size:16px;padding:8px 0;">등록된 레슨자가 없습니다. 상단 [+ 레슨자]를 눌러 회원을 등록해주세요.</div>';
-        return;
-      }
-
-      const list = getSelectableLessonsForDate(selectedDate);
-      if (list.length === 0) {
-        container.innerHTML = '<div style="color:var(--sub);font-size:16px;padding:8px 0;">해당 날짜에 표시할 레슨 일정이 없습니다.</div>';
-        return;
-      }
-      container.innerHTML = '';
-
-      list.forEach(item => {
-        const st = findAnyStudent(item.studentId);
-        const col = getStudentColor(st);
-        const curStatus = normalizeStatusValue(item.status);
-        const isDesignated = st ? isDesignatedDowOnDate(st, selectedDate) : false;
-        const startMarked = isStartDateMarked(item.studentId, selectedDate);
-        const pMemo = getPersonalMemo(item.studentId, selectedDate).trim();
-        const tStr = item.time || '19:00';
-
-        const row = document.createElement('div');
-        row.className = 'lesson-item';
-        row.innerHTML =
-          '<div class="lesson-top">' +
-            '<div class="lesson-info">' +
-              '<strong>' + tStr + ' · <span class="clickable-name" style="color:' + col.fg + ';" onclick="openPersonalForStudent(\'' + item.studentId + '\')">' + (st ? st.name : '(삭제된 레슨자)') + '</span>' + (!isDesignated ? ' <span style="font-size:13.5px;color:var(--sub);">(지정요일 외)</span>' : '') + (startMarked ? ' <span style="font-size:13.5px;color:#1d4ed8;">[시작일]</span>' : '') + '</strong>' +
-              '<span>회차 ' + (st ? st.remain + '회' : '-') + ' · ' + statusLabel(curStatus) + (pMemo ? (' · 메모: ' + escapeHtmlText(pMemo)) : '') + '</span>' +
-            '</div>' +
-            '<button type="button" class="danger" onclick="removeSchedule(\'' + (item.id || '') + '\',\'' + item.studentId + '\',\'' + tStr + '\')">삭제</button>' +
-          '</div>' +
-          '<div class="status-btns">' +
-            '<button type="button" class="' + (curStatus === 'none' ? 'active-none' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'none\',\'' + (item.id || '') + '\',\'' + tStr + '\')">빈칸(미반영)</button>' +
-            '<button type="button" class="' + (curStatus === 'done' ? 'active-done' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'done\',\'' + (item.id || '') + '\',\'' + tStr + '\')">출석</button>' +
-            '<button type="button" class="' + (curStatus === 'makeup' ? 'active-makeup' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'makeup\',\'' + (item.id || '') + '\',\'' + tStr + '\')">보강</button>' +
-            '<button type="button" class="' + (curStatus === 'off_personal' ? 'active-off-personal' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'off_personal\',\'' + (item.id || '') + '\',\'' + tStr + '\')">휴강(개인)</button>' +
-            '<button type="button" class="' + (curStatus === 'off_court' ? 'active-off-court' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + item.studentId + '\',\'off_court\',\'' + (item.id || '') + '\',\'' + tStr + '\')">휴강(코트)</button>' +
-            '<button type="button" class="' + (startMarked ? 'active-start-date' : '') + '" onclick="toggleStartDateOnDate(\'' + item.studentId + '\',\'' + selectedDate + '\')">시작일</button>' +
-          '</div>';
-        container.appendChild(row);
-      });
-    }
-
-    function removeSchedule(schedId, studentId, slotTime) {
-      const list = state.schedules[selectedDate] || [];
-      const idx = list.findIndex(i => (schedId && i.id === schedId) || (!schedId && i.studentId === studentId && (!slotTime || i.time === slotTime)));
-      if (idx > -1) {
-        list.splice(idx, 1);
-        if (list.length === 0) delete state.schedules[selectedDate];
-        saveState();
-        renderAll();
-      }
-    }
-
-    function saveDayMemo() {
-      const memoEl = document.getElementById('dayMemo');
-      if (!memoEl) return;
-      const val = memoEl.value;
-      if (val.trim()) state.memos[selectedDate] = val;
-      else delete state.memos[selectedDate];
-      saveState();
-      renderCalendar();
     }
 
     function renderStudents() {
@@ -1761,36 +1598,6 @@
       renderAll();
     }
 
-    function fillStudentSelect(selectId) {
-      const sel = document.getElementById(selectId);
-      sel.innerHTML = '';
-      state.students.forEach(st => {
-        const opt = document.createElement('option');
-        opt.value = st.id;
-        opt.textContent = st.name + ' (' + st.remain + '회)';
-        sel.appendChild(opt);
-      });
-    }
-    function syncSchedTimeWithStudent() {
-      const st = state.students.find(s => s.id === document.getElementById('schedStudent').value);
-      if (st) document.getElementById('schedTime').value = resolveTimeForStudentOnDate(st, selectedDate);
-    }
-    function openScheduleModal() {
-      if (state.students.length === 0) return openStudentModal();
-      document.getElementById('schedDateLabel').textContent = selectedDate;
-      fillStudentSelect('schedStudent');
-      syncSchedTimeWithStudent();
-      openModal('scheduleModal');
-    }
-    function addSingleSchedule() {
-      const studentId = document.getElementById('schedStudent').value;
-      const time = normalizeTimeString(document.getElementById('schedTime').value, '19:00');
-      if (!studentId) return;
-      if (!state.schedules[selectedDate]) state.schedules[selectedDate] = [];
-      state.schedules[selectedDate].push({ id:'sc_' + Date.now(), studentId, time, status:'none' });
-      saveState(); closeModal('scheduleModal'); renderAll();
-    }
-
     function toggleDowBtn(btn) {
       readCurrentModalDowTimes();
       btn.classList.toggle('selected');
@@ -1956,8 +1763,6 @@
     }
 
     function renderAll() {
-      try { renderCalendar(); } catch (e) {}
-      try { renderSelectedDay(); } catch (e) {}
       try { renderStudents(); } catch (e) {}
       try { if (activeView === 'personal') renderPersonalCalendarView(); } catch (e) {}
       try { if (activeView === 'timetable') renderWeeklyTable(); } catch (e) {}
@@ -1967,8 +1772,8 @@
       if (appInitialized) return;
       appInitialized = true;
       loadState();
-      attachMonthSwipe(document.getElementById('allCalendarSwipeCard'));
-      attachMonthSwipe(document.getElementById('personalCalendarSwipeCard'));
+      attachHorizontalSwipe(document.getElementById('timetableSwipeCard'), shiftWeek);
+      attachHorizontalSwipe(document.getElementById('personalCalendarSwipeCard'), changeMonth);
       switchView(activeView);
       try {
         const c = document.createElement('canvas'); c.width = 180; c.height = 180;
