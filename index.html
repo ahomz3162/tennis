@@ -17,18 +17,18 @@
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
     html, body {
       width:100%; max-width:100%; min-height:100vh; overflow-x:hidden; margin:0;
-      padding:env(safe-area-inset-top) 6px calc(env(safe-area-inset-bottom) + 36px);
+      padding:env(safe-area-inset-top) 6px calc(env(safe-area-inset-bottom) + 32px);
       font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
-      background:var(--bg); color:var(--text); font-size:19px; line-height:1.5;
+      background:var(--bg); color:var(--text); font-size:18px; line-height:1.45;
     }
-    header { display:flex; justify-content:space-between; align-items:center; padding:12px 4px 10px; gap:6px; }
-    header h1 { margin:0; font-size:24px; font-weight:900; color:var(--primary); }
-    .save-badge { font-size:14px; font-weight:800; padding:6px 11px; border-radius:999px; background:var(--primary-light); color:var(--primary); white-space:nowrap; }
-    .toolbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:8px; }
-    .sub-toolbar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-bottom:10px; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:10px 4px 8px; gap:6px; }
+    header h1 { margin:0; font-size:22px; font-weight:900; color:var(--primary); }
+    .save-badge { font-size:13px; font-weight:800; padding:5px 10px; border-radius:999px; background:var(--primary-light); color:var(--primary); white-space:nowrap; }
+    .toolbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:7px; }
+    .sub-toolbar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-bottom:8px; }
     button {
       min-width:0; border:1px solid var(--border); background:var(--card); color:var(--text);
-      padding:12px 6px; border-radius:11px; font-size:15.5px; font-weight:800; cursor:pointer;
+      padding:10px 6px; border-radius:10px; font-size:14.5px; font-weight:800; cursor:pointer;
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
     button:active { opacity:0.75; }
@@ -36,10 +36,10 @@
     button.renew-btn { background:var(--blue-light); color:var(--blue); border-color:#93c5fd; }
     button.sub-active { background:#111827; color:#fff; border-color:#111827; }
     button.danger { color:var(--danger); border-color:#fca5a5; background:#fef2f2; }
-    .card { width:100%; background:var(--card); border-radius:15px; padding:11px; margin-bottom:12px; box-shadow:0 1px 4px rgba(0,0,0,0.06); overflow:hidden; }
-    .cal-nav { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:5px; }
-    .cal-nav h2 { margin:0; font-size:21px; font-weight:900; text-align:center; flex:1; }
-    .cal-nav button { padding:10px; font-size:15px; flex-shrink:0; }
+    .card { width:100%; background:var(--card); border-radius:14px; padding:9px; margin-bottom:10px; box-shadow:0 1px 4px rgba(0,0,0,0.06); overflow:hidden; }
+    .cal-nav { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; gap:5px; }
+    .cal-nav h2 { margin:0; font-size:18px; font-weight:900; text-align:center; flex:1; }
+    .cal-nav button { padding:8px 9px; font-size:13.5px; flex-shrink:0; }
 
     /* 가로 슬라이드 애니메이션 (월별·주별 공용) */
     .cal-slide-stage { overflow:hidden; width:100%; }
@@ -66,32 +66,28 @@
       opacity:0.08;
     }
 
-    .dow { font-size:15.5px; font-weight:900; color:var(--sub); padding-bottom:5px; }
+    .dow { font-size:15px; font-weight:900; color:var(--sub); padding-bottom:4px; }
     .dow.sun { color:var(--danger); }
     .dow.sat { color:var(--blue); }
     .day {
-      min-width:0; min-height:92px; border:1px solid var(--border); border-radius:9px; padding:4px 3px;
-      display:flex; flex-direction:column; align-items:stretch; background:#fff; position:relative; gap:4px; cursor:pointer; overflow:hidden;
+      min-width:0; min-height:84px; border:1px solid var(--border); border-radius:9px; padding:4px 3px;
+      display:flex; flex-direction:column; align-items:stretch; background:#fff; position:relative; gap:3px; cursor:pointer; overflow:hidden;
     }
-    .day.empty { border:none; background:transparent; min-height:46px; cursor:default; }
+    .day.empty { border:none; background:transparent; min-height:42px; cursor:default; }
     .day.today { border:2px solid var(--primary); }
     .day.selected { outline:3px solid #111827; }
 
-    /* 개인달력 전용: 지정 요일/일정 입력 열은 가로를 넓히고 빈 열은 가로를 좁히며 세로 높이는 줄맞춤 */
+    /* 개인달력 전용 */
     .personal-cal-wrap { display:flex; flex-direction:column; gap:4px; }
     .personal-dow-row { display:grid; gap:3px; text-align:center; }
-    .personal-dow-row .dow.col-narrow { font-size:13.5px; }
+    .personal-dow-row .dow.col-narrow { font-size:13px; }
     .personal-week-row { display:grid; gap:3px; align-items:stretch; }
     .personal-week-row .day {
-      min-height:76px; padding:5px 3px; gap:3px; justify-content:flex-start; align-items:stretch;
+      min-height:74px; padding:5px 3px; gap:3px; justify-content:flex-start; align-items:stretch;
     }
-    .personal-week-row .day.empty { min-height:44px; padding:0; }
-    .personal-week-row .day.col-narrow {
-      padding:5px 1px; align-items:center;
-    }
-    .personal-week-row .day.col-narrow .day-num {
-      font-size:14px;
-    }
+    .personal-week-row .day.empty { min-height:42px; padding:0; }
+    .personal-week-row .day.col-narrow { padding:5px 1px; align-items:center; }
+    .personal-week-row .day.col-narrow .day-num { font-size:13.5px; }
     .personal-week-row .day.col-wide .name-line,
     .personal-week-row .day.col-wide .status-line,
     .personal-week-row .day.col-wide .mark-start,
@@ -100,32 +96,44 @@
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis; word-break:normal;
     }
 
-    .day-num { font-size:15.5px; font-weight:900; text-align:center; line-height:1.25; margin-bottom:2px; }
-    .mark-start { font-size:12px; line-height:1.25; padding:2px 4px; border-radius:5px; background:#1d4ed8; color:#fff; text-align:center; font-weight:900; }
-    .mark-pay-cash { font-size:12px; line-height:1.25; padding:2px 4px; border-radius:5px; background:#047857; color:#fff; text-align:center; font-weight:900; }
-    .mark-pay-card { font-size:12px; line-height:1.25; padding:2px 4px; border-radius:5px; background:#7c3aed; color:#fff; text-align:center; font-weight:900; }
-    .name-line { font-size:13.5px; line-height:1.25; padding:2px 4px; border-radius:5px; text-align:center; font-weight:900; border:1px solid rgba(0,0,0,0.12); word-break:break-all; }
-    .status-line { font-size:12px; line-height:1.25; padding:2px 4px; border-radius:5px; text-align:center; font-weight:900; word-break:break-all; }
+    .day-num { font-size:15px; font-weight:900; text-align:center; line-height:1.2; margin-bottom:1px; }
+    .mark-start { font-size:11.5px; line-height:1.2; padding:2px 3px; border-radius:5px; background:#1d4ed8; color:#fff; text-align:center; font-weight:900; }
+    .mark-pay-cash { font-size:11.5px; line-height:1.2; padding:2px 3px; border-radius:5px; background:#047857; color:#fff; text-align:center; font-weight:900; }
+    .mark-pay-card { font-size:11.5px; line-height:1.2; padding:2px 3px; border-radius:5px; background:#7c3aed; color:#fff; text-align:center; font-weight:900; }
+    .name-line { font-size:13px; line-height:1.2; padding:2px 3px; border-radius:5px; text-align:center; font-weight:900; border:1px solid rgba(0,0,0,0.12); word-break:break-all; }
+    .status-line { font-size:11.5px; line-height:1.2; padding:2px 3px; border-radius:5px; text-align:center; font-weight:900; word-break:break-all; }
     .st-chip-done { background:#dcfce7; color:#166534; }
     .st-chip-makeup { background:#dbeafe; color:#1d4ed8; }
     .st-chip-off_personal { background:#fef3c7; color:#92400e; }
     .st-chip-off_court { background:#ede9fe; color:#5b21b6; }
     .memo-dot { width:8px; height:8px; border-radius:50%; background:var(--accent); position:absolute; top:3px; right:3px; }
-    .section-title { font-size:19.5px; font-weight:900; margin:0 0 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .section-title { font-size:18.5px; font-weight:900; margin:0 0 9px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     .clickable-name { text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
-    .student-chip-bar { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
-    .student-chip { padding:9px 14px; border-radius:999px; border:1px solid var(--border); background:#f9fafb; font-size:15.5px; font-weight:900; cursor:pointer; }
+    .student-chip-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+    .student-chip { padding:8px 12px; border-radius:999px; border:1px solid var(--border); background:#f9fafb; font-size:14.5px; font-weight:900; cursor:pointer; }
     .student-chip.active { outline:3px solid #111827; }
-    .legend-row { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px; font-size:14.5px; font-weight:800; align-items:center; }
-    .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--border); border-radius:10px; }
-    table.weekly-table { width:100%; min-width:620px; border-collapse:separate; border-spacing:0; table-layout:fixed; font-size:14px; }
-    table.weekly-table th, table.weekly-table td { border-right:1px solid var(--border); border-bottom:1px solid var(--border); padding:4px; vertical-align:top; height:40px; }
-    table.weekly-table thead th { border-top:1px solid var(--border); background:#f8fafc; font-weight:900; text-align:center; height:auto; padding:7px 3px; font-size:14.5px; }
-    table.weekly-table th.time-col, table.weekly-table td.time-cell {
-      width:66px; min-width:66px; border-left:1px solid var(--border); text-align:center; vertical-align:middle;
-      font-weight:900; white-space:nowrap; font-size:14px; position:sticky; left:0; z-index:2; box-shadow:2px 0 4px rgba(0,0,0,0.06);
+    .legend-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:13.5px; font-weight:800; align-items:center; }
+
+    /* 타임라인 주간표: 한 화면에 들어오는 30분 단위 컴팩트 레이아웃 */
+    .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--border); border-radius:9px; background:#fff; }
+    table.weekly-table { width:100%; min-width:0; border-collapse:separate; border-spacing:0; table-layout:fixed; font-size:11.5px; }
+    table.weekly-table th, table.weekly-table td {
+      border-right:1px solid #e5e7eb; border-bottom:1px solid #e5e7eb;
+      padding:1px 2px; vertical-align:middle; height:26px;
     }
-    table.weekly-table th.time-col { background:#f8fafc; z-index:3; }
+    table.weekly-table th:last-child, table.weekly-table td:last-child { border-right:none; }
+    table.weekly-table tbody tr:last-child td { border-bottom:none; }
+    table.weekly-table thead th {
+      background:#f8fafc; font-weight:900; text-align:center;
+      height:auto; padding:4px 1px; font-size:12px; line-height:1.15;
+    }
+    table.weekly-table th.time-col, table.weekly-table td.time-cell {
+      width:46px; min-width:46px; max-width:46px;
+      border-right:1px solid #cbd5e1; text-align:center; vertical-align:middle;
+      font-weight:900; white-space:nowrap; font-size:11px; letter-spacing:-0.4px;
+      padding:0 1px;
+    }
+    table.weekly-table th.time-col { background:#f1f5f9; font-size:11px; }
     .band-morning { background:#e0f2fe; color:#0369a1; }
     .band-afternoon { background:#fef9c3; color:#a16207; }
     .band-evening { background:#dcfce7; color:#15803d; }
@@ -135,46 +143,49 @@
     .cell-evening { background:#f7fdf9; }
     .cell-night { background:#faf8ff; }
     .tbl-item {
-      display:block; margin-bottom:3px; padding:3px 5px; border-radius:6px; font-size:13px; font-weight:900;
-      line-height:1.25; cursor:pointer; word-break:break-all; border:1px solid rgba(0,0,0,0.12);
+      display:block; margin:1px 0; padding:1px 3px; border-radius:4px;
+      font-size:10.5px; font-weight:900; line-height:1.15; cursor:pointer;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      border:1px solid rgba(0,0,0,0.12);
     }
     .tbl-item:active { opacity:0.75; }
     .tbl-item:last-child { margin-bottom:0; }
     .tbl-status-badge {
-      display:inline-block; margin-left:3px; padding:1px 4px; border-radius:4px;
-      font-size:11.5px; font-weight:900; background:rgba(255,255,255,0.82); color:#111827;
+      display:inline-block; margin-left:2px; padding:0 2px; border-radius:3px;
+      font-size:9.5px; font-weight:900; background:rgba(255,255,255,0.86); color:#111827;
     }
     .tbl-start-badge {
-      display:inline-block; margin-left:3px; padding:1px 4px; border-radius:4px;
-      font-size:11px; font-weight:900; background:#1d4ed8; color:#fff;
+      display:inline-block; margin-left:2px; padding:0 2px; border-radius:3px;
+      font-size:9.5px; font-weight:900; background:#1d4ed8; color:#fff;
     }
-    .color-legend { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; font-size:14px; font-weight:800; align-items:center; }
-    .legend-pill { padding:5px 10px; border-radius:7px; border:1px solid var(--border); }
+    .color-legend { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px; font-size:11.5px; font-weight:800; align-items:center; }
+    .legend-pill { padding:2px 7px; border-radius:6px; border:1px solid var(--border); line-height:1.25; }
     .legend-pill.mark-start { border-color:#1d4ed8; background:#1d4ed8; color:#fff; }
-    .lesson-item { display:flex; flex-direction:column; padding:13px 0; border-bottom:1px solid var(--border); gap:10px; }
+
+    .lesson-item { display:flex; flex-direction:column; padding:12px 0; border-bottom:1px solid var(--border); gap:9px; }
     .lesson-item:last-child { border-bottom:none; }
     .lesson-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    .lesson-info strong { font-size:18px; display:block; font-weight:900; }
-    .lesson-info span { font-size:15.5px; color:var(--sub); font-weight:700; }
-    .status-btns { display:flex; gap:6px; flex-wrap:wrap; }
-    .status-btns button { padding:9px 12px; font-size:14.5px; }
+    .lesson-info strong { font-size:17px; display:block; font-weight:900; }
+    .lesson-info span { font-size:14.5px; color:var(--sub); font-weight:700; }
+    .status-btns { display:flex; gap:5px; flex-wrap:wrap; }
+    .status-btns button { padding:8px 10px; font-size:13.5px; }
     .status-btns button.active-none { background:#374151; color:#fff; border-color:#374151; }
     .status-btns button.active-done { background:#16a34a; color:#fff; border-color:#16a34a; }
     .status-btns button.active-makeup { background:#2563eb; color:#fff; border-color:#2563eb; }
     .status-btns button.active-off-personal { background:#d97706; color:#fff; border-color:#d97706; }
     .status-btns button.active-off-court { background:#7c3aed; color:#fff; border-color:#7c3aed; }
     .status-btns button.active-start-date { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
-    .cycle-btn { padding:10px 13px; font-size:15px; font-weight:900; border-radius:9px; }
+    .cycle-btn { padding:9px 12px; font-size:14px; font-weight:900; border-radius:9px; }
     .cycle-btn.st-none { background:#f9fafb; color:#374151; border-color:#9ca3af; }
     .cycle-btn.st-done { background:#dcfce7; color:#166534; border-color:#86efac; }
     .cycle-btn.st-makeup { background:#dbeafe; color:#1d4ed8; border-color:#93c5fd; }
     .cycle-btn.st-off_personal { background:#fef3c7; color:#92400e; border-color:#fcd34d; }
     .cycle-btn.st-off_court { background:#ede9fe; color:#5b21b6; border-color:#c4b5fd; }
     textarea, input, select {
-      width:100%; max-width:100%; padding:13px; border:1px solid var(--border); border-radius:11px;
-      font-size:18px; font-family:inherit; background:#fff; font-weight:600;
+      width:100%; max-width:100%; padding:12px; border:1px solid var(--border); border-radius:11px;
+      font-size:17px; font-family:inherit; background:#fff; font-weight:600;
     }
-    textarea { min-height:92px; resize:vertical; }
+    textarea { min-height:84px; resize:vertical; }
     .dow-time-list { margin-top:10px; display:flex; flex-direction:column; gap:10px; }
     .dow-time-card { border:1px solid var(--border); border-radius:11px; padding:10px; background:#f9fafb; }
     .dow-time-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
@@ -184,14 +195,14 @@
     .dow-slot-item { display:flex; align-items:center; gap:6px; }
     .dow-slot-item input[type="time"] { flex:1; padding:9px 10px; font-size:16.5px; }
     .dow-slot-item button { padding:9px 12px; font-size:15px; flex-shrink:0; }
-    .student-row { display:flex; flex-direction:column; gap:10px; padding:14px 0; border-bottom:1px solid var(--border); }
+    .student-row { display:flex; flex-direction:column; gap:9px; padding:12px 0; border-bottom:1px solid var(--border); }
     .student-row:last-child { border-bottom:none; }
     .student-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-    .student-meta { font-size:15.5px; color:var(--sub); margin-top:5px; line-height:1.55; word-break:break-word; font-weight:700; }
-    .remain-tag { font-weight:900; color:var(--primary); background:var(--primary-light); padding:6px 12px; border-radius:9px; font-size:16px; white-space:nowrap; flex-shrink:0; }
+    .student-meta { font-size:14.5px; color:var(--sub); margin-top:4px; line-height:1.5; word-break:break-word; font-weight:700; }
+    .remain-tag { font-weight:900; color:var(--primary); background:var(--primary-light); padding:5px 11px; border-radius:9px; font-size:15px; white-space:nowrap; flex-shrink:0; }
     .remain-tag.low { color:var(--danger); background:#fee2e2; }
-    .student-actions { display:flex; gap:7px; justify-content:flex-end; flex-wrap:wrap; }
-    .student-actions button { padding:9px 13px; font-size:14.5px; }
+    .student-actions { display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap; }
+    .student-actions button { padding:8px 12px; font-size:14px; }
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.52); z-index:999; align-items:flex-start; justify-content:center; padding:12px; overflow-y:auto; }
     .modal-backdrop.open { display:flex; }
     .modal-box { width:100%; max-width:450px; background:#fff; border-radius:16px; padding:18px; margin:12px 0 24px; box-shadow:0 12px 32px rgba(0,0,0,0.28); }
@@ -228,8 +239,8 @@
     <button type="button" onclick="exportBackup()">백업 저장</button>
   </div>
 
-  <div style="margin-bottom:10px;display:flex;justify-content:flex-end;">
-    <button type="button" style="padding:9px 14px;font-size:14.5px;" onclick="triggerBackupImport()">백업 파일 불러오기(복원)</button>
+  <div style="margin-bottom:8px;display:flex;justify-content:flex-end;">
+    <button type="button" style="padding:8px 13px;font-size:13.5px;" onclick="triggerBackupImport()">백업 파일 불러오기(복원)</button>
     <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
   </div>
 
@@ -240,10 +251,10 @@
       <button type="button" onclick="shiftWeek(1)">다음주 ▶</button>
     </div>
     <div class="color-legend">
-      <span class="legend-pill band-morning">오전 (08~11시)</span>
-      <span class="legend-pill band-afternoon">오후 (12~17시)</span>
-      <span class="legend-pill band-evening">저녁 (18~20시)</span>
-      <span class="legend-pill band-night">야간 (21시)</span>
+      <span class="legend-pill band-morning">오전 08~11:30</span>
+      <span class="legend-pill band-afternoon">오후 12~17:30</span>
+      <span class="legend-pill band-evening">저녁 18~20:30</span>
+      <span class="legend-pill band-night">야간 21~21:30</span>
       <span class="legend-pill mark-start">시작일</span>
     </div>
     <div class="cal-slide-stage">
@@ -291,7 +302,7 @@
   <div class="card">
     <div class="section-title">
       <span>레슨자 목록 (수동 회차 관리)</span>
-      <span style="font-size:15.5px;color:var(--sub);" id="studentCount">0명</span>
+      <span style="font-size:15px;color:var(--sub);" id="studentCount">0명</span>
     </div>
     <div id="studentList"></div>
   </div>
@@ -416,7 +427,7 @@
     const DOW_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
     const DOW_ORDER_MODAL = [1, 2, 3, 4, 5, 6, 0];
     const TIMELINE_MIN_MINUTES = 8 * 60;
-    const TIMELINE_MAX_MINUTES = 21 * 60;
+    const TIMELINE_MAX_MINUTES = 21 * 60 + 30;
 
     function formatDateObj(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     function getTodayStr() { return formatDateObj(new Date()); }
@@ -1256,7 +1267,7 @@
         const dt = new Date(mondayDt.getFullYear(), mondayDt.getMonth(), mondayDt.getDate() + i);
         weekDates.push({ ds:formatDateObj(dt), dow:dowsKor[i] });
       }
-      rangeTitle.textContent = weekDates[0].ds.slice(5) + ' ~ ' + weekDates[6].ds.slice(5) + ' 주간표 (08~21시)';
+      rangeTitle.textContent = weekDates[0].ds.slice(5) + ' ~ ' + weekDates[6].ds.slice(5) + ' (30분 단위)';
 
       const slots = [];
       for (let mins = TIMELINE_MIN_MINUTES; mins <= TIMELINE_MAX_MINUTES; mins += 30) {
@@ -1279,7 +1290,7 @@
         const thStyle = isToday
           ? 'background:#e8f5ee;color:#1b6b43;'
           : (isSelected ? 'background:#eff6ff;color:#1d4ed8;' : '');
-        html += '<th style="' + thStyle + '">' + wd.dow + '<br/><span style="font-size:12.5px;font-weight:700;">' + wd.ds.slice(5) + '</span></th>';
+        html += '<th style="' + thStyle + '">' + wd.dow + '<br/><span style="font-size:10px;font-weight:700;">' + wd.ds.slice(5) + '</span></th>';
       });
       html += '</tr></thead><tbody>';
 
@@ -1291,16 +1302,16 @@
             const st = findAnyStudent(it.studentId);
             const col = getStudentColor(st);
             const normTime = normalizeTimeString(it.time, '19:00');
-            const timeLabel = normTime !== tKey ? (' [' + normTime + ']') : '';
+            const timeLabel = normTime !== tKey ? (' ' + normTime) : '';
             const safeName = escapeHtmlText(st ? st.name : '삭제');
             const stNorm = normalizeStatusValue(it.status);
             const stBadge = stNorm !== 'none'
               ? ('<span class="tbl-status-badge st-chip-' + stNorm + '">' + escapeHtmlText(statusShortText(stNorm)) + '</span>')
               : '';
             const startBadge = isStartDateMarked(it.studentId, wd.ds)
-              ? '<span class="tbl-start-badge">시작일</span>'
+              ? '<span class="tbl-start-badge">시작</span>'
               : '';
-            return '<span class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" title="클릭하여 출결 상태 변경" onclick="cycleStatusOnDate(\'' + wd.ds + '\',\'' + it.studentId + '\',\'' + (it.id || '') + '\',\'' + normTime + '\');">' + safeName + timeLabel + startBadge + stBadge + '</span>';
+            return '<span class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" title="' + safeName + ' ' + normTime + '" onclick="cycleStatusOnDate(\'' + wd.ds + '\',\'' + it.studentId + '\',\'' + (it.id || '') + '\',\'' + normTime + '\');">' + safeName + timeLabel + startBadge + stBadge + '</span>';
           }).join('');
           html += '<td class="' + getBandClass(tKey, true) + '">' + itemsHtml + '</td>';
         });
@@ -1414,8 +1425,8 @@
         row.innerHTML =
           '<div class="student-top">' +
             '<div>' +
-              '<strong style="font-size:18.5px;"><span class="clickable-name" style="color:' + col.fg + ';background:' + col.bg + ';padding:3px 9px;border-radius:7px;" onclick="openPersonalForStudent(\'' + st.id + '\')">' + st.name + '</span></strong>' +
-              '<span style="font-size:15.5px;color:var(--sub);margin-left:6px;font-weight:800;">' + schedSummary + '</span>' +
+              '<strong style="font-size:18px;"><span class="clickable-name" style="color:' + col.fg + ';background:' + col.bg + ';padding:3px 9px;border-radius:7px;" onclick="openPersonalForStudent(\'' + st.id + '\')">' + st.name + '</span></strong>' +
+              '<span style="font-size:14.5px;color:var(--sub);margin-left:6px;font-weight:800;">' + schedSummary + '</span>' +
               '<div class="student-meta">' +
                 (effText ? ('시작·적용일: <strong>' + effText + '</strong>부터<br/>') : '') +
                 (starts.length > 0 ? ('시작일 표시: <strong>' + starts.join(', ') + '</strong><br/>') : '') +
