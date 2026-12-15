@@ -154,37 +154,54 @@
       -webkit-user-select:none; user-select:none;
     }
 
-    /* 일별 타임라인: 30분 단위 고정 높이·빈 박스 고정 크기·가로 다 채움·세부사항 및 마킹 버튼 */
-    .daily-quick-actions {
-      display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px; align-items:center;
+    /* 일별 타임라인: 30분 단위 고정 높이·빈 박스 고정 크기·가로 다 채움·선택 및 2버튼 마킹 */
+    .daily-control-bar {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;
+      margin-bottom:7px; padding:7px 8px; border-radius:10px; background:#f8fafc; border:1px solid var(--border);
     }
-    .daily-quick-label {
-      font-size:12px; font-weight:900; color:var(--sub); margin-right:2px;
+    .daily-selected-label {
+      font-size:12.5px; font-weight:900; color:#111827;
+      overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 1 130px; min-width:0;
     }
+    .daily-action-btns {
+      display:flex; align-items:center; gap:5px; flex-shrink:0;
+    }
+    .daily-cmd-btn {
+      padding:7px 10px; font-size:12.5px; font-weight:900; border-radius:8px;
+      border:1px solid var(--border); background:#fff; color:#111827;
+    }
+    .daily-cmd-btn.active-time { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
+    .daily-cmd-btn.active-pay-cash { background:#047857; color:#fff; border-color:#047857; }
+    .daily-cmd-btn.active-pay-card { background:#7c3aed; color:#fff; border-color:#7c3aed; }
+
     table.daily-table th.time-col, table.daily-table td.time-cell {
       width:52px; min-width:52px; max-width:52px;
-      font-size:12px; letter-spacing:-0.3px; height:68px;
+      font-size:12px; letter-spacing:-0.3px; height:64px;
     }
     table.daily-table thead th { font-size:14px; padding:7px 4px; }
-    table.daily-table td.daily-slot-cell { padding:4px; height:68px; min-height:68px; vertical-align:middle; }
+    table.daily-table td.daily-slot-cell { padding:4px; height:64px; min-height:64px; vertical-align:middle; }
     .daily-slot-box {
-      display:flex; flex-wrap:wrap; gap:5px; width:100%; height:58px; min-height:58px; align-items:stretch;
+      display:flex; flex-wrap:wrap; gap:5px; width:100%; height:54px; min-height:54px; align-items:stretch;
     }
     .daily-empty-box {
-      flex:1 1 100%; width:100%; height:58px; min-height:58px;
+      flex:1 1 100%; width:100%; height:54px; min-height:54px;
       border:1px dashed rgba(107,114,128,0.45); border-radius:8px;
       background:rgba(255,255,255,0.55); display:flex; align-items:center; justify-content:center;
       font-size:12px; font-weight:800; color:#6b7280;
     }
     .tbl-item.daily-item {
-      flex:1 1 110px; width:100%; min-width:110px; max-width:100%; height:58px; min-height:58px;
-      padding:4px 8px; border-radius:8px; justify-content:center; gap:3px;
+      flex:1 1 110px; width:100%; min-width:110px; max-width:100%; height:54px; min-height:54px;
+      padding:4px 10px; border-radius:8px; justify-content:center; gap:2px;
+    }
+    .tbl-item.daily-item.daily-box-selected {
+      outline:3px solid #111827;
+      outline-offset:-1px;
     }
     .daily-item-top {
       display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%;
     }
     .daily-item-name {
-      font-size:14px; font-weight:900; line-height:1.15;
+      font-size:14.5px; font-weight:900; line-height:1.15;
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
     .daily-item-status {
@@ -192,27 +209,14 @@
       white-space:nowrap; flex-shrink:0;
     }
     .daily-item-meta {
-      display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:nowrap;
-      width:100%; margin-top:1px;
+      display:flex; align-items:center; gap:4px; flex-wrap:nowrap; overflow:hidden;
+      width:100%; margin-top:2px;
     }
-    .daily-meta-left {
-      display:flex; align-items:center; gap:3px; overflow:hidden; flex:1 1 auto; min-width:0;
-    }
-    .daily-meta-btns {
-      display:flex; align-items:center; gap:3px; flex-shrink:0;
-    }
-    .daily-mini-btn {
-      padding:2px 5px; font-size:10px; font-weight:900; line-height:1.15; border-radius:5px;
-      border:1px solid rgba(0,0,0,0.2); background:rgba(255,255,255,0.88); color:#111827;
-    }
-    .daily-mini-btn.active-start-date { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
-    .daily-mini-btn.active-cash { background:#047857; color:#fff; border-color:#047857; }
-    .daily-mini-btn.active-card { background:#7c3aed; color:#fff; border-color:#7c3aed; }
     .daily-badge {
-      padding:1px 5px; border-radius:4px; font-size:10px; font-weight:900; line-height:1.2;
+      padding:1px 6px; border-radius:4px; font-size:10.5px; font-weight:900; line-height:1.2;
       white-space:nowrap; flex-shrink:0;
     }
-    .daily-badge-start { background:#1d4ed8; color:#fff; }
+    .daily-badge-time { background:#1d4ed8; color:#fff; }
     .daily-badge-cash { background:#047857; color:#fff; }
     .daily-badge-card { background:#7c3aed; color:#fff; }
     .daily-badge-memo { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; overflow:hidden; text-overflow:ellipsis; flex:0 1 auto; }
@@ -346,8 +350,8 @@
   </div>
 
   <div class="sub-toolbar">
-    <button type="button" id="menuWeeklyBtn" class="sub-active" onclick="switchView('weekly')">주별</button>
-    <button type="button" id="menuDailyBtn" onclick="switchView('daily')">일별</button>
+    <button type="button" id="menuWeeklyBtn" onclick="switchView('weekly')">주별</button>
+    <button type="button" id="menuDailyBtn" class="sub-active" onclick="switchView('daily')">일별</button>
     <button type="button" id="menuPersonalBtn" onclick="switchView('personal')">개인달력</button>
     <button type="button" onclick="exportBackup()">백업 저장</button>
   </div>
@@ -358,7 +362,7 @@
   </div>
 
   <!-- 주별 타임라인 -->
-  <div id="weeklySwipeCard" class="card">
+  <div id="weeklySwipeCard" class="card" style="display:none;">
     <div class="cal-nav">
       <button type="button" onclick="shiftWeek(-1)">◀ 이전주</button>
       <h2 id="weekRangeTitle"></h2>
@@ -381,8 +385,8 @@
     </div>
   </div>
 
-  <!-- 일별 타임라인 -->
-  <div id="dailySwipeCard" class="card" style="display:none;">
+  <!-- 일별 타임라인 (초기 화면) -->
+  <div id="dailySwipeCard" class="card">
     <div class="cal-nav">
       <button type="button" onclick="shiftDay(-1)">◀ 이전일</button>
       <h2 id="dailyRangeTitle"></h2>
@@ -391,13 +395,18 @@
     <div id="dailyLockBanner" class="lock-banner">
       <span id="dailyLockText">🔒 출결 변경 잠금됨 · 박스를 2초간 길게 누르면 해제</span>
     </div>
-    <div id="dailyStudentActionsBar" class="daily-quick-actions"></div>
+    <div id="dailyControlBar" class="daily-control-bar">
+      <span id="dailySelectedLabel" class="daily-selected-label">박스를 선택하세요</span>
+      <div class="daily-action-btns">
+        <button type="button" id="dailyTimeMarkBtn" class="daily-cmd-btn" onclick="toggleSelectedDailyTimeBadge()">시간대표시</button>
+        <button type="button" id="dailyPayMarkBtn" class="daily-cmd-btn" onclick="toggleSelectedDailyPayment()">결제완료</button>
+      </div>
+    </div>
     <div class="color-legend">
       <span class="legend-pill band-morning">오전 08~11:30</span>
-      <span class="legend-pill band-afternoon">12~17시 지정만</span>
+      <span class="legend-pill band-afternoon">12~16:30 지정만</span>
       <span class="legend-pill band-evening">저녁 17:30~20:30</span>
       <span class="legend-pill band-night">야간 21:00</span>
-      <span class="legend-pill"><span class="legend-dot-start"></span>시작일</span>
     </div>
     <div class="cal-slide-stage">
       <div id="dailySlideInner" class="cal-slide-inner">
@@ -550,21 +559,22 @@
       '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'
     ];
     const AFTERNOON_MIN_BOUND = 12 * 60;
-    const AFTERNOON_MAX_BOUND = 17 * 60;
+    const AFTERNOON_MAX_BOUND = 16 * 60 + 30;
     const HOLD_UNLOCK_MS = 2000;
     const AUTO_RELOCK_MS = 2000;
 
     function formatDateObj(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     function getTodayStr() { return formatDateObj(new Date()); }
     function getMonthKey(y, m) { return y + '-' + String(m + 1).padStart(2, '0'); }
-    function createEmptyState() { return { students:[], archivedStudents:[], schedules:{}, memos:{}, personalMemos:{}, startDates:{}, payments:[] }; }
+    function createEmptyState() { return { students:[], archivedStudents:[], schedules:{}, memos:{}, personalMemos:{}, startDates:{}, payments:[], dailyTimeMarks:{} }; }
 
     let state = createEmptyState();
     let currentYear = new Date().getFullYear();
     let currentMonth = new Date().getMonth();
     let selectedDate = getTodayStr();
-    let activeView = 'weekly';
+    let activeView = 'daily';
     let selectedPersonalId = '';
+    let selectedDailyBox = null;
     let chosenStudentColor = COLOR_SWATCHES[0];
     let modalDowTimesState = {};
     let appInitialized = false;
@@ -706,8 +716,6 @@
 
       el.addEventListener('touchstart', e => {
         if (!e.touches || e.touches.length !== 1) return;
-        const t = e.target;
-        if (t && t.closest && t.closest('button')) return;
         beginAttendancePress(el, lockKey, e.touches[0].clientX, e.touches[0].clientY, actionFn, onShortReleaseFn);
       }, { passive:true });
 
@@ -717,8 +725,6 @@
       }, { passive:true });
 
       el.addEventListener('touchend', e => {
-        const t = e.target;
-        if (t && t.closest && t.closest('button')) return;
         if (suppressNextClick && e.cancelable) e.preventDefault();
         endAttendancePress(onShortReleaseFn);
       }, { passive:false });
@@ -729,8 +735,6 @@
 
       el.addEventListener('mousedown', e => {
         if (e.button !== 0) return;
-        const t = e.target;
-        if (t && t.closest && t.closest('button')) return;
         beginAttendancePress(el, lockKey, e.clientX, e.clientY, actionFn, onShortReleaseFn);
       });
 
@@ -739,9 +743,7 @@
         moveAttendancePress(e.clientX, e.clientY);
       });
 
-      el.addEventListener('mouseup', e => {
-        const t = e.target;
-        if (t && t.closest && t.closest('button')) return;
+      el.addEventListener('mouseup', () => {
         endAttendancePress(onShortReleaseFn);
       });
 
@@ -750,8 +752,6 @@
       });
 
       el.addEventListener('click', e => {
-        const t = e.target;
-        if (t && t.closest && t.closest('button')) return;
         if (suppressNextClick) {
           e.preventDefault();
           e.stopPropagation();
@@ -907,8 +907,9 @@
         method: (p && p.method === 'card') ? 'card' : 'cash',
         amount: Number.isFinite(Number(p && p.amount)) ? Number(p.amount) : 0
       })) : [];
+      const dailyTimeMarks = src.dailyTimeMarks && typeof src.dailyTimeMarks === 'object' ? Object.assign({}, src.dailyTimeMarks) : {};
 
-      return { students, archivedStudents, schedules, memos, personalMemos, startDates, payments };
+      return { students, archivedStudents, schedules, memos, personalMemos, startDates, payments, dailyTimeMarks };
     }
 
     function loadState() {
@@ -1066,6 +1067,37 @@
       renderAll();
     }
 
+    function getDailyBoxMarkKey(dateStr, studentId, normTime) {
+      return dateStr + '__' + studentId + '__' + normTime;
+    }
+    function isDailyTimeMarked(dateStr, studentId, normTime) {
+      return Boolean(state.dailyTimeMarks && state.dailyTimeMarks[getDailyBoxMarkKey(dateStr, studentId, normTime)]);
+    }
+    function toggleSelectedDailyTimeBadge() {
+      if (!selectedDailyBox) return;
+      const { dateStr, studentId, time } = selectedDailyBox;
+      if (!state.dailyTimeMarks) state.dailyTimeMarks = {};
+      const key = getDailyBoxMarkKey(dateStr, studentId, time);
+      if (state.dailyTimeMarks[key]) delete state.dailyTimeMarks[key];
+      else state.dailyTimeMarks[key] = true;
+      saveState();
+      renderDailyTable();
+    }
+    function toggleSelectedDailyPayment() {
+      if (!selectedDailyBox) return;
+      const { dateStr, studentId } = selectedDailyBox;
+      const hasCash = hasPaymentMethodOnDate(studentId, dateStr, 'cash');
+      const hasCard = hasPaymentMethodOnDate(studentId, dateStr, 'card');
+      if (!hasCash && !hasCard) {
+        togglePaymentOnDate(studentId, dateStr, 'cash');
+      } else if (hasCash) {
+        togglePaymentOnDate(studentId, dateStr, 'cash');
+        togglePaymentOnDate(studentId, dateStr, 'card');
+      } else {
+        togglePaymentOnDate(studentId, dateStr, 'card');
+      }
+    }
+
     function hasPaymentMethodOnDate(studentId, dateStr, method) {
       return (state.payments || []).some(p => p.studentId === studentId && p.date === dateStr && (p.method === 'card' ? 'card' : 'cash') === method);
     }
@@ -1212,9 +1244,9 @@
     }
 
     function switchView(viewName) {
-      if (viewName === 'daily') activeView = 'daily';
+      if (viewName === 'weekly') activeView = 'weekly';
       else if (viewName === 'personal') activeView = 'personal';
-      else activeView = 'weekly';
+      else activeView = 'daily';
 
       if (activeView === 'weekly' || activeView === 'daily') {
         syncDateToToday();
@@ -1794,10 +1826,46 @@
       return Array.from(slotSet).sort((a, b) => toMinutesFromSlot(a) - toMinutesFromSlot(b));
     }
 
+    function refreshDailyControlBar(ds, dayEntries) {
+      const labelEl = document.getElementById('dailySelectedLabel');
+      const timeBtn = document.getElementById('dailyTimeMarkBtn');
+      const payBtn = document.getElementById('dailyPayMarkBtn');
+      if (!labelEl || !timeBtn || !payBtn) return;
+
+      if (!selectedDailyBox || selectedDailyBox.dateStr !== ds) {
+        labelEl.textContent = '박스를 탭해 선택하세요';
+        timeBtn.className = 'daily-cmd-btn';
+        payBtn.className = 'daily-cmd-btn';
+        return;
+      }
+
+      const matched = (dayEntries || []).find(it =>
+        it.studentId === selectedDailyBox.studentId &&
+        normalizeTimeString(it.time, '19:00') === selectedDailyBox.time
+      );
+      if (!matched) {
+        labelEl.textContent = '박스를 탭해 선택하세요';
+        timeBtn.className = 'daily-cmd-btn';
+        payBtn.className = 'daily-cmd-btn';
+        return;
+      }
+
+      const st = findAnyStudent(selectedDailyBox.studentId);
+      const stName = st ? st.name : '레슨자';
+      labelEl.textContent = '선택: ' + selectedDailyBox.time + ' · ' + stName;
+
+      const timeMarked = isDailyTimeMarked(ds, selectedDailyBox.studentId, selectedDailyBox.time);
+      timeBtn.className = 'daily-cmd-btn' + (timeMarked ? ' active-time' : '');
+
+      const hasCash = hasPaymentMethodOnDate(selectedDailyBox.studentId, ds, 'cash');
+      const hasCard = hasPaymentMethodOnDate(selectedDailyBox.studentId, ds, 'card');
+      payBtn.className = 'daily-cmd-btn' + (hasCard ? ' active-pay-card' : (hasCash ? ' active-pay-cash' : ''));
+      payBtn.textContent = hasCard ? '결제완료(카드)' : (hasCash ? '결제완료(현금)' : '결제완료');
+    }
+
     function renderDailyTable() {
       const wrap = document.getElementById('dailyTableWrap');
       const rangeTitle = document.getElementById('dailyRangeTitle');
-      const actionsBar = document.getElementById('dailyStudentActionsBar');
       if (!wrap || !rangeTitle) return;
 
       const ds = selectedDate || getTodayStr();
@@ -1810,30 +1878,6 @@
         const mins = toMinutesFromSlot(slot);
         return mins >= TIMELINE_MIN_MINUTES && mins <= (21 * 60);
       });
-
-      if (actionsBar) {
-        const activeStudentIds = [];
-        dayEntries.forEach(it => {
-          if (it.studentId && activeStudentIds.indexOf(it.studentId) === -1 && findAnyStudent(it.studentId)) {
-            activeStudentIds.push(it.studentId);
-          }
-        });
-        if (activeStudentIds.length === 0) {
-          actionsBar.innerHTML = '';
-        } else {
-          actionsBar.innerHTML = activeStudentIds.map(sid => {
-            const st = findAnyStudent(sid);
-            if (!st) return '';
-            const isStart = isStartDateMarked(sid, ds);
-            const hasCash = hasPaymentMethodOnDate(sid, ds, 'cash');
-            const hasCard = hasPaymentMethodOnDate(sid, ds, 'card');
-            return '<span class="daily-quick-label">' + escapeHtmlText(st.name) + ':</span>' +
-              '<button type="button" class="daily-mini-btn ' + (isStart ? 'active-start-date' : '') + '" onclick="toggleStartDateOnDate(\'' + sid + '\',\'' + ds + '\')">시작일 표시</button>' +
-              '<button type="button" class="daily-mini-btn ' + (hasCash ? 'active-cash' : '') + '" onclick="togglePaymentOnDate(\'' + sid + '\',\'' + ds + '\',\'cash\')">현금결제</button>' +
-              '<button type="button" class="daily-mini-btn ' + (hasCard ? 'active-card' : '') + '" onclick="togglePaymentOnDate(\'' + sid + '\',\'' + ds + '\',\'card\')">신용카드결제</button>';
-          }).join('');
-        }
-      }
 
       const dailySlots = getDailySlotsForDate(ds, dayEntries);
       const dayMemoText = ((state.memos && state.memos[ds]) || '').trim();
@@ -1854,34 +1898,33 @@
             const stNorm = normalizeStatusValue(it.status);
             const stName = st ? st.name : '삭제됨';
             const stLabel = statusLabel(stNorm);
-            const isStart = isStartDateMarked(it.studentId, ds);
+            const showTimeBadge = isDailyTimeMarked(ds, it.studentId, normTime);
             const hasCash = hasPaymentMethodOnDate(it.studentId, ds, 'cash');
             const hasCard = hasPaymentMethodOnDate(it.studentId, ds, 'card');
             const pMemo = getPersonalMemo(it.studentId, ds).trim();
             const memoSummary = [pMemo, dayMemoText].filter(Boolean).join(' / ');
+            const isSelectedBox = Boolean(
+              selectedDailyBox &&
+              selectedDailyBox.dateStr === ds &&
+              selectedDailyBox.studentId === it.studentId &&
+              selectedDailyBox.time === normTime
+            );
 
             const metaBadges = [];
-            if (isStart) metaBadges.push('<span class="daily-badge daily-badge-start">시작일</span>');
-            if (hasCash) metaBadges.push('<span class="daily-badge daily-badge-cash">현금결제</span>');
-            if (hasCard) metaBadges.push('<span class="daily-badge daily-badge-card">신용카드결제</span>');
+            if (showTimeBadge) metaBadges.push('<span class="daily-badge daily-badge-time">' + escapeHtmlText(normTime) + '</span>');
+            if (hasCash) metaBadges.push('<span class="daily-badge daily-badge-cash">현금결제완료</span>');
+            if (hasCard) metaBadges.push('<span class="daily-badge daily-badge-card">신용카드결제완료</span>');
             if (memoSummary) {
               metaBadges.push('<span class="daily-badge daily-badge-memo">메모: ' + escapeHtmlText(memoSummary) + '</span>');
             }
 
             const itemKey = 'dtbl_' + ds + '_' + tKey + '_' + it.studentId + '_' + normTime + '_' + mIdx;
-            return '<div class="tbl-item daily-item" style="background:' + col.bg + ';color:' + col.fg + ';" data-tbl-item="1" data-tbl-key="' + itemKey + '" data-date="' + ds + '" data-sid="' + it.studentId + '" data-schedid="' + (it.id || '') + '" data-time="' + normTime + '">' +
+            return '<div class="tbl-item daily-item' + (isSelectedBox ? ' daily-box-selected' : '') + '" style="background:' + col.bg + ';color:' + col.fg + ';" data-tbl-item="1" data-tbl-key="' + itemKey + '" data-date="' + ds + '" data-sid="' + it.studentId + '" data-schedid="' + (it.id || '') + '" data-time="' + normTime + '">' +
               '<div class="daily-item-top">' +
                 '<span class="daily-item-name">' + escapeHtmlText(stName) + '</span>' +
                 '<span class="daily-item-status st-chip-' + stNorm + '">' + escapeHtmlText(stLabel) + '</span>' +
               '</div>' +
-              '<div class="daily-item-meta">' +
-                '<div class="daily-meta-left">' + metaBadges.join('') + '</div>' +
-                '<div class="daily-meta-btns">' +
-                  '<button type="button" class="daily-mini-btn ' + (isStart ? 'active-start-date' : '') + '" onclick="toggleStartDateOnDate(\'' + it.studentId + '\',\'' + ds + '\')">시작일</button>' +
-                  '<button type="button" class="daily-mini-btn ' + (hasCash ? 'active-cash' : '') + '" onclick="togglePaymentOnDate(\'' + it.studentId + '\',\'' + ds + '\',\'cash\')">현금</button>' +
-                  '<button type="button" class="daily-mini-btn ' + (hasCard ? 'active-card' : '') + '" onclick="togglePaymentOnDate(\'' + it.studentId + '\',\'' + ds + '\',\'card\')">카드</button>' +
-                '</div>' +
-              '</div>' +
+              (metaBadges.length > 0 ? ('<div class="daily-item-meta">' + metaBadges.join('') + '</div>') : '') +
             '</div>';
           }).join('');
         }
@@ -1897,10 +1940,26 @@
         const sid = boxEl.getAttribute('data-sid');
         const scid = boxEl.getAttribute('data-schedid');
         const tVal = boxEl.getAttribute('data-time');
+
+        const selectBoxOnly = () => {
+          selectedDailyBox = { dateStr:dateVal, studentId:sid, time:tVal };
+          wrap.querySelectorAll('[data-tbl-item="1"]').forEach(el => {
+            const match = (
+              el.getAttribute('data-date') === dateVal &&
+              el.getAttribute('data-sid') === sid &&
+              el.getAttribute('data-time') === tVal
+            );
+            el.classList.toggle('daily-box-selected', match);
+          });
+          refreshDailyControlBar(dateVal, dayEntries);
+        };
+
         attachAttendanceLockHandlers(boxEl, key, () => {
+          selectBoxOnly();
           cycleStatusOnDate(dateVal, sid, scid, tVal);
-        });
+        }, selectBoxOnly);
       });
+      refreshDailyControlBar(ds, dayEntries);
       applyLockVisualsToDom();
     }
 
