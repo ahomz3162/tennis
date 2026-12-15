@@ -144,13 +144,25 @@
     .cell-evening { background:#f7fdf9; }
     .cell-night { background:#faf8ff; }
 
+    /* 주별 고정 크기 박스 및 빈 타임 빈칸 */
+    table.weekly-table td.weekly-slot-cell { padding:2px; height:44px; min-height:44px; vertical-align:middle; }
+    .weekly-slot-box {
+      display:flex; flex-wrap:nowrap; gap:2px; width:100%; height:40px; min-height:40px;
+      align-items:stretch; overflow:hidden;
+    }
+    .weekly-empty-box {
+      flex:1 1 100%; width:100%; height:40px; min-height:40px;
+      border:1px dashed rgba(107,114,128,0.35); border-radius:5px;
+      background:rgba(255,255,255,0.45); display:flex; align-items:center; justify-content:center;
+      font-size:9px; font-weight:700; color:#9ca3af;
+    }
     .tbl-slot-box { display:flex; flex-wrap:wrap; gap:3px; align-items:stretch; }
     .tbl-item {
       position:relative; display:inline-flex; flex-direction:column; justify-content:center;
-      flex:1 1 38px; min-width:38px; max-width:100%; min-height:34px;
-      padding:3px 8px 3px 3px; border-radius:6px;
-      font-size:10.5px; font-weight:900; line-height:1.18; cursor:pointer;
-      border:1px solid rgba(0,0,0,0.14);
+      flex:1 1 0; min-width:0; max-width:100%; height:40px; min-height:40px;
+      padding:2px 6px 2px 2px; border-radius:6px;
+      font-size:10px; font-weight:900; line-height:1.15; cursor:pointer;
+      border:1px solid rgba(0,0,0,0.14); overflow:hidden;
       -webkit-user-select:none; user-select:none;
     }
 
@@ -223,17 +235,17 @@
 
     .tbl-item:active { opacity:0.8; }
     .tbl-three-char {
-      display:block; width:30px; font-size:10px; font-weight:900;
-      line-height:1.15; letter-spacing:-0.4px; white-space:nowrap; overflow:hidden;
+      display:block; width:100%; font-size:9.5px; font-weight:900;
+      line-height:1.1; letter-spacing:-0.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
     .tbl-status-three {
       display:inline-block; margin-top:2px; padding:1px 2px; border-radius:3px;
-      width:30px; font-size:9.5px; font-weight:900; line-height:1.1;
+      width:100%; font-size:9px; font-weight:900; line-height:1.1;
       letter-spacing:-0.5px; white-space:nowrap; overflow:hidden; text-align:center;
       background:rgba(255,255,255,0.88); color:#111827;
     }
     .tbl-start-dot {
-      position:absolute; top:3px; right:2px;
+      position:absolute; top:2px; right:2px;
       width:6px; height:6px; border-radius:50%;
       background:#1d4ed8; box-shadow:0 0 0 1px rgba(255,255,255,0.92);
     }
@@ -302,6 +314,8 @@
       font-size:17px; font-family:inherit; background:#fff; font-weight:600;
     }
     textarea { min-height:84px; resize:vertical; }
+    .personal-edit-bar { margin-top:12px; display:flex; justify-content:flex-end; }
+    .personal-edit-btn { width:100%; padding:11px 14px; font-size:15px; font-weight:900; }
     .dow-time-list { margin-top:10px; display:flex; flex-direction:column; gap:10px; }
     .dow-time-card { border:1px solid var(--border); border-radius:11px; padding:10px; background:#f9fafb; }
     .dow-time-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
@@ -373,9 +387,9 @@
     </div>
     <div class="color-legend">
       <span class="legend-pill band-morning">오전 08~11:30</span>
-      <span class="legend-pill band-afternoon">오후 12~17:30</span>
-      <span class="legend-pill band-evening">저녁 18~20:30</span>
-      <span class="legend-pill band-night">야간 21~21:30</span>
+      <span class="legend-pill band-afternoon">12~16:30 지정만</span>
+      <span class="legend-pill band-evening">저녁 17:30~20:30</span>
+      <span class="legend-pill band-night">야간 21:00</span>
       <span class="legend-pill"><span class="legend-dot-start"></span>시작일</span>
     </div>
     <div class="cal-slide-stage">
@@ -449,6 +463,9 @@
       <div style="margin-top:14px;">
         <label id="personalMemoLabel" style="font-size:16px;font-weight:800;color:var(--sub);display:block;margin-bottom:6px;">개인 일자별 메모 (입력 즉시 저장)</label>
         <textarea id="personalDayMemo" placeholder="선택한 날짜·레슨자 메모를 바로 입력하세요" oninput="savePersonalDayMemo()"></textarea>
+      </div>
+      <div class="personal-edit-bar">
+        <button type="button" id="personalEditStudentBtn" class="renew-btn personal-edit-btn" onclick="editSelectedPersonalStudent()">레슨자 수정</button>
       </div>
     </div>
   </div>
@@ -553,8 +570,8 @@
     const DOW_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
     const DOW_ORDER_MODAL = [1, 2, 3, 4, 5, 6, 0];
     const TIMELINE_MIN_MINUTES = 8 * 60;
-    const TIMELINE_MAX_MINUTES = 21 * 60 + 30;
-    const BASE_DAILY_SLOTS = [
+    const TIMELINE_MAX_MINUTES = 21 * 60;
+    const BASE_TIMELINE_SLOTS = [
       '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
       '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'
     ];
@@ -997,14 +1014,11 @@
         else break;
       }
       if (!matched) {
-        const firstHist = hist[0];
-        const fTime = normalizeTimeString(firstHist && firstHist.time, st.time || '19:00');
-        const fDows = Array.isArray(firstHist && firstHist.repeatDows) ? firstHist.repeatDows : [];
         return {
-          from:(firstHist && firstHist.from) || '',
-          time:fTime,
-          repeatDows:fDows,
-          dowTimes:normalizeDowTimesMap(firstHist && firstHist.dowTimes, fTime, fDows),
+          from:(hist[0] && hist[0].from) || '',
+          time:normalizeTimeString(st.time, '19:00'),
+          repeatDows:[],
+          dowTimes:{},
           beforeStart:true
         };
       }
@@ -1020,12 +1034,16 @@
     }
 
     function resolveTimesForStudentOnDate(st, dateStr) {
+      if (!st) return ['19:00'];
       const rule = getStudentRuleForDate(st, dateStr);
       const dow = getDowOfDateStr(dateStr);
-      if (dow !== -1 && rule.dowTimes && Array.isArray(rule.dowTimes[String(dow)]) && rule.dowTimes[String(dow)].length > 0) {
-        return rule.dowTimes[String(dow)].map(t => normalizeTimeString(t, rule.time || '19:00'));
+      if (dow !== -1 && Array.isArray(rule.repeatDows) && rule.repeatDows.indexOf(dow) !== -1) {
+        if (rule.dowTimes && Array.isArray(rule.dowTimes[String(dow)]) && rule.dowTimes[String(dow)].length > 0) {
+          return rule.dowTimes[String(dow)].map(t => normalizeTimeString(t, rule.time || '19:00'));
+        }
+        return [normalizeTimeString(rule.time || st.time, '19:00')];
       }
-      return [normalizeTimeString(rule.time || (st && st.time), '19:00')];
+      return [normalizeTimeString(rule.time || st.time, '19:00')];
     }
     function resolveTimeForStudentOnDate(st, dateStr) {
       return resolveTimesForStudentOnDate(st, dateStr)[0] || '19:00';
@@ -1268,11 +1286,20 @@
       if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior:'smooth' });
     }
 
+    function editSelectedPersonalStudent() {
+      if (!selectedPersonalId && state.students.length > 0) {
+        selectedPersonalId = state.students[0].id;
+      }
+      if (selectedPersonalId) {
+        openStudentModal(selectedPersonalId);
+      }
+    }
+
     function getBandClass(timeStr, isCell) {
       const h = parseInt((timeStr || '00').split(':')[0], 10);
       if (h >= 6 && h <= 11) return isCell ? 'cell-morning' : 'band-morning';
-      if (h >= 12 && h <= 17) return isCell ? 'cell-afternoon' : 'band-afternoon';
-      if (h >= 18 && h <= 20) return isCell ? 'cell-evening' : 'band-evening';
+      if (h >= 12 && h <= 16) return isCell ? 'cell-afternoon' : 'band-afternoon';
+      if (h >= 17 && h <= 20) return isCell ? 'cell-evening' : 'band-evening';
       return isCell ? 'cell-night' : 'band-night';
     }
     function toHalfHourSlot(timeStr) {
@@ -1399,6 +1426,7 @@
       const badgeEl = document.getElementById('personalSelectedBadge');
       const memoLabel = document.getElementById('personalMemoLabel');
       const memoInput = document.getElementById('personalDayMemo');
+      const editBtn = document.getElementById('personalEditStudentBtn');
       if (!chipsBox || !summaryBox || !grid || !detailBox || !titleEl || !badgeEl) return;
 
       const monthKey = getMonthKey(currentYear, currentMonth);
@@ -1412,8 +1440,11 @@
         badgeEl.textContent = '';
         if (memoLabel) memoLabel.textContent = '개인 일자별 메모 (입력 즉시 저장)';
         if (memoInput) memoInput.value = '';
+        if (editBtn) editBtn.disabled = true;
         return;
       }
+
+      if (editBtn) editBtn.disabled = false;
 
       if (!selectedPersonalId || !state.students.some(s => s.id === selectedPersonalId)) {
         selectedPersonalId = state.students[0].id;
@@ -1639,6 +1670,7 @@
 
       if (memoLabel) memoLabel.textContent = selectedDate + ' · ' + st.name + ' 개인 메모 (입력 즉시 저장)';
       if (memoInput) memoInput.value = getPersonalMemo(st.id, selectedDate);
+      if (editBtn) editBtn.textContent = st.name + ' 레슨자 수정';
       applyLockVisualsToDom();
     }
 
@@ -1730,6 +1762,18 @@
       }, 135);
     }
 
+    function getDynamicSlotsForEntriesList(entriesList) {
+      const slotSet = new Set(BASE_TIMELINE_SLOTS);
+      (entriesList || []).forEach(it => {
+        const slot = toHalfHourSlot(normalizeTimeString(it.time, '19:00'));
+        const mins = toMinutesFromSlot(slot);
+        if (mins >= AFTERNOON_MIN_BOUND && mins <= AFTERNOON_MAX_BOUND) {
+          slotSet.add(slot);
+        }
+      });
+      return Array.from(slotSet).sort((a, b) => toMinutesFromSlot(a) - toMinutesFromSlot(b));
+    }
+
     function renderWeeklyTable() {
       const wrap = document.getElementById('weeklyTableWrap');
       const rangeTitle = document.getElementById('weekRangeTitle');
@@ -1748,19 +1792,19 @@
       }
       rangeTitle.textContent = weekDates[0].ds.slice(5) + ' ~ ' + weekDates[6].ds.slice(5) + ' (30분·주별)';
 
-      const slots = [];
-      for (let mins = TIMELINE_MIN_MINUTES; mins <= TIMELINE_MAX_MINUTES; mins += 30) {
-        slots.push(String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0'));
-      }
-
       const weekEntriesByDate = {};
+      const allWeekEntries = [];
       weekDates.forEach(wd => {
-        weekEntriesByDate[wd.ds] = getEntriesForDate(wd.ds, false, false).filter(it => {
+        const filtered = getEntriesForDate(wd.ds, false, false).filter(it => {
           const normTime = normalizeTimeString(it.time, '19:00');
           const m = toMinutesFromSlot(toHalfHourSlot(normTime));
           return m >= TIMELINE_MIN_MINUTES && m <= TIMELINE_MAX_MINUTES;
         });
+        weekEntriesByDate[wd.ds] = filtered;
+        filtered.forEach(item => allWeekEntries.push(item));
       });
+
+      const slots = getDynamicSlotsForEntriesList(allWeekEntries);
 
       let html = '<table class="weekly-table"><thead><tr><th class="time-col">시간</th>';
       weekDates.forEach(wd => {
@@ -1777,24 +1821,29 @@
         html += '<tr><td class="time-cell ' + getBandClass(tKey, false) + '">' + tKey + '</td>';
         weekDates.forEach(wd => {
           const matches = (weekEntriesByDate[wd.ds] || []).filter(it => toHalfHourSlot(normalizeTimeString(it.time, '19:00')) === tKey);
-          const itemsHtml = matches.map((it, mIdx) => {
-            const st = findAnyStudent(it.studentId);
-            const col = getStudentColor(st);
-            const normTime = normalizeTimeString(it.time, '19:00');
-            const stNorm = normalizeStatusValue(it.status);
-            const nameThree = threeCharText(st ? st.name : '삭제', '삭제');
-            const statusThree = threeCharText(statusShortText(stNorm), '대기');
-            const startDot = isStartDateMarked(it.studentId, wd.ds)
-              ? '<span class="tbl-start-dot" title="시작일"></span>'
-              : '';
-            const itemKey = 'wtbl_' + wd.ds + '_' + tKey + '_' + it.studentId + '_' + normTime + '_' + mIdx;
-            return '<div class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" data-tbl-item="1" data-tbl-key="' + itemKey + '" data-date="' + wd.ds + '" data-sid="' + it.studentId + '" data-schedid="' + (it.id || '') + '" data-time="' + normTime + '">' +
-              startDot +
-              '<span class="tbl-three-char">' + escapeHtmlText(nameThree) + '</span>' +
-              '<span class="tbl-status-three st-chip-' + stNorm + '">' + escapeHtmlText(statusThree) + '</span>' +
-            '</div>';
-          }).join('');
-          html += '<td class="' + getBandClass(tKey, true) + '"><div class="tbl-slot-box">' + itemsHtml + '</div></td>';
+          let boxInnerHtml = '';
+          if (matches.length === 0) {
+            boxInnerHtml = '<div class="weekly-empty-box">빈칸</div>';
+          } else {
+            boxInnerHtml = matches.map((it, mIdx) => {
+              const st = findAnyStudent(it.studentId);
+              const col = getStudentColor(st);
+              const normTime = normalizeTimeString(it.time, '19:00');
+              const stNorm = normalizeStatusValue(it.status);
+              const nameThree = threeCharText(st ? st.name : '삭제', '삭제');
+              const statusThree = threeCharText(statusShortText(stNorm), '대기');
+              const startDot = isStartDateMarked(it.studentId, wd.ds)
+                ? '<span class="tbl-start-dot" title="시작일"></span>'
+                : '';
+              const itemKey = 'wtbl_' + wd.ds + '_' + tKey + '_' + it.studentId + '_' + normTime + '_' + mIdx;
+              return '<div class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" data-tbl-item="1" data-tbl-key="' + itemKey + '" data-date="' + wd.ds + '" data-sid="' + it.studentId + '" data-schedid="' + (it.id || '') + '" data-time="' + normTime + '">' +
+                startDot +
+                '<span class="tbl-three-char">' + escapeHtmlText(nameThree) + '</span>' +
+                '<span class="tbl-status-three st-chip-' + stNorm + '">' + escapeHtmlText(statusThree) + '</span>' +
+              '</div>';
+            }).join('');
+          }
+          html += '<td class="weekly-slot-cell ' + getBandClass(tKey, true) + '"><div class="tbl-slot-box weekly-slot-box">' + boxInnerHtml + '</div></td>';
         });
         html += '</tr>';
       });
@@ -1812,18 +1861,6 @@
         });
       });
       applyLockVisualsToDom();
-    }
-
-    function getDailySlotsForDate(ds, dayEntries) {
-      const slotSet = new Set(BASE_DAILY_SLOTS);
-      (dayEntries || []).forEach(it => {
-        const slot = toHalfHourSlot(normalizeTimeString(it.time, '19:00'));
-        const mins = toMinutesFromSlot(slot);
-        if (mins >= AFTERNOON_MIN_BOUND && mins <= AFTERNOON_MAX_BOUND) {
-          slotSet.add(slot);
-        }
-      });
-      return Array.from(slotSet).sort((a, b) => toMinutesFromSlot(a) - toMinutesFromSlot(b));
     }
 
     function refreshDailyControlBar(ds, dayEntries) {
@@ -1876,10 +1913,10 @@
       const dayEntries = getEntriesForDate(ds, false, false).filter(it => {
         const slot = toHalfHourSlot(normalizeTimeString(it.time, '19:00'));
         const mins = toMinutesFromSlot(slot);
-        return mins >= TIMELINE_MIN_MINUTES && mins <= (21 * 60);
+        return mins >= TIMELINE_MIN_MINUTES && mins <= TIMELINE_MAX_MINUTES;
       });
 
-      const dailySlots = getDailySlotsForDate(ds, dayEntries);
+      const dailySlots = getDynamicSlotsForEntriesList(dayEntries);
       const dayMemoText = ((state.memos && state.memos[ds]) || '').trim();
 
       let html = '<table class="weekly-table daily-table"><thead><tr><th class="time-col">시간</th><th>' + escapeHtmlText(ds.slice(5) + (dowLabel ? (' ' + dowLabel) : '')) + ' 레슨</th></tr></thead><tbody>';
@@ -2142,7 +2179,7 @@
         document.getElementById('stTime').value = normalizeTimeString(rule.time || st.time, '19:00');
         document.getElementById('stTotal').value = st.remain;
         document.getElementById('stNote').value = st.note || '';
-        const dows = rule.repeatDows || st.repeatDows || [];
+        const dows = (Array.isArray(rule.repeatDows) && rule.repeatDows.length > 0) ? rule.repeatDows : (st.repeatDows || []);
         modalDowTimesState = JSON.parse(JSON.stringify(normalizeDowTimesMap(rule.dowTimes || st.dowTimes, rule.time || st.time || '19:00', dows)));
         dows.forEach(d => {
           const btn = document.querySelector('#stDowBtns .dow-btn[data-dow="' + d + '"]');
@@ -2190,10 +2227,16 @@
           Object.keys(state.schedules || {}).forEach(ds => {
             if (ds >= fromDate && Array.isArray(state.schedules[ds])) {
               const dow = getDowOfDateStr(ds);
-              const nextTimeForDay = (dow !== -1 && Array.isArray(dowTimes[String(dow)]) && dowTimes[String(dow)][0]) ? dowTimes[String(dow)][0] : time;
-              state.schedules[ds].forEach(sc => {
-                if (sc.studentId === st.id && normalizeStatusValue(sc.status) === 'none') sc.time = nextTimeForDay;
+              const allowedTimes = (dow !== -1 && repeatDows.indexOf(dow) !== -1 && Array.isArray(dowTimes[String(dow)]))
+                ? dowTimes[String(dow)]
+                : [];
+              state.schedules[ds] = state.schedules[ds].filter(sc => {
+                if (sc.studentId !== st.id) return true;
+                if (normalizeStatusValue(sc.status) !== 'none') return true;
+                if (allowedTimes.length === 0) return false;
+                return allowedTimes.indexOf(normalizeTimeString(sc.time, '')) !== -1;
               });
+              if (state.schedules[ds].length === 0) delete state.schedules[ds];
             }
           });
 
