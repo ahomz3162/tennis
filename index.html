@@ -152,9 +152,8 @@
     }
     .weekly-empty-box {
       flex:1 1 100%; width:100%; height:40px; min-height:40px;
-      border:1px dashed rgba(107,114,128,0.35); border-radius:5px;
-      background:rgba(255,255,255,0.45); display:flex; align-items:center; justify-content:center;
-      font-size:9px; font-weight:700; color:#9ca3af;
+      border:1px dashed rgba(107,114,128,0.28); border-radius:5px;
+      background:rgba(255,255,255,0.35);
     }
     .tbl-slot-box { display:flex; flex-wrap:wrap; gap:3px; align-items:stretch; }
     .tbl-item {
@@ -197,9 +196,8 @@
     }
     .daily-empty-box {
       flex:1 1 100%; width:100%; height:54px; min-height:54px;
-      border:1px dashed rgba(107,114,128,0.45); border-radius:8px;
-      background:rgba(255,255,255,0.55); display:flex; align-items:center; justify-content:center;
-      font-size:12px; font-weight:800; color:#6b7280;
+      border:1px dashed rgba(107,114,128,0.35); border-radius:8px;
+      background:rgba(255,255,255,0.4);
     }
     .tbl-item.daily-item {
       flex:1 1 110px; width:100%; min-width:110px; max-width:100%; height:54px; min-height:54px;
@@ -1140,7 +1138,8 @@
       renderAll();
     }
 
-    function getEntriesForDate(dateStr, includeArchivedBeforeDelete, strictDesignatedOnly) {
+    /* 개인달력 기준: 해당 날짜에 표시되는 모든 레슨·출결/보강/휴강 항목 반환 */
+    function getEntriesForDate(dateStr, includeArchivedBeforeDelete) {
       const savedList = Array.isArray(state.schedules[dateStr]) ? state.schedules[dateStr] : [];
       const result = [];
 
@@ -1151,7 +1150,7 @@
         if (!isActiveStudent && !includeArchivedBeforeDelete) return;
         const normStatus = normalizeStatusValue(item.status);
         const isDesignated = st ? isDesignatedDowOnDate(st, dateStr) : false;
-        if (strictDesignatedOnly && !isDesignated && normStatus === 'none') return;
+        if (!isDesignated && normStatus === 'none') return;
         result.push({
           id: item.id,
           studentId: item.studentId,
@@ -1496,7 +1495,7 @@
         const hasMemo = Boolean(getPersonalMemo(st.id, dateStr).trim());
         const hasStart = isStartDateMarked(st.id, dateStr);
         const datePays = getPaymentsForStudentOnDate(st.id, dateStr);
-        const dayEntries = getEntriesForDate(dateStr, false, false).filter(it => it.studentId === selectedPersonalId);
+        const dayEntries = getEntriesForDate(dateStr, false).filter(it => it.studentId === selectedPersonalId);
         const hasActiveStatus = dayEntries.some(ent => normalizeStatusValue(ent.status) !== 'none');
         const hasActivity = isAssignedDow || hasMemo || hasStart || datePays.length > 0 || hasActiveStatus;
 
@@ -1618,7 +1617,7 @@
       }
       grid.appendChild(weekRow);
 
-      const selEntries = getEntriesForDate(selectedDate, false, false).filter(it => it.studentId === selectedPersonalId);
+      const selEntries = getEntriesForDate(selectedDate, false).filter(it => it.studentId === selectedPersonalId);
       const detailList = selEntries.length > 0 ? selEntries : [{ id:'', time:resolveTimeForStudentOnDate(st, selectedDate), status:'none' }];
       const startMarked = isStartDateMarked(st.id, selectedDate);
       const cashMarked = hasPaymentMethodOnDate(st.id, selectedDate, 'cash');
@@ -1795,7 +1794,7 @@
       const weekEntriesByDate = {};
       const allWeekEntries = [];
       weekDates.forEach(wd => {
-        const filtered = getEntriesForDate(wd.ds, false, false).filter(it => {
+        const filtered = getEntriesForDate(wd.ds, false).filter(it => {
           const normTime = normalizeTimeString(it.time, '19:00');
           const m = toMinutesFromSlot(toHalfHourSlot(normTime));
           return m >= TIMELINE_MIN_MINUTES && m <= TIMELINE_MAX_MINUTES;
@@ -1823,7 +1822,7 @@
           const matches = (weekEntriesByDate[wd.ds] || []).filter(it => toHalfHourSlot(normalizeTimeString(it.time, '19:00')) === tKey);
           let boxInnerHtml = '';
           if (matches.length === 0) {
-            boxInnerHtml = '<div class="weekly-empty-box">빈칸</div>';
+            boxInnerHtml = '<div class="weekly-empty-box"></div>';
           } else {
             boxInnerHtml = matches.map((it, mIdx) => {
               const st = findAnyStudent(it.studentId);
@@ -1910,7 +1909,7 @@
       const dowLabel = dowIdx >= 0 ? DOW_NAMES[dowIdx] : '';
       rangeTitle.textContent = ds + (dowLabel ? (' (' + dowLabel + ')') : '') + ' · 30분·일별';
 
-      const dayEntries = getEntriesForDate(ds, false, false).filter(it => {
+      const dayEntries = getEntriesForDate(ds, false).filter(it => {
         const slot = toHalfHourSlot(normalizeTimeString(it.time, '19:00'));
         const mins = toMinutesFromSlot(slot);
         return mins >= TIMELINE_MIN_MINUTES && mins <= TIMELINE_MAX_MINUTES;
@@ -1926,7 +1925,7 @@
         let boxInnerHtml = '';
 
         if (matches.length === 0) {
-          boxInnerHtml = '<div class="daily-empty-box">빈 타임</div>';
+          boxInnerHtml = '<div class="daily-empty-box"></div>';
         } else {
           boxInnerHtml = matches.map((it, mIdx) => {
             const st = findAnyStudent(it.studentId);
