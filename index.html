@@ -84,6 +84,7 @@
     .personal-week-row { display:grid; gap:3px; align-items:stretch; }
     .personal-week-row .day {
       min-height:74px; padding:5px 3px; gap:3px; justify-content:flex-start; align-items:stretch;
+      -webkit-user-select:none; user-select:none;
     }
     .personal-week-row .day.empty { min-height:42px; padding:0; }
     .personal-week-row .day.col-narrow { padding:5px 1px; align-items:center; }
@@ -114,12 +115,12 @@
     .student-chip.active { outline:3px solid #111827; }
     .legend-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:13.5px; font-weight:800; align-items:center; }
 
-    /* 타임라인 주간표: 한 화면에 들어오는 30분 단위 컴팩트 레이아웃 */
+    /* 타임라인 주간표: 이름·출결 현황 표시 확장 및 30분 단위 컴팩트 레이아웃 */
     .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--border); border-radius:9px; background:#fff; }
     table.weekly-table { width:100%; min-width:0; border-collapse:separate; border-spacing:0; table-layout:fixed; font-size:11.5px; }
     table.weekly-table th, table.weekly-table td {
       border-right:1px solid #e5e7eb; border-bottom:1px solid #e5e7eb;
-      padding:1px 2px; vertical-align:middle; height:26px;
+      padding:2px; vertical-align:middle; min-height:36px;
     }
     table.weekly-table th:last-child, table.weekly-table td:last-child { border-right:none; }
     table.weekly-table tbody tr:last-child td { border-bottom:none; }
@@ -128,12 +129,12 @@
       height:auto; padding:4px 1px; font-size:12px; line-height:1.15;
     }
     table.weekly-table th.time-col, table.weekly-table td.time-cell {
-      width:46px; min-width:46px; max-width:46px;
+      width:44px; min-width:44px; max-width:44px;
       border-right:1px solid #cbd5e1; text-align:center; vertical-align:middle;
-      font-weight:900; white-space:nowrap; font-size:11px; letter-spacing:-0.4px;
+      font-weight:900; white-space:nowrap; font-size:10.5px; letter-spacing:-0.4px;
       padding:0 1px;
     }
-    table.weekly-table th.time-col { background:#f1f5f9; font-size:11px; }
+    table.weekly-table th.time-col { background:#f1f5f9; font-size:10.5px; }
     .band-morning { background:#e0f2fe; color:#0369a1; }
     .band-afternoon { background:#fef9c3; color:#a16207; }
     .band-evening { background:#dcfce7; color:#15803d; }
@@ -142,25 +143,57 @@
     .cell-afternoon { background:#fffef5; }
     .cell-evening { background:#f7fdf9; }
     .cell-night { background:#faf8ff; }
+
     .tbl-item {
-      display:block; margin:1px 0; padding:1px 3px; border-radius:4px;
-      font-size:10.5px; font-weight:900; line-height:1.15; cursor:pointer;
-      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-      border:1px solid rgba(0,0,0,0.12);
+      position:relative; display:flex; flex-direction:column; justify-content:center;
+      min-height:34px; margin:1px 0; padding:3px 9px 3px 4px; border-radius:6px;
+      font-size:11px; font-weight:900; line-height:1.2; cursor:pointer;
+      word-break:break-all; border:1px solid rgba(0,0,0,0.14);
+      -webkit-user-select:none; user-select:none;
     }
-    .tbl-item:active { opacity:0.75; }
+    .tbl-item:active { opacity:0.8; }
     .tbl-item:last-child { margin-bottom:0; }
-    .tbl-status-badge {
-      display:inline-block; margin-left:2px; padding:0 2px; border-radius:3px;
-      font-size:9.5px; font-weight:900; background:rgba(255,255,255,0.86); color:#111827;
+    .tbl-name-row { display:block; font-size:11px; font-weight:900; line-height:1.2; }
+    .tbl-status-row {
+      display:inline-block; margin-top:2px; padding:1px 4px; border-radius:4px;
+      font-size:10px; font-weight:900; line-height:1.15;
+      background:rgba(255,255,255,0.88); color:#111827; align-self:flex-start;
     }
-    .tbl-start-badge {
-      display:inline-block; margin-left:2px; padding:0 2px; border-radius:3px;
-      font-size:9.5px; font-weight:900; background:#1d4ed8; color:#fff;
+    .tbl-start-dot {
+      position:absolute; top:3px; right:3px;
+      width:7px; height:7px; border-radius:50%;
+      background:#1d4ed8; box-shadow:0 0 0 1px rgba(255,255,255,0.9);
     }
+
+    /* 2초 길게 누르기 잠금 해제 / 재잠금 상태 시각 표시 */
+    .lock-hold-pressing {
+      outline:2px dashed #1d4ed8;
+      outline-offset:-1px;
+    }
+    .lock-unlocked-active {
+      outline:2px solid #16a34a;
+      outline-offset:-1px;
+      box-shadow:0 0 0 2px rgba(22,163,74,0.22);
+    }
+    .lock-banner {
+      display:flex; justify-content:space-between; align-items:center; gap:6px;
+      margin-bottom:7px; padding:6px 10px; border-radius:9px;
+      font-size:12.5px; font-weight:800; background:#f8fafc; color:#374151;
+      border:1px solid #cbd5e1;
+    }
+    .lock-banner.unlocked {
+      background:#dcfce7; color:#166534; border-color:#86efac;
+    }
+    .lock-banner.pressing {
+      background:#eff6ff; color:#1d4ed8; border-color:#93c5fd;
+    }
+    .legend-dot-start {
+      display:inline-block; width:8px; height:8px; border-radius:50%;
+      background:#1d4ed8; vertical-align:middle; margin-right:3px;
+    }
+
     .color-legend { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px; font-size:11.5px; font-weight:800; align-items:center; }
     .legend-pill { padding:2px 7px; border-radius:6px; border:1px solid var(--border); line-height:1.25; }
-    .legend-pill.mark-start { border-color:#1d4ed8; background:#1d4ed8; color:#fff; }
 
     .lesson-item { display:flex; flex-direction:column; padding:12px 0; border-bottom:1px solid var(--border); gap:9px; }
     .lesson-item:last-child { border-bottom:none; }
@@ -175,7 +208,10 @@
     .status-btns button.active-off-personal { background:#d97706; color:#fff; border-color:#d97706; }
     .status-btns button.active-off-court { background:#7c3aed; color:#fff; border-color:#7c3aed; }
     .status-btns button.active-start-date { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
-    .cycle-btn { padding:9px 12px; font-size:14px; font-weight:900; border-radius:9px; }
+    .cycle-btn {
+      padding:9px 12px; font-size:14px; font-weight:900; border-radius:9px;
+      -webkit-user-select:none; user-select:none;
+    }
     .cycle-btn.st-none { background:#f9fafb; color:#374151; border-color:#9ca3af; }
     .cycle-btn.st-done { background:#dcfce7; color:#166534; border-color:#86efac; }
     .cycle-btn.st-makeup { background:#dbeafe; color:#1d4ed8; border-color:#93c5fd; }
@@ -250,12 +286,15 @@
       <h2 id="weekRangeTitle"></h2>
       <button type="button" onclick="shiftWeek(1)">다음주 ▶</button>
     </div>
+    <div id="timetableLockBanner" class="lock-banner">
+      <span id="timetableLockText">🔒 출결 변경 잠금됨 · 박스를 2초간 길게 누르면 해제</span>
+    </div>
     <div class="color-legend">
       <span class="legend-pill band-morning">오전 08~11:30</span>
       <span class="legend-pill band-afternoon">오후 12~17:30</span>
       <span class="legend-pill band-evening">저녁 18~20:30</span>
       <span class="legend-pill band-night">야간 21~21:30</span>
-      <span class="legend-pill mark-start">시작일</span>
+      <span class="legend-pill"><span class="legend-dot-start"></span>시작일</span>
     </div>
     <div class="cal-slide-stage">
       <div id="weekSlideInner" class="cal-slide-inner">
@@ -272,6 +311,9 @@
       </div>
       <div style="margin-bottom:8px;"><span id="personalSelectedBadge" style="font-size:16.5px;font-weight:900;"></span></div>
       <div id="personalStudentChips" class="student-chip-bar"></div>
+      <div id="personalLockBanner" class="lock-banner">
+        <span id="personalLockText">🔒 출결 변경 잠금됨 · 박스를 2초간 길게 누르면 해제</span>
+      </div>
       <div class="legend-row">
         <span class="mark-start">시작일</span>
         <span class="mark-pay-cash">현금 결제</span>
@@ -428,6 +470,8 @@
     const DOW_ORDER_MODAL = [1, 2, 3, 4, 5, 6, 0];
     const TIMELINE_MIN_MINUTES = 8 * 60;
     const TIMELINE_MAX_MINUTES = 21 * 60 + 30;
+    const HOLD_UNLOCK_MS = 2000;
+    const AUTO_RELOCK_MS = 2000;
 
     function formatDateObj(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     function getTodayStr() { return formatDateObj(new Date()); }
@@ -445,6 +489,176 @@
     let appInitialized = false;
     let monthSlideTimer = null;
     let weekSlideTimer = null;
+
+    /* 2초 길게 누르기 잠금 해제 & 2초 무조작 시 재잠금 상태 */
+    let attendanceUnlocked = false;
+    let autoRelockTimer = null;
+    let holdUnlockTimer = null;
+    let activePressKey = '';
+    let pressStartX = 0;
+    let pressStartY = 0;
+    let suppressNextClick = false;
+
+    function refreshLockBanners() {
+      const cls = attendanceUnlocked ? 'lock-banner unlocked' : (activePressKey ? 'lock-banner pressing' : 'lock-banner');
+      const msg = attendanceUnlocked
+        ? '🔓 출결 변경 가능 (2초간 조작 없으면 다시 잠김)'
+        : (activePressKey ? '⏳ 2초간 꾹 누르는 중... 잠금 해제 대기' : '🔒 출결 변경 잠금됨 · 박스를 2초간 길게 누르면 해제');
+
+      const tBanner = document.getElementById('timetableLockBanner');
+      const tText = document.getElementById('timetableLockText');
+      if (tBanner) tBanner.className = cls;
+      if (tText) tText.textContent = msg;
+
+      const pBanner = document.getElementById('personalLockBanner');
+      const pText = document.getElementById('personalLockText');
+      if (pBanner) pBanner.className = cls;
+      if (pText) pText.textContent = msg;
+    }
+
+    function applyLockVisualsToDom() {
+      document.querySelectorAll('.lock-hold-pressing').forEach(el => el.classList.remove('lock-hold-pressing'));
+      document.querySelectorAll('.lock-unlocked-active').forEach(el => el.classList.remove('lock-unlocked-active'));
+
+      if (activePressKey) {
+        document.querySelectorAll('[data-lock-key="' + activePressKey + '"]').forEach(el => {
+          el.classList.add('lock-hold-pressing');
+        });
+      }
+      if (attendanceUnlocked) {
+        document.querySelectorAll('[data-attendance-target="1"]').forEach(el => {
+          el.classList.add('lock-unlocked-active');
+        });
+      }
+      refreshLockBanners();
+    }
+
+    function scheduleAutoRelock() {
+      if (autoRelockTimer) {
+        clearTimeout(autoRelockTimer);
+        autoRelockTimer = null;
+      }
+      if (!attendanceUnlocked) return;
+      autoRelockTimer = setTimeout(() => {
+        attendanceUnlocked = false;
+        autoRelockTimer = null;
+        applyLockVisualsToDom();
+      }, AUTO_RELOCK_MS);
+    }
+
+    function unlockAttendanceFor2Sec() {
+      attendanceUnlocked = true;
+      scheduleAutoRelock();
+      applyLockVisualsToDom();
+    }
+
+    function cancelHoldUnlock() {
+      if (holdUnlockTimer) {
+        clearTimeout(holdUnlockTimer);
+        holdUnlockTimer = null;
+      }
+      activePressKey = '';
+      applyLockVisualsToDom();
+    }
+
+    function beginAttendancePress(el, lockKey, clientX, clientY, actionFn) {
+      cancelHoldUnlock();
+      activePressKey = lockKey || 'default';
+      pressStartX = clientX || 0;
+      pressStartY = clientY || 0;
+      suppressNextClick = false;
+      applyLockVisualsToDom();
+
+      if (attendanceUnlocked) {
+        scheduleAutoRelock();
+        suppressNextClick = true;
+        if (typeof actionFn === 'function') actionFn();
+        setTimeout(() => { suppressNextClick = false; }, 120);
+        return;
+      }
+
+      holdUnlockTimer = setTimeout(() => {
+        holdUnlockTimer = null;
+        activePressKey = '';
+        suppressNextClick = true;
+        unlockAttendanceFor2Sec();
+        setTimeout(() => { suppressNextClick = false; }, 180);
+      }, HOLD_UNLOCK_MS);
+    }
+
+    function moveAttendancePress(clientX, clientY) {
+      if (!holdUnlockTimer) return;
+      const dx = (clientX || 0) - pressStartX;
+      const dy = (clientY || 0) - pressStartY;
+      if (Math.hypot(dx, dy) > 16) {
+        cancelHoldUnlock();
+      }
+    }
+
+    function endAttendancePress() {
+      if (holdUnlockTimer) {
+        cancelHoldUnlock();
+      }
+    }
+
+    function attachAttendanceLockHandlers(el, lockKey, actionFn) {
+      if (!el) return;
+      el.setAttribute('data-attendance-target', '1');
+      if (lockKey) el.setAttribute('data-lock-key', lockKey);
+
+      el.addEventListener('touchstart', e => {
+        if (!e.touches || e.touches.length !== 1) return;
+        beginAttendancePress(el, lockKey, e.touches[0].clientX, e.touches[0].clientY, actionFn);
+      }, { passive:true });
+
+      el.addEventListener('touchmove', e => {
+        if (!e.touches || e.touches.length === 0) return;
+        moveAttendancePress(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive:true });
+
+      el.addEventListener('touchend', e => {
+        if (suppressNextClick && e.cancelable) e.preventDefault();
+        endAttendancePress();
+      }, { passive:false });
+
+      el.addEventListener('touchcancel', () => {
+        endAttendancePress();
+      }, { passive:true });
+
+      el.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        beginAttendancePress(el, lockKey, e.clientX, e.clientY, actionFn);
+      });
+
+      el.addEventListener('mousemove', e => {
+        if (!holdUnlockTimer) return;
+        moveAttendancePress(e.clientX, e.clientY);
+      });
+
+      el.addEventListener('mouseup', () => {
+        endAttendancePress();
+      });
+
+      el.addEventListener('mouseleave', () => {
+        endAttendancePress();
+      });
+
+      el.addEventListener('click', e => {
+        if (suppressNextClick) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        if (!attendanceUnlocked) {
+          e.preventDefault();
+          e.stopPropagation();
+          refreshLockBanners();
+          return;
+        }
+        scheduleAutoRelock();
+        if (typeof actionFn === 'function') actionFn();
+      });
+    }
 
     function readStorageRaw() {
       try {
@@ -1113,15 +1327,7 @@
         if (isAssignedDow) { cell.style.background = col.bg; cell.style.borderColor = col.fg; }
 
         const firstEntry = dayEntries[0];
-
-        cell.onclick = () => {
-          selectedDate = dateStr;
-          if (dayEntries.length <= 1) {
-            cycleStatusOnDate(dateStr, selectedPersonalId, firstEntry ? firstEntry.id : '', firstEntry ? firstEntry.time : '');
-          } else {
-            renderAll();
-          }
-        };
+        const cellLockKey = 'pday_' + selectedPersonalId + '_' + dateStr;
 
         const num = document.createElement('div');
         num.className = 'day-num';
@@ -1164,6 +1370,15 @@
           }
         });
 
+        attachAttendanceLockHandlers(cell, cellLockKey, () => {
+          selectedDate = dateStr;
+          if (dayEntries.length <= 1) {
+            cycleStatusOnDate(dateStr, selectedPersonalId, firstEntry ? firstEntry.id : '', firstEntry ? firstEntry.time : '');
+          } else {
+            renderAll();
+          }
+        });
+
         weekRow.appendChild(cell);
       });
 
@@ -1183,16 +1398,17 @@
           '<span>' + selectedDate + (startMarked ? ' [시작일]' : '') + ' · ' + st.name + ' 님</span>' +
           '<button type="button" class="' + (startMarked ? 'active-start-date' : '') + '" style="padding:7px 11px;font-size:14px;" onclick="toggleStartDateOnDate(\'' + st.id + '\',\'' + selectedDate + '\')">시작일 표시</button>' +
         '</div>' +
-        detailList.map(activeItem => {
+        detailList.map((activeItem, idx) => {
           const activeStatus = normalizeStatusValue(activeItem.status);
           const tStr = activeItem.time || '19:00';
+          const itemKey = 'pdetail_' + st.id + '_' + selectedDate + '_' + tStr + '_' + idx;
           return '<div class="lesson-item">' +
             '<div class="lesson-top">' +
               '<div class="lesson-info">' +
                 '<strong>' + tStr + ' · ' + st.name + '</strong>' +
                 '<span>현재: ' + statusLabel(activeStatus) + ' · 회차 ' + st.remain + '회</span>' +
               '</div>' +
-              '<button type="button" class="cycle-btn st-' + activeStatus + '" onclick="cycleStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'' + (activeItem.id || '') + '\',\'' + tStr + '\')">클릭 전환: ' + statusLabel(activeStatus) + '</button>' +
+              '<button type="button" class="cycle-btn st-' + activeStatus + '" data-pdetail-cycle="1" data-pdetail-key="' + itemKey + '" data-date="' + selectedDate + '" data-sid="' + st.id + '" data-schedid="' + (activeItem.id || '') + '" data-time="' + tStr + '">클릭 전환: ' + statusLabel(activeStatus) + '</button>' +
             '</div>' +
             '<div class="status-btns">' +
               '<button type="button" class="' + (activeStatus === 'none' ? 'active-none' : '') + '" onclick="setExplicitStatusOnDate(\'' + selectedDate + '\',\'' + st.id + '\',\'none\',\'' + (activeItem.id || '') + '\',\'' + tStr + '\')">빈칸(미반영)</button>' +
@@ -1204,8 +1420,20 @@
           '</div>';
         }).join('');
 
+      detailBox.querySelectorAll('button[data-pdetail-cycle="1"]').forEach(btn => {
+        const key = btn.getAttribute('data-pdetail-key');
+        const ds = btn.getAttribute('data-date');
+        const sid = btn.getAttribute('data-sid');
+        const scid = btn.getAttribute('data-schedid');
+        const tVal = btn.getAttribute('data-time');
+        attachAttendanceLockHandlers(btn, key, () => {
+          cycleStatusOnDate(ds, sid, scid, tVal);
+        });
+      });
+
       if (memoLabel) memoLabel.textContent = selectedDate + ' · ' + st.name + ' 개인 메모 (입력 즉시 저장)';
       if (memoInput) memoInput.value = getPersonalMemo(st.id, selectedDate);
+      applyLockVisualsToDom();
     }
 
     function applyWeekDelta(deltaWeeks) {
@@ -1298,20 +1526,23 @@
         html += '<tr><td class="time-cell ' + getBandClass(tKey, false) + '">' + tKey + '</td>';
         weekDates.forEach(wd => {
           const matches = (weekEntriesByDate[wd.ds] || []).filter(it => toHalfHourSlot(normalizeTimeString(it.time, '19:00')) === tKey);
-          const itemsHtml = matches.map(it => {
+          const itemsHtml = matches.map((it, mIdx) => {
             const st = findAnyStudent(it.studentId);
             const col = getStudentColor(st);
             const normTime = normalizeTimeString(it.time, '19:00');
             const timeLabel = normTime !== tKey ? (' ' + normTime) : '';
             const safeName = escapeHtmlText(st ? st.name : '삭제');
             const stNorm = normalizeStatusValue(it.status);
-            const stBadge = stNorm !== 'none'
-              ? ('<span class="tbl-status-badge st-chip-' + stNorm + '">' + escapeHtmlText(statusShortText(stNorm)) + '</span>')
+            const statusText = stNorm !== 'none' ? statusShortText(stNorm) : '대기';
+            const startDot = isStartDateMarked(it.studentId, wd.ds)
+              ? '<span class="tbl-start-dot" title="시작일"></span>'
               : '';
-            const startBadge = isStartDateMarked(it.studentId, wd.ds)
-              ? '<span class="tbl-start-badge">시작</span>'
-              : '';
-            return '<span class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" title="' + safeName + ' ' + normTime + '" onclick="cycleStatusOnDate(\'' + wd.ds + '\',\'' + it.studentId + '\',\'' + (it.id || '') + '\',\'' + normTime + '\');">' + safeName + timeLabel + startBadge + stBadge + '</span>';
+            const itemKey = 'tbl_' + wd.ds + '_' + tKey + '_' + it.studentId + '_' + normTime + '_' + mIdx;
+            return '<div class="tbl-item" style="background:' + col.bg + ';color:' + col.fg + ';" data-tbl-item="1" data-tbl-key="' + itemKey + '" data-date="' + wd.ds + '" data-sid="' + it.studentId + '" data-schedid="' + (it.id || '') + '" data-time="' + normTime + '">' +
+              startDot +
+              '<span class="tbl-name-row">' + safeName + timeLabel + '</span>' +
+              '<span class="tbl-status-row st-chip-' + stNorm + '">' + escapeHtmlText(statusText) + '</span>' +
+            '</div>';
           }).join('');
           html += '<td class="' + getBandClass(tKey, true) + '">' + itemsHtml + '</td>';
         });
@@ -1319,6 +1550,18 @@
       });
       html += '</tbody></table>';
       wrap.innerHTML = html;
+
+      wrap.querySelectorAll('[data-tbl-item="1"]').forEach(boxEl => {
+        const key = boxEl.getAttribute('data-tbl-key');
+        const ds = boxEl.getAttribute('data-date');
+        const sid = boxEl.getAttribute('data-sid');
+        const scid = boxEl.getAttribute('data-schedid');
+        const tVal = boxEl.getAttribute('data-time');
+        attachAttendanceLockHandlers(boxEl, key, () => {
+          cycleStatusOnDate(ds, sid, scid, tVal);
+        });
+      });
+      applyLockVisualsToDom();
     }
 
     function getActiveSlideInner() {
@@ -1376,7 +1619,7 @@
       el.addEventListener('touchstart', e => {
         if (!e.touches || e.touches.length !== 1) return;
         const target = e.target;
-        if (target && target.closest && target.closest('button, input, textarea, select, .tbl-item')) {
+        if (target && target.closest && target.closest('button, input, textarea, select, .tbl-item, .personal-week-row .day')) {
           tracking = false;
           return;
         }
@@ -1777,6 +2020,7 @@
       try { renderStudents(); } catch (e) {}
       try { if (activeView === 'personal') renderPersonalCalendarView(); } catch (e) {}
       try { if (activeView === 'timetable') renderWeeklyTable(); } catch (e) {}
+      try { applyLockVisualsToDom(); } catch (e) {}
     }
 
     function startAppOnce() {
