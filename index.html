@@ -115,7 +115,7 @@
     .student-chip.active { outline:3px solid #111827; }
     .legend-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:13.5px; font-weight:800; align-items:center; }
 
-    /* 타임라인(주별·일별): 가로 세 글자 단위 배치 및 시작일 파란 점 */
+    /* 타임라인(주별·일별) */
     .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--border); border-radius:9px; background:#fff; }
     table.weekly-table { width:100%; min-width:0; border-collapse:separate; border-spacing:0; table-layout:fixed; font-size:11px; }
     table.weekly-table th, table.weekly-table td {
@@ -154,28 +154,49 @@
       -webkit-user-select:none; user-select:none;
     }
 
-    /* 일별 타임라인: 모바일 창에 맞춰 박스와 텍스트 크게 확장 */
+    /* 일별 타임라인: 30분 단위 고정 높이·빈 박스 고정 크기·가로 다 채움·세부사항 표시 */
     table.daily-table th.time-col, table.daily-table td.time-cell {
       width:52px; min-width:52px; max-width:52px;
-      font-size:12px; letter-spacing:-0.3px;
+      font-size:12px; letter-spacing:-0.3px; height:64px;
     }
     table.daily-table thead th { font-size:14px; padding:7px 4px; }
-    table.daily-table td { padding:4px; min-height:48px; }
-    .daily-slot-box { gap:5px; }
+    table.daily-table td.daily-slot-cell { padding:4px; height:64px; min-height:64px; vertical-align:middle; }
+    .daily-slot-box {
+      display:flex; flex-wrap:wrap; gap:5px; width:100%; height:54px; min-height:54px; align-items:stretch;
+    }
+    .daily-empty-box {
+      flex:1 1 100%; width:100%; height:54px; min-height:54px;
+      border:1px dashed rgba(107,114,128,0.45); border-radius:8px;
+      background:rgba(255,255,255,0.55); display:flex; align-items:center; justify-content:center;
+      font-size:12px; font-weight:800; color:#6b7280;
+    }
     .tbl-item.daily-item {
-      flex:1 1 82px; min-width:82px; max-width:132px; min-height:46px;
-      padding:5px 14px 5px 7px; border-radius:8px;
+      flex:1 1 110px; width:100%; min-width:110px; max-width:100%; height:54px; min-height:54px;
+      padding:4px 10px; border-radius:8px; justify-content:center; gap:2px;
     }
-    .tbl-item.daily-item .tbl-three-char {
-      width:auto; min-width:48px; font-size:15px; line-height:1.25; letter-spacing:0;
+    .daily-item-top {
+      display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%;
     }
-    .tbl-item.daily-item .tbl-status-three {
-      width:auto; min-width:46px; margin-top:3px; padding:2px 5px;
-      font-size:12.5px; line-height:1.2; letter-spacing:0; border-radius:5px;
+    .daily-item-name {
+      font-size:14.5px; font-weight:900; line-height:1.2;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
-    .tbl-item.daily-item .tbl-start-dot {
-      top:5px; right:4px; width:8px; height:8px;
+    .daily-item-status {
+      padding:2px 6px; border-radius:5px; font-size:12px; font-weight:900; line-height:1.15;
+      white-space:nowrap; flex-shrink:0;
     }
+    .daily-item-meta {
+      display:flex; align-items:center; gap:4px; flex-wrap:nowrap; overflow:hidden;
+      width:100%; margin-top:2px;
+    }
+    .daily-badge {
+      padding:1px 5px; border-radius:4px; font-size:10.5px; font-weight:900; line-height:1.2;
+      white-space:nowrap; flex-shrink:0;
+    }
+    .daily-badge-start { background:#1d4ed8; color:#fff; }
+    .daily-badge-cash { background:#047857; color:#fff; }
+    .daily-badge-card { background:#7c3aed; color:#fff; }
+    .daily-badge-memo { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; overflow:hidden; text-overflow:ellipsis; flex:0 1 auto; }
 
     .tbl-item:active { opacity:0.8; }
     .tbl-three-char {
@@ -352,9 +373,8 @@
     </div>
     <div class="color-legend">
       <span class="legend-pill band-morning">오전 08~11:30</span>
-      <span class="legend-pill band-afternoon">오후 12~17:30</span>
-      <span class="legend-pill band-evening">저녁 18~20:30</span>
-      <span class="legend-pill band-night">야간 21~21:30</span>
+      <span class="legend-pill band-evening">저녁 17:30~20:30</span>
+      <span class="legend-pill band-night">야간 21:00</span>
       <span class="legend-pill"><span class="legend-dot-start"></span>시작일</span>
     </div>
     <div class="cal-slide-stage">
@@ -503,6 +523,10 @@
     const DOW_ORDER_MODAL = [1, 2, 3, 4, 5, 6, 0];
     const TIMELINE_MIN_MINUTES = 8 * 60;
     const TIMELINE_MAX_MINUTES = 21 * 60 + 30;
+    const DAILY_SLOTS = [
+      '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+      '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'
+    ];
     const HOLD_UNLOCK_MS = 2000;
     const AUTO_RELOCK_MS = 2000;
 
@@ -1734,39 +1758,54 @@
       const dowLabel = dowIdx >= 0 ? DOW_NAMES[dowIdx] : '';
       rangeTitle.textContent = ds + (dowLabel ? (' (' + dowLabel + ')') : '') + ' · 30분·일별';
 
-      const slots = [];
-      for (let mins = TIMELINE_MIN_MINUTES; mins <= TIMELINE_MAX_MINUTES; mins += 30) {
-        slots.push(String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0'));
-      }
-
       const dayEntries = getEntriesForDate(ds, false, false).filter(it => {
-        const normTime = normalizeTimeString(it.time, '19:00');
-        const m = toMinutesFromSlot(toHalfHourSlot(normTime));
-        return m >= TIMELINE_MIN_MINUTES && m <= TIMELINE_MAX_MINUTES;
+        const slot = toHalfHourSlot(normalizeTimeString(it.time, '19:00'));
+        return DAILY_SLOTS.indexOf(slot) !== -1;
       });
+      const dayMemoText = ((state.memos && state.memos[ds]) || '').trim();
 
       let html = '<table class="weekly-table daily-table"><thead><tr><th class="time-col">시간</th><th>' + escapeHtmlText(ds.slice(5) + (dowLabel ? (' ' + dowLabel) : '')) + ' 레슨</th></tr></thead><tbody>';
 
-      slots.forEach(tKey => {
+      DAILY_SLOTS.forEach(tKey => {
         const matches = dayEntries.filter(it => toHalfHourSlot(normalizeTimeString(it.time, '19:00')) === tKey);
-        const itemsHtml = matches.map((it, mIdx) => {
-          const st = findAnyStudent(it.studentId);
-          const col = getStudentColor(st);
-          const normTime = normalizeTimeString(it.time, '19:00');
-          const stNorm = normalizeStatusValue(it.status);
-          const nameThree = threeCharText(st ? st.name : '삭제', '삭제');
-          const statusThree = threeCharText(statusShortText(stNorm), '대기');
-          const startDot = isStartDateMarked(it.studentId, ds)
-            ? '<span class="tbl-start-dot" title="시작일"></span>'
-            : '';
-          const itemKey = 'dtbl_' + ds + '_' + tKey + '_' + it.studentId + '_' + normTime + '_' + mIdx;
-          return '<div class="tbl-item daily-item" style="background:' + col.bg + ';color:' + col.fg + ';" data-tbl-item="1" data-tbl-key="' + itemKey + '" data-date="' + ds + '" data-sid="' + it.studentId + '" data-schedid="' + (it.id || '') + '" data-time="' + normTime + '">' +
-            startDot +
-            '<span class="tbl-three-char">' + escapeHtmlText(nameThree) + '</span>' +
-            '<span class="tbl-status-three st-chip-' + stNorm + '">' + escapeHtmlText(statusThree) + '</span>' +
-          '</div>';
-        }).join('');
-        html += '<tr><td class="time-cell ' + getBandClass(tKey, false) + '">' + tKey + '</td><td class="' + getBandClass(tKey, true) + '"><div class="tbl-slot-box daily-slot-box">' + itemsHtml + '</div></td></tr>';
+        let boxInnerHtml = '';
+
+        if (matches.length === 0) {
+          boxInnerHtml = '<div class="daily-empty-box">빈 타임</div>';
+        } else {
+          boxInnerHtml = matches.map((it, mIdx) => {
+            const st = findAnyStudent(it.studentId);
+            const col = getStudentColor(st);
+            const normTime = normalizeTimeString(it.time, '19:00');
+            const stNorm = normalizeStatusValue(it.status);
+            const stName = st ? st.name : '삭제됨';
+            const stLabel = statusLabel(stNorm);
+            const isStart = isStartDateMarked(it.studentId, ds);
+            const hasCash = hasPaymentMethodOnDate(it.studentId, ds, 'cash');
+            const hasCard = hasPaymentMethodOnDate(it.studentId, ds, 'card');
+            const pMemo = getPersonalMemo(it.studentId, ds).trim();
+            const memoSummary = [pMemo, dayMemoText].filter(Boolean).join(' / ');
+
+            const metaBadges = [];
+            if (isStart) metaBadges.push('<span class="daily-badge daily-badge-start">시작일</span>');
+            if (hasCash) metaBadges.push('<span class="daily-badge daily-badge-cash">현금결제</span>');
+            if (hasCard) metaBadges.push('<span class="daily-badge daily-badge-card">신용카드결제</span>');
+            if (memoSummary) {
+              metaBadges.push('<span class="daily-badge daily-badge-memo">메모: ' + escapeHtmlText(memoSummary) + '</span>');
+            }
+
+            const itemKey = 'dtbl_' + ds + '_' + tKey + '_' + it.studentId + '_' + normTime + '_' + mIdx;
+            return '<div class="tbl-item daily-item" style="background:' + col.bg + ';color:' + col.fg + ';" data-tbl-item="1" data-tbl-key="' + itemKey + '" data-date="' + ds + '" data-sid="' + it.studentId + '" data-schedid="' + (it.id || '') + '" data-time="' + normTime + '">' +
+              '<div class="daily-item-top">' +
+                '<span class="daily-item-name">' + escapeHtmlText(stName) + '</span>' +
+                '<span class="daily-item-status st-chip-' + stNorm + '">' + escapeHtmlText(stLabel) + '</span>' +
+              '</div>' +
+              (metaBadges.length > 0 ? ('<div class="daily-item-meta">' + metaBadges.join('') + '</div>') : '') +
+            '</div>';
+          }).join('');
+        }
+
+        html += '<tr><td class="time-cell ' + getBandClass(tKey, false) + '">' + tKey + '</td><td class="daily-slot-cell ' + getBandClass(tKey, true) + '"><div class="tbl-slot-box daily-slot-box">' + boxInnerHtml + '</div></td></tr>';
       });
       html += '</tbody></table>';
       wrap.innerHTML = html;
