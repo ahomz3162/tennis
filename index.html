@@ -34,6 +34,8 @@
     button:active { opacity:0.75; }
     button.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
     button.renew-btn { background:var(--blue-light); color:var(--blue); border-color:#93c5fd; }
+    button.pause-btn { background:#fef3c7; color:#92400e; border-color:#fcd34d; }
+    button.resume-btn { background:#dcfce7; color:#166534; border-color:#86efac; }
     button.sub-active { background:#111827; color:#fff; border-color:#111827; }
     button.danger { color:var(--danger); border-color:#fca5a5; background:#fef2f2; }
     .card { width:100%; background:var(--card); border-radius:14px; padding:9px; margin-bottom:10px; box-shadow:0 1px 4px rgba(0,0,0,0.06); overflow:hidden; }
@@ -314,6 +316,8 @@
     textarea { min-height:84px; resize:vertical; }
     .personal-edit-bar { margin-top:12px; display:flex; justify-content:flex-end; }
     .personal-edit-btn { width:100%; padding:11px 14px; font-size:15px; font-weight:900; }
+    .pause-control-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
+    .pause-control-row button { padding:10px 8px; font-size:14.5px; font-weight:900; }
     .dow-time-list { margin-top:10px; display:flex; flex-direction:column; gap:10px; }
     .dow-time-card { border:1px solid var(--border); border-radius:11px; padding:10px; background:#f9fafb; }
     .dow-time-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
@@ -386,7 +390,7 @@
     <div class="color-legend">
       <span class="legend-pill band-morning">오전 08~11:30</span>
       <span class="legend-pill band-afternoon">12~16:30 지정만</span>
-      <span class="legend-pill band-evening">저녁 17:30~20:30</span>
+      <span class="legend-pill band-evening">저녁 17:00~20:30</span>
       <span class="legend-pill band-night">야간 21:00</span>
       <span class="legend-pill"><span class="legend-dot-start"></span>시작일</span>
     </div>
@@ -417,7 +421,7 @@
     <div class="color-legend">
       <span class="legend-pill band-morning">오전 08~11:30</span>
       <span class="legend-pill band-afternoon">12~16:30 지정만</span>
-      <span class="legend-pill band-evening">저녁 17:30~20:30</span>
+      <span class="legend-pill band-evening">저녁 17:00~20:30</span>
       <span class="legend-pill band-night">야간 21:00</span>
     </div>
     <div class="cal-slide-stage">
@@ -495,6 +499,13 @@
         <label id="stEffectiveDateLabel">수정 적용 시작일 (이 날짜 이전 일정·기록은 그대로 유지)</label>
         <input type="date" id="stEffectiveDate" />
         <div class="form-hint" id="stEffectiveDateHint">선택한 날짜부터 변경된 시간·요일이 적용되며, 그 이전 날짜의 일정과 기록은 그대로 보존됩니다.</div>
+        <div id="stPauseControls" class="form-group" style="margin-top:10px;margin-bottom:0;display:none;">
+          <div class="form-hint" id="stPauseStatusText" style="margin-top:0;margin-bottom:6px;"></div>
+          <div class="pause-control-row">
+            <button type="button" class="pause-btn" onclick="pauseStudentFromEffectiveDate()">일시 중지</button>
+            <button type="button" class="resume-btn" onclick="resumeStudentFromEffectiveDate()">재시작</button>
+          </div>
+        </div>
       </div>
       <div class="form-group">
         <label>기본 레슨 시간 (요일별 미지정 시 사용)</label>
@@ -571,7 +582,7 @@
     const TIMELINE_MAX_MINUTES = 21 * 60;
     const BASE_TIMELINE_SLOTS = [
       '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
-      '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'
+      '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'
     ];
     const AFTERNOON_MIN_BOUND = 12 * 60;
     const AFTERNOON_MAX_BOUND = 16 * 60 + 30;
@@ -876,6 +887,7 @@
         dowTimes: normalizeDowTimesMap(latest.dowTimes, latest.time || baseTime, latest.repeatDows || baseDows),
         scheduleHistory: history,
         deletedFrom: (s && s.deletedFrom) || '',
+        pausedFrom: (s && s.pausedFrom) || '',
         color: (s && s.color && s.color.bg && s.color.fg) ? s.color : pickDefaultColorForIndex(idx),
         note: (s && s.note) || ''
       };
@@ -996,9 +1008,16 @@
       if (activeView === 'personal') renderPersonalCalendarView();
     }
 
+    function isStudentPausedOnDate(st, dateStr) {
+      if (!st || !st.pausedFrom) return false;
+      return dateStr >= st.pausedFrom;
+    }
+
     function isStudentActiveOnDate(st, dateStr) {
       if (!st) return false;
-      return !(st.deletedFrom && dateStr >= st.deletedFrom);
+      if (st.deletedFrom && dateStr >= st.deletedFrom) return false;
+      if (isStudentPausedOnDate(st, dateStr)) return false;
+      return true;
     }
 
     function getStudentRuleForDate(st, dateStr) {
@@ -1460,6 +1479,7 @@
       const histList = Array.isArray(st.scheduleHistory) ? sortScheduleHistory(st.scheduleHistory) : [];
       const latestRule = histList[histList.length - 1];
       const effectiveNote = (latestRule && latestRule.from && latestRule.from !== '0000-01-01') ? (' · 시작·적용일: <strong>' + latestRule.from + '</strong>부터') : '';
+      const pauseNote = st.pausedFrom ? (' · 일시 중지: <strong>' + st.pausedFrom + '</strong>부터') : '';
 
       badgeEl.textContent = st.name + ' 님 (' + resolveTimesForStudentOnDate(st, selectedDate).join(', ') + ')';
       badgeEl.style.color = col.fg;
@@ -1478,7 +1498,7 @@
       });
 
       summaryBox.innerHTML =
-        '<strong>' + st.name + '</strong> · 지정 시간: <strong>' + schedSummary + '</strong> · 회차: <strong>' + st.remain + '회</strong>' + effectiveNote + '<br/>' +
+        '<strong>' + st.name + '</strong> · 지정 시간: <strong>' + schedSummary + '</strong> · 회차: <strong>' + st.remain + '회</strong>' + effectiveNote + pauseNote + '<br/>' +
         (currentMonth + 1) + '월 결제완료: <strong>' + payText + '</strong>';
 
       const firstDay = new Date(currentYear, currentMonth, 1).getDay();
@@ -2129,6 +2149,7 @@
         const hist = Array.isArray(st.scheduleHistory) ? sortScheduleHistory(st.scheduleHistory) : [];
         const latestHist = hist[hist.length - 1];
         const effText = (latestHist && latestHist.from && latestHist.from !== '0000-01-01') ? latestHist.from : '';
+        const pauseText = st.pausedFrom ? ('일시 중지: <strong>' + st.pausedFrom + '</strong>부터<br/>') : '';
 
         const row = document.createElement('div');
         row.className = 'student-row';
@@ -2138,6 +2159,7 @@
               '<strong style="font-size:18px;"><span class="clickable-name" style="color:' + col.fg + ';background:' + col.bg + ';padding:3px 9px;border-radius:7px;" onclick="openPersonalForStudent(\'' + st.id + '\')">' + st.name + '</span></strong>' +
               '<span style="font-size:14.5px;color:var(--sub);margin-left:6px;font-weight:800;">' + schedSummary + '</span>' +
               '<div class="student-meta">' +
+                pauseText +
                 (effText ? ('시작·적용일: <strong>' + effText + '</strong>부터<br/>') : '') +
                 (starts.length > 0 ? ('시작일 표시: <strong>' + starts.join(', ') + '</strong><br/>') : '') +
                 (st.note ? ('메모: ' + st.note) : '') +
@@ -2153,6 +2175,21 @@
           '</div>';
         box.appendChild(row);
       });
+    }
+
+    function updateModalPauseStatusUi(st) {
+      const pauseWrap = document.getElementById('stPauseControls');
+      const statusText = document.getElementById('stPauseStatusText');
+      if (!pauseWrap || !statusText) return;
+      if (!st) {
+        pauseWrap.style.display = 'none';
+        statusText.textContent = '';
+        return;
+      }
+      pauseWrap.style.display = 'block';
+      statusText.textContent = st.pausedFrom
+        ? ('현재 ' + st.pausedFrom + '일부터 일정 일시 중지 중')
+        : '현재 일정 정상 진행 중';
     }
 
     function openStudentModal(id) {
@@ -2173,7 +2210,7 @@
         document.getElementById('studentModalTitle').textContent = '레슨자 정보 수정';
         effLabel.textContent = '수정 적용 시작일 (이 날짜 이전 일정·기록은 그대로 유지)';
         effHint.textContent = '선택한 날짜부터 변경된 시간·요일이 적용되며, 그 이전 날짜의 일정과 기록은 그대로 보존됩니다.';
-        effInput.value = refDate;
+        effInput.value = st.pausedFrom || refDate;
         document.getElementById('stName').value = st.name;
         document.getElementById('stTime').value = normalizeTimeString(rule.time || st.time, '19:00');
         document.getElementById('stTotal').value = st.remain;
@@ -2184,6 +2221,7 @@
           const btn = document.querySelector('#stDowBtns .dow-btn[data-dow="' + d + '"]');
           if (btn) btn.classList.add('selected');
         });
+        updateModalPauseStatusUi(st);
       } else {
         chosenStudentColor = pickDefaultColorForIndex(state.students.length);
         document.getElementById('studentModalTitle').textContent = '새 레슨자 등록';
@@ -2195,12 +2233,53 @@
         document.getElementById('stTotal').value = 8;
         document.getElementById('stNote').value = '';
         modalDowTimesState = {};
+        updateModalPauseStatusUi(null);
       }
       renderDowTimeInputs();
       renderColorPalette(chosenStudentColor);
       openModal('studentModal');
       const box = document.querySelector('#studentModal .modal-box');
       if (box) box.scrollTop = 0;
+    }
+
+    function pauseStudentFromEffectiveDate() {
+      const id = document.getElementById('editStudentId').value;
+      if (!id) return;
+      const st = state.students.find(s => s.id === id);
+      if (!st) return;
+      const fromDate = (document.getElementById('stEffectiveDate').value || '').trim() || selectedDate || getTodayStr();
+      st.pausedFrom = fromDate;
+      Object.keys(state.schedules || {}).forEach(ds => {
+        if (ds >= fromDate && Array.isArray(state.schedules[ds])) {
+          state.schedules[ds] = state.schedules[ds].filter(sc => sc.studentId !== id);
+          if (state.schedules[ds].length === 0) delete state.schedules[ds];
+        }
+      });
+      saveState();
+      updateModalPauseStatusUi(st);
+      renderAll();
+    }
+
+    function resumeStudentFromEffectiveDate() {
+      const id = document.getElementById('editStudentId').value;
+      if (!id) return;
+      const st = state.students.find(s => s.id === id);
+      if (!st) return;
+      const fromDate = (document.getElementById('stEffectiveDate').value || '').trim() || selectedDate || getTodayStr();
+      st.pausedFrom = '';
+      if (!Array.isArray(st.scheduleHistory) || st.scheduleHistory.length === 0) {
+        st.scheduleHistory = [{ from:'0000-01-01', time:st.time || '19:00', repeatDows:st.repeatDows || [], dowTimes:normalizeDowTimesMap(st.dowTimes, st.time || '19:00', st.repeatDows || []) }];
+      }
+      const latestRule = getStudentRuleForDate(st, fromDate);
+      const rTime = normalizeTimeString(latestRule.time || st.time, '19:00');
+      const rDows = Array.isArray(latestRule.repeatDows) && latestRule.repeatDows.length > 0 ? latestRule.repeatDows.slice() : (st.repeatDows || []).slice();
+      const rDowTimes = normalizeDowTimesMap(latestRule.dowTimes || st.dowTimes, rTime, rDows);
+      const kept = st.scheduleHistory.filter(h => (h.from || '0000-01-01') < fromDate);
+      kept.push({ from:fromDate, time:rTime, repeatDows:rDows, dowTimes:rDowTimes });
+      st.scheduleHistory = sortScheduleHistory(kept);
+      saveState();
+      updateModalPauseStatusUi(st);
+      renderAll();
     }
 
     function saveStudent() {
@@ -2255,7 +2334,7 @@
           id:'st_' + Date.now(), name:name, time:time, remain:remain, repeatDows:repeatDows,
           dowTimes:dowTimes,
           scheduleHistory:[{ from:initFrom, time:time, repeatDows:repeatDows.slice(), dowTimes:dowTimes }],
-          deletedFrom:'', color:chosenStudentColor, note:note
+          deletedFrom:'', pausedFrom:'', color:chosenStudentColor, note:note
         });
       }
       saveState();
@@ -2359,6 +2438,7 @@
           '</div>' +
           '<div style="margin-top:8px;font-size:15px;color:#374151;line-height:1.5;">' +
             '시간·요일: <strong>' + escapeHtmlText(schedSummary) + '</strong> · 잔여 회차: <strong>' + escapeHtmlText(st.remain) + '회</strong><br/>' +
+            (st.pausedFrom ? ('일시 중지: <strong>' + escapeHtmlText(st.pausedFrom) + '</strong>부터<br/>') : '') +
             (st.note ? ('메모: ' + escapeHtmlText(st.note) + '<br/>') : '') + '결제 내역: ' + escapeHtmlText(paySummary) +
           '</div></div>';
       }).join('') || '<p style="color:#4b5563;">등록된 레슨자가 없습니다.</p>';
